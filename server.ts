@@ -16,7 +16,15 @@ import {
   enforceTakeadsGroundedAlternatives,
   isBareStoreHomepageUrl,
   TakeadsGroundingContext,
+  TakeadsMerchant,
 } from "./serverTakeads";
+import {
+  hasLiveWebSearchEngineConfigured,
+  runLiveWebSearchLayer,
+  mergeDeduplicateAndRankHybridResults,
+  HybridAlternativeItem,
+  HybridSearchDeps,
+} from "./serverHybridSearch";
 import {
   ROBOTS_TXT,
   SITEMAP_XML,
@@ -41,7 +49,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 const BLOCKED_STATIC_FILE_PATTERN =
-  /(?:^|\/)(?:\.env(?:\.[^/]+)?|\.keys|keys\.txt|\.ht(?:access|passwd)|\.git(?:\/|$)|\.aistudio(?:\/|$)|config(?:\.example)?\.php|server(?:AgentReady|Takeads|UrlAnalyzer)?\.(?:ts|cjs|js|map)|package(?:-lock)?\.json|composer\.(?:json|lock)|bun\.lock|components\.json|metadata\.json|tsconfig\.json|vite\.config\.ts|download_logos\.ts|updateTranslations\.js|test-litb\.js|add-reddit\.cjs|scripts(?:\/|$))|\.(?:php|map|cjs|log|bak|sql|sh|orig|swp)(?:\/|$)/i;
+  /(?:^|\/)(?:\.env(?:\.[^/]+)?|\.keys|keys\.txt|\.ht(?:access|passwd)|\.git(?:\/|$)|\.aistudio(?:\/|$)|config(?:\.example)?\.php|server(?:AgentReady|HybridSearch|Takeads|UrlAnalyzer)?\.(?:ts|cjs|js|map)|package(?:-lock)?\.json|composer\.(?:json|lock)|bun\.lock|components\.json|metadata\.json|tsconfig\.json|vite\.config\.ts|download_logos\.ts|updateTranslations\.js|test-litb\.js|add-reddit\.cjs|scripts(?:\/|$))|\.(?:php|map|cjs|log|bak|sql|sh|orig|swp)(?:\/|$)/i;
 
 // Security headers and sensitive-path protection for all responses
 app.use((req, res, next) => {
@@ -98,20 +106,31 @@ function isSameOriginBrowserHeader(req: express.Request, rawOrigin: string): boo
   try {
     const originUrl = new URL(rawOrigin.trim());
     const hostHeaderRaw = String(req.headers.host || "").trim();
-    // Use the HTTP Host header (never untrusted X-Forwarded-Host via req.hostname) to prevent Origin-check spoofing
+    // Use the HTTP Host header (never untrusted X-Forwarded-Host) to prevent Origin-check spoofing
     const hostWithoutPort = hostHeaderRaw.startsWith("[")
       ? hostHeaderRaw.slice(0, hostHeaderRaw.indexOf("]") + 1)
       : hostHeaderRaw.split(":")[0];
     const expectedHost = hostWithoutPort.toLowerCase().trim();
     const originHostname = originUrl.hostname.toLowerCase();
     const isValidScheme = originUrl.protocol === "https:" || originUrl.protocol === "http:";
-    return (
-      isValidScheme &&
-      !originUrl.username &&
-      !originUrl.password &&
-      expectedHost.length > 0 &&
-      originHostname === expectedHost
-    );
+    if (!isValidScheme || originUrl.username || originUrl.password) {
+      return false;
+    }
+    if (expectedHost.length > 0 && originHostname === expectedHost) {
+      return true;
+    }
+    const configuredAppUrl = String(process.env.APP_URL || "").trim();
+    if (configuredAppUrl && configuredAppUrl !== "MY_APP_URL") {
+      try {
+        const appHost = new URL(configuredAppUrl).hostname.toLowerCase();
+        if (appHost && originHostname === appHost) {
+          return true;
+        }
+      } catch {
+        // ignore malformed APP_URL
+      }
+    }
+    return false;
   } catch {
     return false;
   }
@@ -711,7 +730,14 @@ function buildStoreSearchUrl(
     if (meta.code === "FR") return `https://www.nike.com/fr/w?q=${q}`;
     return `https://www.nike.com/w?q=${q}`;
   }
-  if (d.includes("decathlon")) return `https://www.decathlon.com/search?q=${q}`;
+  if (d.includes("decathlon")) {
+    if (meta.code === "SA") return `https://decathlon.com.sa/search?q=${q}`;
+    if (meta.code === "AE") return `https://decathlon.ae/search?q=${q}`;
+    if (meta.code === "GB") return `https://www.decathlon.co.uk/search?Ntt=${q}`;
+    if (meta.code === "DE") return `https://www.decathlon.de/search?Ntt=${q}`;
+    if (meta.code === "FR") return `https://www.decathlon.fr/search?Ntt=${q}`;
+    return `https://www.decathlon.com/search?q=${q}`;
+  }
   if (d.includes("etsy")) return `https://www.etsy.com/search?q=${q}`;
   if (d.includes("ashford")) return `https://www.ashford.com/search?q=${q}`;
   if (d.includes("ssense")) return `https://www.ssense.com/en-us/men?q=${q}`;
@@ -721,8 +747,15 @@ function buildStoreSearchUrl(
   }
   if (d.includes("yesstyle")) return `https://www.yesstyle.com/en/list.html?q=${q}`;
   if (d.includes("fragrancenet")) return `https://www.fragrancenet.com/s/${encodedDash}`;
-  if (d.includes("ounass")) return `https://${meta.code === "AE" ? "www.ounass.ae" : "saudi.ounass.com"}/search?q=${q}`;
-  if (d.includes("bloomingdales")) return `https://bloomingdales.sa/search?q=${q}`;
+  if (d.includes("ounass")) {
+    if (meta.code === "AE") return `https://www.ounass.ae/search?q=${q}`;
+    if (meta.code === "SA" || d === "saudi.ounass.com") return `https://saudi.ounass.com/search?q=${q}`;
+    return `https://www.ounass.com/search?q=${q}`;
+  }
+  if (d.includes("bloomingdales")) {
+    const bmDom = meta.code === "AE" ? "bloomingdales.ae" : "bloomingdales.sa";
+    return `https://${bmDom}/${isArabic ? "ar" : "en"}/search/?q=${q}`;
+  }
   if (d.includes("sunandsandsports") || d.includes("sssports")) return `https://${isArabic ? "ar" : "en"}-${meta.code === "AE" ? "ae" : "sa"}.sssports.com/search?q=${q}`;
   if (d.includes("homecentre")) return `https://www.homecentre.com/${meta.code === "AE" ? "ae" : "sa"}/${isArabic ? "ar" : "en"}/search?q=${q}`;
   if (d.includes("maxfashion")) return `https://www.maxfashion.com/${meta.code === "AE" ? "ae" : "sa"}/${isArabic ? "ar" : "en"}/search?q=${q}`;
@@ -730,6 +763,136 @@ function buildStoreSearchUrl(
   if (d.includes("faces.sa") || d.includes("faces.ae") || d.includes("faces.com")) return `https://www.${d}/${isArabic ? "ar" : "en"}/search?q=${q}`;
   if (d.includes("virginmegastore")) return `https://www.${d}/en/search/?text=${q}`;
   if (d.includes("xcite")) return `https://www.xcite.com/search?q=${q}`;
+  if (d.includes("luluhypermarket")) {
+    const luluCcMap: Record<string, string> = { SA: "sa", AE: "ae", QA: "qa", BH: "bh", OM: "om", KW: "kw", EG: "eg" };
+    const luluCc = luluCcMap[meta.code] || "sa";
+    return `https://gcc.luluhypermarket.com/${isArabic ? "ar" : "en"}-${luluCc}/list/?search_text=${q}`;
+  }
+  if (d.includes("theoutnet")) {
+    const outnetMap: Record<string, string> = { SA: "en-sa", AE: "en-ae", GB: "en-gb", DE: "en-de", FR: "en-fr" };
+    return `https://www.theoutnet.com/${outnetMap[meta.code] || "en-us"}/search?keywords=${q}`;
+  }
+  if (d.includes("yoox")) {
+    const yooxMap: Record<string, string> = { SA: "sa", AE: "ae", GB: "gb", DE: "de", FR: "fr", IT: "it", ES: "es" };
+    return `https://www.yoox.com/${yooxMap[meta.code] || "us"}/men/shoponline?textsearch=${q}`;
+  }
+  if (d.includes("luisaviaroma")) {
+    const lvrMap: Record<string, string> = { GB: "en-gb", DE: "de-de", FR: "fr-fr", IT: "it-it" };
+    return `https://www.luisaviaroma.com/${lvrMap[meta.code] || "en-us"}/p/search?search=${q}`;
+  }
+  if (d === "24s.com" || d.endsWith(".24s.com")) {
+    const loc24 = meta.code === "GB" ? "en-gb" : meta.code === "FR" ? "fr-fr" : meta.code === "DE" ? "de-de" : "en-us";
+    return `https://www.24s.com/${loc24}/search?q=${q}`;
+  }
+  if (d.includes("harrods")) return `https://www.harrods.com/${meta.code === "GB" ? "en-gb" : "en-us"}/shopping?query=${q}`;
+  if (d.includes("harveynichols")) return `https://www.harveynichols.com/search/${q}`;
+  if (d.includes("saksfifthavenue")) return `https://www.saksfifthavenue.com/search?q=${q}`;
+  if (d.includes("revolve")) return `https://www.revolve.com/r/Search.jsp?search=${q}`;
+  if (d.includes("endclothing")) return `https://www.endclothing.com/search?q=${q}`;
+  if (d.includes("footlocker")) {
+    if (meta.code === "SA") return `https://www.footlocker.com.sa/${isArabic ? "ar" : "en"}/search?q=${q}`;
+    if (meta.code === "AE") return `https://www.footlocker.ae/${isArabic ? "ar" : "en"}/search?q=${q}`;
+    if (meta.code === "KW") return `https://www.footlocker.com.kw/${isArabic ? "ar" : "en"}/search?q=${q}`;
+    if (meta.code === "GB") return `https://www.footlocker.co.uk/en/search?query=${q}`;
+    if (meta.code === "DE") return `https://www.footlocker.de/en/search?query=${q}`;
+    if (meta.code === "FR") return `https://www.footlocker.fr/fr/search?query=${q}`;
+    if (meta.code === "CA") return `https://www.footlocker.ca/en/search?query=${q}`;
+    return `https://www.footlocker.com/search?query=${q}`;
+  }
+  if (d.includes("jdsports")) return `https://www.jdsports.co.uk/search/${q}/`;
+  if (d.includes("stockx")) return `https://stockx.com/search?s=${q}`;
+  if (d.includes("spacenk")) return `https://www.spacenk.com/${meta.code === "US" ? "us" : "uk"}/search?q=${q}`;
+  if (d.includes("beautybay")) return `https://www.beautybay.com/l/?f_search=${q}`;
+  if (d.includes("strawberrynet")) return `https://www.strawberrynet.com/product-search?search=${q}`;
+  if (d === "perfume.com" || d.endsWith(".perfume.com")) return `https://www.perfume.com/search?q=${q}`;
+  if (d.includes("myprotein")) return `https://www.myprotein.com/search/?q=${q}`;
+  if (d.includes("vitacost")) return `https://www.vitacost.com/search?t=${q}`;
+  if (d.includes("garmin")) {
+    const gLoc = meta.code === "GB" ? "en-GB" : meta.code === "DE" ? "de-DE" : meta.code === "FR" ? "fr-FR" : "en-US";
+    return `https://www.garmin.com/${gLoc}/search/?query=${q}`;
+  }
+  if (d === "dji.com" || d.endsWith(".dji.com")) return `https://www.dji.com/search?q=${q}`;
+  if (d.includes("gopro")) {
+    const gpCc = meta.code === "GB" ? "gb" : meta.code === "DE" ? "de" : meta.code === "FR" ? "fr" : "us";
+    return `https://gopro.com/en/${gpCc}/search?q=${q}`;
+  }
+  if (d.includes("sennheiser-hearing")) return `https://us.sennheiser-hearing.com/search?q=${q}`;
+  if (d.includes("marshall")) {
+    const mLoc = meta.code === "GB" ? "gb/en" : meta.code === "DE" ? "de/de" : "us/en";
+    return `https://www.marshall.com/${mLoc}/search?q=${q}`;
+  }
+  if (d.includes("corsair")) {
+    const cLoc = meta.code === "GB" ? "uk/en" : meta.code === "DE" ? "de/de" : "us/en";
+    return `https://www.corsair.com/${cLoc}/search?q=${q}`;
+  }
+  if (d.includes("steelseries")) {
+    const lowKey = `${cleanedKey} ${searchKey}`.toLowerCase();
+    if (/keyboard|لوحة/.test(lowKey)) return `https://steelseries.com/gaming-keyboards`;
+    if (/mousepad|pad|desk\s*mat/.test(lowKey)) return `https://steelseries.com/gaming-mousepads`;
+    if (/mouse|ماوس|فأرة/.test(lowKey)) return `https://steelseries.com/gaming-mice`;
+    if (/controller|gamepad|يد\s*تحكم/.test(lowKey)) return `https://steelseries.com/gaming-controllers`;
+    if (/mic|microphone|مايك/.test(lowKey)) return `https://steelseries.com/gaming-microphones`;
+    return `https://steelseries.com/gaming-headsets`;
+  }
+  if (d.includes("ugreen")) return `https://www.ugreen.com/search?q=${q}`;
+  if (d.includes("asus")) return `https://www.asus.com/searchresult?searchType=products&searchKey=${q}`;
+  if (d.includes("acer")) return `https://www.acer.com/us-en/search?search=${q}`;
+  if (d.includes("tomtop")) return `https://www.tomtop.com/search/${encodedDash}.html`;
+  if (d.includes("miniinthebox")) return `https://www.miniinthebox.com/index.php?main_page=advanced_search_result&keyword=${q}`;
+  if (d.includes("tissotwatches")) {
+    const tissotMap: Record<string, string> = { SA: "en-sa", GB: "en-gb", DE: "de-de", FR: "fr-fr", CA: "en-ca" };
+    return `https://www.tissotwatches.com/${tissotMap[meta.code] || "en-us"}/search?q=${q}`;
+  }
+  if (d.includes("citizenwatch")) return `https://www.citizenwatch.com/us/en/search?q=${q}`;
+  if (d.includes("casio")) {
+    const casioCc = meta.code === "GB" ? "uk" : meta.code === "DE" ? "de" : "us";
+    return `https://www.casio.com/${casioCc}/search/?q=${q}`;
+  }
+  if (d.includes("charleskeith")) {
+    if (meta.code === "SA") return `https://www.charleskeith.sa/${isArabic ? "ar" : "en"}/search?q=${q}`;
+    if (meta.code === "AE") return `https://www.charleskeith.ae/${isArabic ? "ar" : "en"}/search?q=${q}`;
+    return `https://www.charleskeith.com/search?q=${q}`;
+  }
+  if (d.includes("coach")) return `https://www.coach.com/search?q=${q}`;
+  if (d.includes("michaelkors")) return `https://www.michaelkors.com/search/?q=${q}`;
+  if (d === "hm.com" || d.endsWith(".hm.com")) {
+    if (meta.code === "SA" || meta.code === "AE" || meta.code === "KW" || meta.code === "EG") {
+      return `https://${meta.code.toLowerCase()}.hm.com/${isArabic ? "ar" : "en"}/search?q=${q}`;
+    }
+    const hmLoc = meta.code === "GB" ? "en_gb" : meta.code === "DE" ? "de_de" : meta.code === "FR" ? "fr_fr" : "en_us";
+    return `https://www2.hm.com/${hmLoc}/search-results.html?q=${q}`;
+  }
+  if (d.includes("mango")) {
+    const mangoLocMap: Record<string, string> = {
+      SA: `sa/${isArabic ? "ar" : "en"}`,
+      AE: `ae/${isArabic ? "ar" : "en"}`,
+      GB: "gb/en",
+      DE: "de/de",
+      FR: "fr/fr",
+      ES: "es/es",
+    };
+    return `https://shop.mango.com/${mangoLocMap[meta.code] || "us/en"}/search?kw=${q}`;
+  }
+  if (d.includes("zara")) {
+    const zaraCc = meta.code === "SA" ? "sa" : meta.code === "AE" ? "ae" : meta.code === "GB" ? "uk" : meta.code === "DE" ? "de" : meta.code === "FR" ? "fr" : "us";
+    const zaraLang = (meta.code === "SA" || meta.code === "AE") && isArabic ? "ar" : meta.code === "DE" ? "de" : meta.code === "FR" ? "fr" : "en";
+    return `https://www.zara.com/${zaraCc}/${zaraLang}/search?searchTerm=${q}`;
+  }
+  if (d.includes("nahdionline")) return `https://www.nahdionline.com/${isArabic ? "ar" : "en"}-sa/search?query=${q}`;
+  if (d.includes("saco.sa")) return `https://www.saco.sa/${isArabic ? "ar" : "en"}/products-search?q=${q}`;
+  if (d.includes("almanea.sa")) return `https://www.almanea.sa/${isArabic ? "ar" : "en"}/search?q=${q}`;
+  if (d.includes("danube.sa")) return `https://danube.sa/search?q=${q}`;
+  if (d.includes("panda")) return `https://panda.sa/${isArabic ? "ar" : "en"}/plp?q=${q}`;
+  if (d.includes("tvcmall")) return `https://www.tvcmall.com/search?keywords=${q}`;
+  if (d.includes("gshopper")) return `https://www.gshopper.com/catalogsearch/result/?q=${q}`;
+  if (d.includes("zaful")) return `https://www.zaful.com/s/${encodedDash}.html`;
+  if (d === "mi.com" || d.endsWith(".mi.com")) return `https://www.mi.com/global/search?keyword=${q}`;
+  if (d.includes("costco")) return `https://www.costco.com/s?keyword=${q}`;
+  if (d === "apple.com" || d.endsWith(".apple.com")) {
+    const appleLoc = meta.code === "SA" ? "sa-en" : meta.code === "AE" ? "ae" : meta.code === "GB" ? "uk" : "us";
+    return `https://www.apple.com/${appleLoc}/search/${q}?src=serp`;
+  }
+  if (d === "sony.com" || d.endsWith(".sony.com")) return `https://electronics.sony.com/search?q=${q}`;
   // Never fall back to a bare store homepage: all unknown merchants are pre-verified against /search?q= deep links
   return `https://www.${d}/search?q=${q}`;
 }
@@ -746,8 +909,8 @@ app.get("/api/location", (req, res) => {
 });
 
 const GEMINI_CANDIDATE_MODELS = [
-  "gemini-3.1-flash-lite",
   "gemini-4-hydrogen",
+  "gemini-3.1-flash-lite",
 ];
 
 function resolveStoreDomain(store: string, aiDomain?: string, countryCode: string = "US"): string {
@@ -800,13 +963,13 @@ function resolveStoreDomain(store: string, aiDomain?: string, countryCode: strin
   if (s.includes("trendyol") || s.includes("ترينديول")) return "trendyol.com";
   if (s.includes("nike") || s.includes("نايك") || s.includes("نايكي")) return "nike.com";
   if (s.includes("adidas") || s.includes("أديداس") || s.includes("اديداس")) return "adidas.com";
-  if (s.includes("decathlon") || s.includes("ديكاتلون")) return "decathlon.sa";
+  if (s.includes("decathlon") || s.includes("ديكاتلون")) return meta.code === "SA" ? "decathlon.com.sa" : (meta.code === "AE" ? "decathlon.ae" : "decathlon.com");
   if (s.includes("centrepoint") || s.includes("سنتربوينت")) return "centrepointstores.com";
   if (s.includes("virgin") || s.includes("فيرجن")) return "virginmegastore.sa";
   if (s.includes("xcite") || s.includes("اكسايت") || s.includes("إكسايت")) return "xcite.com";
   if (s.includes("goldenscent") || s.includes("قولدن سنت") || s.includes("جولدن سنت")) return "goldenscent.com";
   if (s.includes("styli") || s.includes("ستايلي")) return "stylishop.com";
-  if (s.includes("ounass") || s.includes("أناس") || s.includes("اوناس")) return "ounass.sa";
+  if (s.includes("ounass") || s.includes("أناس") || s.includes("اوناس")) return meta.code === "AE" ? "ounass.ae" : (meta.code === "SA" ? "saudi.ounass.com" : "ounass.com");
   if (s.includes("farfetch") || s.includes("فارفيتش")) return "farfetch.com";
   if (s.includes("etsy") || s.includes("اتسي") || s.includes("إتسي")) return "etsy.com";
   if (s.includes("costco") || s.includes("كوستكو")) return "costco.com";
@@ -816,11 +979,11 @@ function resolveStoreDomain(store: string, aiDomain?: string, countryCode: strin
   if (s.includes("lenovo") || s.includes("لينوفو")) return "lenovo.com";
   if (s.includes("dell") || s.includes("ديل")) return "dell.com";
   if (s.includes("logitech") || s.includes("لوجيتيك")) return "logitech.com";
-  if (s.includes("jumia") || s.includes("جوميا")) return "jumia.com";
+  if (s.includes("jumia") || s.includes("جوميا")) return meta.code === "MA" ? "jumia.ma" : "jumia.com.eg";
   if (s.includes("nahdi") || s.includes("النهدي")) return "nahdionline.com";
   if (s.includes("saco") || s.includes("ساكو")) return "saco.sa";
   if (s.includes("almanea") || s.includes("المنيع")) return "almanea.sa";
-  if (s.includes("panda") || s.includes("بنده")) return "panda.com.sa";
+  if (s.includes("panda") || s.includes("بنده")) return "panda.sa";
   if (s.includes("danube") || s.includes("الدانوب")) return "danube.sa";
   if (s.includes("zara") || s.includes("زارا")) return "zara.com";
   if (s.includes("mango") || s.includes("مانجو")) return "mango.com";
@@ -848,6 +1011,42 @@ function resolveStoreDomain(store: string, aiDomain?: string, countryCode: strin
   if (s.includes("under armour") || s.includes("underarmour") || s.includes("أندر آرمر")) return "underarmour.com";
   if (s.includes("mumzworld") || s.includes("ممزورلد")) return "mumzworld.com";
   if (s.includes("lego") || s.includes("ليجو") || s.includes("ليغو")) return "lego.com";
+  if (s.includes("the outnet") || s.includes("theoutnet")) return "theoutnet.com";
+  if (s.includes("yoox")) return "yoox.com";
+  if (s.includes("luisaviaroma")) return "luisaviaroma.com";
+  if (s.includes("24s")) return "24s.com";
+  if (s.includes("harrods") || s.includes("هارودز")) return "harrods.com";
+  if (s.includes("harvey nichols") || s.includes("harveynichols")) return "harveynichols.com";
+  if (s.includes("saks")) return "saksfifthavenue.com";
+  if (s.includes("revolve")) return "revolve.com";
+  if (s.includes("end clothing") || s.includes("end.") || s.includes("endclothing")) return "endclothing.com";
+  if (s.includes("foot locker") || s.includes("footlocker")) return "footlocker.com";
+  if (s.includes("jd sports") || s.includes("jdsports")) return "jdsports.co.uk";
+  if (s.includes("stockx")) return "stockx.com";
+  if (s.includes("space nk") || s.includes("spacenk")) return "spacenk.com";
+  if (s.includes("beauty bay") || s.includes("beautybay")) return "beautybay.com";
+  if (s.includes("strawberrynet")) return "strawberrynet.com";
+  if (s.includes("perfume.com")) return "perfume.com";
+  if (s.includes("vitacost")) return "vitacost.com";
+  if (s.includes("garmin") || s.includes("جارمين")) return "garmin.com";
+  if (s.includes("dji")) return "dji.com";
+  if (s.includes("gopro")) return "gopro.com";
+  if (s.includes("sennheiser")) return "sennheiser-hearing.com";
+  if (s.includes("marshall") || s.includes("مارشال")) return "marshall.com";
+  if (s.includes("corsair")) return "corsair.com";
+  if (s.includes("steelseries")) return "steelseries.com";
+  if (s.includes("ugreen")) return "ugreen.com";
+  if (s.includes("asus") || s.includes("أسوس")) return "asus.com";
+  if (s.includes("acer") || s.includes("أيسر")) return "acer.com";
+  if (s.includes("tomtop")) return "tomtop.com";
+  if (s.includes("tissot") || s.includes("تيسو")) return "tissotwatches.com";
+  if (s.includes("citizen") || s.includes("سيتيزن")) return "citizenwatch.com";
+  if (s.includes("casio") || s.includes("كاسيو")) return "casio.com";
+  if (s.includes("charles") || s.includes("تشارلز")) return "charleskeith.com";
+  if (s.includes("coach") || s.includes("كوتش")) return "coach.com";
+  if (s.includes("michael kors") || s.includes("michaelkors") || s.includes("مايكل كورس")) return "michaelkors.com";
+  if (s === "h&m" || s === "hm" || s.includes("h&m") || s.includes("اتش اند ام") || s.includes("إتش آند إم")) return "hm.com";
+  if (s.includes("bloomingdale") || s.includes("بلومينغديلز")) return meta.code === "AE" ? "bloomingdales.ae" : "bloomingdales.sa";
 
   const latinClean = s.replace(/[^a-z0-9]/g, "");
   if (latinClean.length > 2 && !BLOCKED_STORE_NAMES.has(latinClean)) {
@@ -911,8 +1110,6 @@ function normalizeAlternativeItem(raw: any): any | null {
     ? String(raw.exactUrl || raw.exact_url || raw.url || raw.link).trim().slice(0, 500)
     : "";
 
-  const dealId = sanitizeItemField(raw.dealId || raw.deal_id || raw.couponId || raw.coupon_id || "", 80);
-
   if (!name) return null;
   // Strictly return whitelisted properties only (prevents prototype pollution / untrusted key leakage)
   return {
@@ -924,7 +1121,6 @@ function normalizeAlternativeItem(raw: any): any | null {
     description,
     similarity,
     exactUrl,
-    ...(dealId ? { dealId } : {}),
   };
 }
 
@@ -1153,9 +1349,9 @@ async function callOpenAICompatibleStreaming(
     controller.abort();
   }, timeoutMs);
 
-  // Fast first-byte watchdog (detects hung shards before headers arrive), then stream idle watchdog
-  const firstByteWatchdogMs = Math.min(12000, Math.max(7000, timeoutMs - 3000));
-  const idleWatchdogMs = Math.min(15000, Math.max(9000, timeoutMs - 3000));
+  // Fast first-byte watchdog (detects hung shards quickly before falling back), then stream idle watchdog
+  const firstByteWatchdogMs = Math.min(6500, Math.max(4500, timeoutMs - 2500));
+  const idleWatchdogMs = Math.min(11000, Math.max(7000, timeoutMs - 2500));
   let idleTimer: NodeJS.Timeout | null = null;
   const resetIdleWatchdog = (ms: number = idleWatchdogMs) => {
     if (idleTimer) clearTimeout(idleTimer);
@@ -1329,6 +1525,7 @@ interface AIRunner {
       preferredModel?: string;
       maxTokens?: number;
       timeoutMs?: number;
+      expectedStoreCount?: number;
       onProgressItems?: (items: any[]) => void;
       signal?: AbortSignal;
     }
@@ -1480,31 +1677,6 @@ function getAIRunners(): AIRunner[] {
       geminiModels.unshift(env.GEMINI_MODEL);
     }
 
-    const responseSchema = {
-      type: Type.OBJECT,
-      properties: {
-        message: { type: Type.STRING },
-        alternatives: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              store: { type: Type.STRING },
-              storeDomain: { type: Type.STRING },
-              name: { type: Type.STRING },
-              searchKey: { type: Type.STRING },
-              price: { type: Type.STRING },
-              description: { type: Type.STRING },
-              similarity: { type: Type.STRING },
-              dealId: { type: Type.STRING },
-            },
-            required: ["store", "storeDomain", "name", "searchKey", "price", "description", "similarity"]
-          }
-        }
-      },
-      required: ["alternatives"]
-    };
-
     runners.push({
       name: "Google Gemini",
       run: async (
@@ -1523,13 +1695,16 @@ function getAIRunners(): AIRunner[] {
 
         const rotatedKeys = getRotatedKeyQueue("gemini", geminiKeys).slice(0, 4);
         let lastErr: any = null;
-        const perModelTimeoutMs = Math.min(26000, Math.max(16000, opts?.timeoutMs ?? 24000));
+        const perModelTimeoutMs = Math.min(16000, Math.max(12000, opts?.timeoutMs ?? 15000));
+        const now = Date.now();
+        const healthyGeminiModels = geminiModels.filter((m) => (modelCooldownUntil.get(`gemini:${m}`) || 0) <= now);
+        const orderedGeminiModels = healthyGeminiModels.length > 0 ? healthyGeminiModels : geminiModels;
 
         for (const activeKey of rotatedKeys) {
           const ai = getAIClient(activeKey);
           let keyBlockedOrRateLimited = false;
 
-          for (const model of geminiModels) {
+          for (const model of orderedGeminiModels) {
             if (opts?.signal?.aborted) {
               throw new Error("Client disconnected");
             }
@@ -1539,10 +1714,11 @@ function getAIRunners(): AIRunner[] {
             try {
               const config: any = {
                 responseMimeType: "application/json",
-                responseSchema,
               };
               if (model.startsWith("gemini-4")) {
                 config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+              } else if (model.includes("flash-lite")) {
+                config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
               }
 
               const stream = await withTimeout(
@@ -1551,7 +1727,7 @@ function getAIRunners(): AIRunner[] {
                   contents: prompt,
                   config,
                 }),
-                15000,
+                10000,
                 `Gemini (${model}) timed out connecting`
               );
 
@@ -1567,7 +1743,7 @@ function getAIRunners(): AIRunner[] {
                 }
                 const next = await withTimeout(
                   iterator.next(),
-                  Math.min(15000, remainingMs),
+                  Math.min(10000, remainingMs),
                   `Gemini (${model}) stream timed out`
                 );
                 if (next.done) break;
@@ -1586,6 +1762,7 @@ function getAIRunners(): AIRunner[] {
 
               if (fullText.trim()) {
                 keyCooldownUntil.delete(activeKey);
+                modelCooldownUntil.delete(`gemini:${model}`);
                 return fullText;
               }
             } catch (err: any) {
@@ -1595,6 +1772,7 @@ function getAIRunners(): AIRunner[] {
               const salvaged = extractCompletedAlternativesFromStream(fullText, 0);
               if (salvaged.length >= 3) {
                 keyCooldownUntil.delete(activeKey);
+                modelCooldownUntil.delete(`gemini:${model}`);
                 return JSON.stringify({ message: "", alternatives: salvaged });
               }
               lastErr = err;
@@ -1619,7 +1797,9 @@ function getAIRunners(): AIRunner[] {
                 keyBlockedOrRateLimited = true;
                 break;
               }
-              console.warn(`[AI Search] Gemini model ${model} failed, trying next candidate...`, errMsg);
+              if (errMsg.includes("timed out") || status >= 500 || status === 404) {
+                modelCooldownUntil.set(`gemini:${model}`, Date.now() + 180000);
+              }
             }
           }
           if (!keyBlockedOrRateLimited) break;
@@ -1824,14 +2004,14 @@ function getAIRunners(): AIRunner[] {
     const customModel = env.AI_MODEL || env.OPENAI_MODEL;
     const isDahlEndpoint = endpoint.includes("dahl.global");
     const defaultCandidates = isDahlEndpoint
-      ? ["deepseek-ai/DeepSeek-V4-Flash-0731", "MiniMaxAI/MiniMax-M2.7", "zai-org/GLM-5.3-Flash"]
+      ? ["deepseek-ai/DeepSeek-V4-Flash-0731", "MiniMaxAI/MiniMax-M2.7"]
       : ["deepseek-ai/DeepSeek-V4-Flash-0731", "MiniMaxAI/MiniMax-M2.7", "gpt-4o-mini"];
     const baseModels = customModel
       ? Array.from(new Set([customModel, ...defaultCandidates]))
       : defaultCandidates;
 
     const systemPrompt =
-      'You are a strictly grounded shopping assistant JSON API. Start your response immediately with { (skip <think> reasoning, no markdown, no explanations). Output ONLY a single raw valid JSON object matching this exact schema: {"message":"string","alternatives":[{"store":"string","storeDomain":"string","name":"string","searchKey":"string","price":"string","similarity":"string","description":"string","dealId":"optional string"}]}. You MUST select stores and deals ONLY from the <verified_store_catalog> provided in the prompt. NEVER invent stores, domains, coupons, or product prices from memory. NEVER mention internal data sources, APIs, or affiliate networks in any user-facing text.';
+      'You are a strictly grounded shopping assistant JSON API. Start your response immediately with { (skip <think> reasoning, no markdown, no explanations). Output ONLY a single raw valid JSON object matching this exact schema: {"message":"string","alternatives":[{"store":"string","storeDomain":"string","name":"string","searchKey":"string","price":"string","similarity":"string","description":"string"}]}. You MUST select stores ONLY from the <verified_store_catalog> provided in the prompt. NEVER invent stores, domains, or product prices from memory. NEVER mention internal data sources, APIs, or affiliate networks in any user-facing text.';
 
     if (customKeys.length > 0 && endpoint && isSafeUpstreamEndpoint(endpoint)) {
       runners.push({
@@ -1843,6 +2023,7 @@ function getAIRunners(): AIRunner[] {
             preferredModel?: string;
             maxTokens?: number;
             timeoutMs?: number;
+            expectedStoreCount?: number;
             onProgressItems?: (items: any[]) => void;
             signal?: AbortSignal;
           }
@@ -1862,7 +2043,7 @@ function getAIRunners(): AIRunner[] {
           let bestPartialContent: string | null = null;
           let bestPartialCount = 0;
           const runStartedAt = Date.now();
-          const totalBudgetMs = opts?.timeoutMs ?? 48000;
+          const totalBudgetMs = opts?.timeoutMs ?? 18000;
 
           for (const activeKey of rotatedKeyQueue) {
             let keyFailedForAuthOrQuota = false;
@@ -1873,17 +2054,17 @@ function getAIRunners(): AIRunner[] {
                 throw new Error("Client disconnected");
               }
               const elapsedMs = Date.now() - runStartedAt;
-              if (bestPartialContent && bestPartialCount >= 3 && elapsedMs >= 18000) {
+              if (bestPartialContent && bestPartialCount >= 3 && elapsedMs >= 7000) {
                 return bestPartialContent;
               }
               const remainingBudgetMs = totalBudgetMs - elapsedMs;
-              if (remainingBudgetMs < 5000) {
+              if (remainingBudgetMs < 3500) {
                 break;
               }
               const modelsRemaining = orderedModels.length - mIdx;
               const attemptTimeoutMs = modelsRemaining > 1
-                ? Math.min(20000, Math.max(10000, Math.floor(remainingBudgetMs / modelsRemaining) + 3000))
-                : Math.max(10000, remainingBudgetMs);
+                ? Math.min(12000, Math.max(7500, Math.floor(remainingBudgetMs / modelsRemaining) + 2000))
+                : Math.max(7500, remainingBudgetMs);
 
               try {
                 const content = await callOpenAICompatibleStreaming(
@@ -1894,7 +2075,7 @@ function getAIRunners(): AIRunner[] {
                   prompt,
                   attemptTimeoutMs,
                   {},
-                  opts?.maxTokens ?? 4500,
+                  opts?.maxTokens ?? 2800,
                   opts?.onProgressItems,
                   opts?.signal
                 );
@@ -1907,8 +2088,9 @@ function getAIRunners(): AIRunner[] {
                     rawItems = extractCompletedAlternativesFromStream(content, 0);
                   }
                   const validCount = enrichAlternatives(rawItems).length;
+                  const minAcceptedCount = Math.min(3, Math.max(1, opts?.expectedStoreCount ?? 3));
 
-                  if (validCount >= 12 || (validCount >= 8 && Date.now() - runStartedAt >= 18000)) {
+                  if (validCount >= minAcceptedCount) {
                     modelCooldownUntil.delete(model);
                     keyCooldownUntil.delete(activeKey);
                     return content;
@@ -1933,8 +2115,8 @@ function getAIRunners(): AIRunner[] {
                     errDetail.includes("switch model"));
 
                 if (isModelConcurrencyLimit) {
-                  // Model-level saturation: cool down only this model and immediately try the next candidate
-                  modelCooldownUntil.set(model, Date.now() + 60000);
+                  // Model-level saturation: cool down only this model for 3 minutes and immediately try the next candidate
+                  modelCooldownUntil.set(model, Date.now() + 180000);
                   continue;
                 }
                 if (markKeyCooldownIfAuthOrRateLimit(activeKey, status)) {
@@ -2074,7 +2256,7 @@ function enrichAlternatives(rawAlternatives: any[], countryCode: string = "US", 
         ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`
         : "";
 
-      const exactUrl = buildStoreSearchUrl(storeName, domain, searchTarget || fallbackSearch, item.exactUrl, countryCode, language);
+      const exactUrl = buildStoreSearchUrl(storeName, domain, searchTarget || fallbackSearch, undefined, countryCode, language);
       if (!exactUrl || isBlockedSearchUrl(exactUrl)) {
         return null;
       }
@@ -2090,7 +2272,6 @@ function enrichAlternatives(rawAlternatives: any[], countryCode: string = "US", 
         logoUrl: resolvedLogoUrl,
         exactUrl,
         imageUrl: resolvedLogoUrl,
-        ...(item.dealId ? { dealId: item.dealId } : {}),
       };
     })
     .filter((item: any) => item !== null && item.exactUrl !== "" && item.name && item.storeDomain);
@@ -2114,12 +2295,14 @@ function extractStoreBrandKey(domainOrStore: string): string {
 }
 
 function deduplicateAlternatives(items: any[]): any[] {
-  // Strictly ONE card per unique store/brand (prefer verified deal items first)
-  const prioritized = [...(items || [])].sort((a, b) => {
-    const aDeal = a?.dealId ? 1 : 0;
-    const bDeal = b?.dealId ? 1 : 0;
-    return bDeal - aDeal;
-  });
+  // Strictly ONE card per unique store/brand (prefer real live products first)
+  const itemPriorityScore = (item: any): number => {
+    if (item?.sourceType === "live_web" && item?.isDirectProduct && item?.hasRealPrice) return 4;
+    if (item?.sourceType === "live_web" && (item?.isDirectProduct || item?.hasRealPrice)) return 3;
+    if (item?.sourceType === "live_web") return 2;
+    return 1;
+  };
+  const prioritized = [...(items || [])].sort((a, b) => itemPriorityScore(b) - itemPriorityScore(a));
   const seenDomains = new Set<string>();
   const seenBrands = new Set<string>();
   const result: any[] = [];
@@ -2175,7 +2358,7 @@ The user pasted a product link. Treat the extracted metadata inside <analyzed_pr
 <analyzed_product_link>
 ${parts.join("\n")}
 </analyzed_product_link>
-Link analysis rule: Identify the product category and keywords from <analyzed_product_link>, briefly confirm it in "message" (in ${safeLang}), and match it ONLY against the stores and deals in <verified_store_catalog>.`;
+Link analysis rule: Identify the product category and keywords from <analyzed_product_link>, briefly confirm it in "message" (in ${safeLang}), and match it ONLY against the stores in <verified_store_catalog>.`;
     }
   }
 
@@ -2188,21 +2371,21 @@ ${takeadsContext.promptDataBlock}
 </verified_store_catalog>
 
 STRICT RULES (MANDATORY):
-1. SOURCE RESTRICTION: Choose stores and deals EXCLUSIVELY from <verified_store_catalog> above. NEVER add any store, domain, coupon, or offer not explicitly listed in <verified_store_catalog>.
-2. EXACT MATCHING: Copy each store's exact "domain" as "storeDomain" and exact store name as "store" from <verified_store_catalog>. If selecting a deal from ACTIVE_DEALS, also include its exact "dealId".
-3. NO INVENTED PRICES: NEVER invent, estimate, or guess currency prices (such as SAR, USD, EUR) from memory. Always set "price": "-" UNLESS the item is a verified deal from ACTIVE_DEALS that explicitly includes a discount or promo code (in which case copy ONLY that exact discount/code).
+1. SOURCE RESTRICTION: Choose stores EXCLUSIVELY from <verified_store_catalog> above. NEVER add any store or domain not explicitly listed in <verified_store_catalog>.
+2. EXACT MATCHING: Copy each store's exact "domain" as "storeDomain" and exact store name as "store" from <verified_store_catalog>.
+3. NO INVENTED PRICES: NEVER invent, estimate, or guess currency prices (such as SAR, USD, EUR) from memory. Always set "price": "-".
 4. NATURAL, DESCRIPTIVE TITLES & SHARP DEEP-LINK SEARCH KEYWORDS:
    - In "name" (in ${safeLang}): write a concise, natural, helpful product/alternative title describing the specific type, style, or key feature matching the user's request (for example: "سماعات أذن لاسلكية بعزل ضوضاء وبطارية طويلة" or "Wireless ANC Earbuds with Long Battery").
    - DO NOT use repetitive boilerplate phrases like "خيارات وبدائل المنتج في..." or "Options and alternatives at..." and DO NOT repeat the store name inside "name" (the card already shows the store badge).
    - Do NOT fabricate fake SKU codes or claim an unverified model is guaranteed in stock.
-   - In "description" (in ${safeLang}): write a clear, helpful 1-sentence summary explaining the matching selection/category at that store or highlighting the verified deal/coupon.
+   - In "description" (in ${safeLang}): write a clear, helpful 1-sentence summary explaining the matching selection/category at that store.
    - In "searchKey": provide SHARP, EXACT-MATCH English product search keywords (2–5 words) that preserve the user's exact core product type and key attributes (such as color, gender, material, brand, or style — e.g. "black chronograph watch", "black leather dress watch", "mens running shoes", "gaming laptop rtx"). NEVER include the store name or vague filler words like "options", "alternatives", "collection", "variety", "best", "affordable", or "store" inside "searchKey" — every click opens a live store search using this exact query!
 5. PRIVACY & CLEAN COPY: NEVER mention "Takeads", "API", "catalog", "affiliate", or any internal provider/data source in "message", "name", or "description". Do NOT mention any country or city name in "message" unless <product_query> explicitly mentioned one.
 6. STRICT CATEGORY & PRODUCT ALIGNMENT: Match the exact product category (see DETECTED_PRODUCT_CATEGORY when shown, or infer it accurately from <product_query>). Select ONLY stores from <verified_store_catalog> whose listed categories genuinely sell that exact product, AND ensure EVERY item's "name", "description", and "searchKey" is strictly for that exact product type (for example: for shoes/sneakers, ONLY shoes/footwear from shoe/sport/fashion/marketplace stores — NEVER household tools, furniture, electronics, or unrelated accessories; for classic wristwatches, NEVER clothing-only, shoe-only, beauty, or PC stores; for perfumes, NEVER electronics, home, or shoe stores; for laptops, NEVER fashion, furniture, or beauty stores).
-7. STRICTLY ONE CARD PER STORE (NO DUPLICATE STORES): Return at most ONE card per unique store in "alternatives" (never repeat the same storeDomain or brand across multiple cards). Cover ALL genuinely relevant unique stores from <verified_store_catalog> (up to 15 unique stores). If a relevant store also has a matching deal in ACTIVE_DEALS, attach that verified deal ("dealId") to that store's single card instead of creating a second card for the same store. Whenever fewer than 12 unique relevant stores exist for the category, return ONLY 1 card per unique relevant store — NEVER duplicate any store and NEVER pad with unrelated stores.
+7. STRICTLY ONE CARD PER STORE (NO DUPLICATE STORES): Return at most ONE card per unique store in "alternatives" (never repeat the same storeDomain or brand across multiple cards). Select the TOP 10 most relevant unique stores from <verified_store_catalog> (fewer only if fewer relevant stores exist in the catalog). NEVER duplicate any store and NEVER pad with unrelated stores. Keep descriptions concise (1 short sentence).
 
 Reply ONLY raw valid JSON matching this exact object wrapper (no markdown, strictly 1 item per unique relevant store in "alternatives", natural ${safeLang} values for message/name/description, exact store/storeDomain from <verified_store_catalog>, sharp English searchKey per item):
-{"message":"إليك أبرز المتاجر والخيارات المناسبة لبحثك","alternatives":[{"store":"${sampleStore}","storeDomain":"${sampleDomain}","name":"عنوان وصفي واضح وطبيعي للبديل أو فئة المنتج","searchKey":"black leather wristwatch","price":"-","similarity":"92%","description":"وصف مختصر ومفيد يوضح أبرز ما يميز الخيارات المتوفرة أو العرض المتاح"}]}`;
+{"message":"إليك أبرز المتاجر والخيارات المناسبة لبحثك","alternatives":[{"store":"${sampleStore}","storeDomain":"${sampleDomain}","name":"عنوان وصفي واضح وطبيعي للبديل أو فئة المنتج","searchKey":"black leather wristwatch","price":"-","similarity":"92%","description":"وصف مختصر ومفيد يوضح أبرز ما يميز الخيارات المتوفرة"}]}`;
 }
 
 function scrubInternalBrandMentions(text: string, fallback: string): string {
@@ -2232,14 +2415,58 @@ function createTakeadsPublicError(code: TakeadsGroundingContext["errorCode"] | "
       : "Search service is temporarily unavailable. Please try again later.";
   } else {
     msg = isArabic
-      ? "لم يتم العثور على متاجر أو عروض مطابقة لهذا البحث حالياً."
-      : "No matching stores or deals were found for this search right now.";
+      ? "لم يتم العثور على متاجر مطابقة لهذا البحث حالياً."
+      : "No matching stores were found for this search right now.";
   }
 
   const err: any = new Error(msg);
   err.isPublicValidation = true;
   err.publicStatusCode = statusCode;
   return err;
+}
+
+function getActiveGeminiKeysForHybrid(): string[] {
+  const env = process.env;
+  const genericKeys = collectEnvKeys(env, ["AI_API_KEY", "AI_KEY", "DAHL_API_KEY"], true);
+  const geminiKeys = Array.from(
+    new Set([
+      ...collectEnvKeys(env, ["GEMINI_API_KEY", "GOOGLE_API_KEY"]),
+      ...genericKeys.filter((k) => k.startsWith("AIzaSy")),
+    ])
+  );
+  if (geminiKeys.length === 0) return [];
+  return getRotatedKeyQueue("gemini", geminiKeys).slice(0, 4);
+}
+
+function getGeminiModelsForHybrid(): string[] {
+  const env = process.env;
+  const geminiModels = [...GEMINI_CANDIDATE_MODELS];
+  if (
+    env.GEMINI_MODEL &&
+    env.GEMINI_MODEL.startsWith("gemini-") &&
+    !env.GEMINI_MODEL.startsWith("gemini-1.5") &&
+    !env.GEMINI_MODEL.startsWith("gemini-2.0") &&
+    !geminiModels.includes(env.GEMINI_MODEL)
+  ) {
+    geminiModels.unshift(env.GEMINI_MODEL);
+  }
+  return geminiModels;
+}
+
+function markGeminiKeyIssueForHybrid(activeKey: string, err: any, totalKeys: number): void {
+  const errMsg = err?.message || String(err);
+  const status = Number(err?.status || err?.code || 0);
+  if (status === 429 || errMsg.includes("429") || errMsg.includes("RESOURCE_EXHAUSTED")) {
+    keyCooldownUntil.set(activeKey, Date.now() + 90000);
+  } else if (errMsg.includes("API_KEY_INVALID") || status === 401) {
+    keyCooldownUntil.set(activeKey, Date.now() + 900000);
+  } else if (errMsg.includes("API_KEY_SERVICE_BLOCKED") || errMsg.includes("PERMISSION_DENIED")) {
+    if (totalKeys <= 1) {
+      geminiBlockedUntil = Date.now() + 120000;
+    } else {
+      keyCooldownUntil.set(activeKey, Date.now() + 900000);
+    }
+  }
 }
 
 async function runStreamingSearch(
@@ -2250,7 +2477,13 @@ async function runStreamingSearch(
   signal?: AbortSignal
 ): Promise<{ message: string; alternatives: any[] }> {
   const runners = getAIRunners();
-  if (runners.length === 0) {
+  const activeGeminiKeys = getActiveGeminiKeysForHybrid();
+  const liveSearchEnabled = hasLiveWebSearchEngineConfigured(
+    activeGeminiKeys.length,
+    Date.now() < geminiBlockedUntil
+  );
+
+  if (runners.length === 0 && !liveSearchEnabled) {
     throw new Error("AI API Key is not configured.");
   }
 
@@ -2278,7 +2511,7 @@ async function runStreamingSearch(
         .join(" ")
     : "";
 
-  // STRICT TAKEADS GROUNDING: fetch live merchants & deals from Takeads API BEFORE invoking AI
+  // STRICT TAKEADS GROUNDING: build Takeads-compatible merchant catalog BEFORE running Hybrid Search
   const takeadsContext = await buildTakeadsGroundingContext(
     effectiveCountry,
     productName,
@@ -2289,6 +2522,7 @@ async function runStreamingSearch(
     throw createTakeadsPublicError(takeadsContext.errorCode, language);
   }
 
+  const countryMeta = getCountryMeta(effectiveCountry);
   const takeadsLinkCache = new Map<string, string | null>();
   const customRunner = runners.find((r) => r.isCustomCompatible);
   const nonCustomRunners = runners.filter((r) => !r.isCustomCompatible);
@@ -2301,23 +2535,104 @@ async function runStreamingSearch(
       ? "إليك أبرز المتاجر والخيارات المناسبة لبحثك"
       : "Here are the best matching stores and options for your search");
 
-  // Serialized async progress emitter so streaming batches are strictly grounded & monetized via Takeads API
-  let progressEmitInFlight = false;
-  let lastProgressEmittedCount = 0;
-  let streamFinished = false;
+  const noMatchesMessage = language === "العربية"
+    ? "لم يتم العثور على متاجر مطابقة لهذا البحث حالياً. جرب صياغة أخرى أو اسم منتج أكثر تحديداً."
+    : "No matching stores were found for this search right now. Try a different or more specific product name.";
 
-  const emitProgressItems = (partialRawItems: any[]) => {
+  const queryFallbackKeyword = (
+    analyzedLink?.title ||
+    analyzedLink?.urlSlugKeywords ||
+    productName
+  )
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Automatic fallback URL builder: converts any broken/bare/mismatched product link into an accurate in-store search URL
+  const fallbackUrlBuilder = (merchant: TakeadsMerchant, item: any): string =>
+    buildStoreSearchUrl(
+      merchant.name,
+      merchant.domain,
+      (item?.searchKey || item?.name || queryFallbackKeyword || "").toString().trim(),
+      undefined,
+      effectiveCountry,
+      language
+    );
+
+  const hybridDeps: HybridSearchDeps = {
+    getAIClient,
+    getGeminiKeys: () => activeGeminiKeys,
+    geminiModels: getGeminiModelsForHybrid(),
+    isGeminiBlocked: () => Date.now() < geminiBlockedUntil,
+    markGeminiKeyIssue: markGeminiKeyIssueForHybrid,
+    clearGeminiKeyCooldown: (key: string) => {
+      keyCooldownUntil.delete(key);
+    },
+    buildStoreSearchUrl,
+    sanitizeItemField,
+    scrubInternalBrandMentions,
+    parseAIJsonResponse,
+    extractAlternativesArray,
+    isBlockedSearchUrl,
+    countryMeta: {
+      code: countryMeta.code,
+      nameEn: countryMeta.nameEn,
+      nameAr: countryMeta.nameAr,
+      currency: countryMeta.currency,
+    },
+  };
+
+  // Shared live progress state across Layer 1 (Live Web) and Layer 2 (Curated Takeads)
+  let progressEmitInFlight = false;
+  let lastProgressSignature = "";
+  let streamFinished = false;
+  let liveProgressItems: HybridAlternativeItem[] = [];
+  let curatedProgressItems: HybridAlternativeItem[] = [];
+
+  const emitMergedProgress = (msgOverride?: string) => {
     if (!onBatch || streamFinished || signal?.aborted) return;
-    const enrichedPartial = deduplicateAlternatives(enrichAlternatives(partialRawItems, effectiveCountry, language)).slice(0, 18);
+    const previewMerged = deduplicateAlternatives([
+      ...liveProgressItems,
+      ...curatedProgressItems,
+    ]).slice(0, 24);
+    if (previewMerged.length === 0) return;
+
+    const sig = `${previewMerged.length}:${previewMerged
+      .slice(0, 4)
+      .map((x) => `${x.storeDomain}|${x.price}|${x.isDirectProduct ? 1 : 0}`)
+      .join(",")}`;
+    if (sig === lastProgressSignature) return;
+    lastProgressSignature = sig;
+    onBatch(previewMerged, msgOverride || defaultMsg);
+  };
+
+  const emitCuratedProgressItems = (partialRawItems: any[]) => {
+    if (!onBatch || streamFinished || signal?.aborted) return;
+    const enrichedPartial = deduplicateAlternatives(
+      enrichAlternatives(partialRawItems, effectiveCountry, language)
+    )
+      .slice(0, 26)
+      .map((it) => ({
+        ...it,
+        sourceType: "curated" as const,
+        isDirectProduct: false,
+        hasRealPrice: false,
+      }));
     if (enrichedPartial.length === 0) return;
 
     if (progressEmitInFlight) return;
     progressEmitInFlight = true;
-    enforceTakeadsGroundedAlternatives(enrichedPartial, takeadsContext, signal, takeadsLinkCache)
+    enforceTakeadsGroundedAlternatives(
+      enrichedPartial,
+      takeadsContext,
+      signal,
+      takeadsLinkCache,
+      fallbackUrlBuilder
+    )
       .then((monetizedPartial) => {
-        if (!streamFinished && !signal?.aborted && monetizedPartial.length > lastProgressEmittedCount) {
-          lastProgressEmittedCount = monetizedPartial.length;
-          onBatch(monetizedPartial, defaultMsg);
+        if (!streamFinished && !signal?.aborted && monetizedPartial.length > 0) {
+          curatedProgressItems = monetizedPartial as HybridAlternativeItem[];
+          emitMergedProgress();
         }
       })
       .catch(() => {})
@@ -2326,101 +2641,210 @@ async function runStreamingSearch(
       });
   };
 
-  // Try official non-custom runners first if available (e.g. valid Gemini/Groq/OpenAI)
-  if (nonCustomRunners.length > 0) {
-    for (const runner of nonCustomRunners) {
+  // LAYER 1: Live Web Search / Grounding (strictly filtered to Takeads-compatible stores)
+  const layer1UsesGemini = activeGeminiKeys.length > 0 && Date.now() >= geminiBlockedUntil;
+  const liveLayerPromise: Promise<{ items: HybridAlternativeItem[]; message: string }> = liveSearchEnabled
+    ? runLiveWebSearchLayer(
+        productName,
+        language,
+        effectiveCountry,
+        analyzedLink,
+        takeadsContext,
+        hybridDeps,
+        signal
+      )
+        .then(async (liveRes) => {
+          if (liveRes.items.length > 0 && !signal?.aborted) {
+            // Double-check live items against Takeads grounding/monetization rules & preserve real prices + direct links
+            const verifiedLive = (await enforceTakeadsGroundedAlternatives(
+              liveRes.items,
+              takeadsContext,
+              signal,
+              takeadsLinkCache,
+              fallbackUrlBuilder
+            )) as HybridAlternativeItem[];
+            if (verifiedLive.length > 0) {
+              liveProgressItems = verifiedLive;
+              emitMergedProgress(liveRes.message || defaultMsg);
+            }
+            return { items: verifiedLive, message: liveRes.message };
+          }
+          return { items: [], message: liveRes.message };
+        })
+        .catch((err: any) => {
+          if (signal?.aborted || err?.message === "Client disconnected") {
+            throw err;
+          }
+          return { items: [], message: "" };
+        })
+    : Promise.resolve({ items: [], message: "" });
+
+  // LAYER 2: Curated & Monetized Takeads Store Catalog AI Layer
+  // When Layer 1 is already calling Google Gemini for live web grounding AND another independent runner
+  // (e.g. Custom Endpoint / Groq / OpenAI) is configured, run the independent runner FIRST in Layer 2
+  // to avoid concurrent contention on the same Gemini API key and cut total search latency in half.
+  const runCuratedLayer = async (): Promise<{ items: HybridAlternativeItem[]; message: string; error?: any }> => {
+    if (runners.length === 0) {
+      return { items: [], message: "" };
+    }
+
+    const geminiRunner = nonCustomRunners.find((r) => r.name === "Google Gemini");
+    const otherNonCustomRunners = nonCustomRunners.filter((r) => r.name !== "Google Gemini");
+    const curatedRunnerOrder: AIRunner[] = layer1UsesGemini && (customRunner || otherNonCustomRunners.length > 0)
+      ? [
+          ...otherNonCustomRunners,
+          ...(customRunner ? [customRunner] : []),
+          ...(geminiRunner ? [geminiRunner] : []),
+        ]
+      : [
+          ...nonCustomRunners,
+          ...(customRunner ? [customRunner] : []),
+        ];
+
+    let lastCuratedError: any = null;
+
+    for (const runner of curatedRunnerOrder) {
       if (signal?.aborted) throw new Error("Client disconnected");
       try {
         const text = await runner.run(fullPrompt, {
-          timeoutMs: 28000,
+          maxTokens: runner.isCustomCompatible ? 2400 : undefined,
+          timeoutMs: runner.isCustomCompatible ? 18000 : 15000,
+          expectedStoreCount: takeadsContext.selectedMerchants.length,
           signal,
-          onProgressItems: emitProgressItems,
+          onProgressItems: emitCuratedProgressItems,
         });
-        if (text && text.trim()) {
-          let parsed: any = null;
-          try {
-            parsed = parseAIJsonResponse(text);
-          } catch {
-            const recovered = extractCompletedAlternativesFromStream(text, 0);
-            if (recovered.length > 0) {
-              parsed = { message: defaultMsg, alternatives: recovered };
-            }
+        if (!text || !text.trim()) {
+          lastCuratedError = new Error(`Empty response from ${runner.name}.`);
+          continue;
+        }
+        let parsed: any = null;
+        try {
+          parsed = parseAIJsonResponse(text);
+        } catch {
+          const recovered = extractCompletedAlternativesFromStream(text, 0);
+          if (recovered.length > 0) {
+            parsed = { message: defaultMsg, alternatives: recovered };
           }
-          const rawAlts = extractAlternativesArray(parsed);
-          if (rawAlts.length > 0) {
-            const enriched = deduplicateAlternatives(enrichAlternatives(rawAlts, effectiveCountry, language)).slice(0, 18);
-            const monetized = await enforceTakeadsGroundedAlternatives(enriched, takeadsContext, signal, takeadsLinkCache);
-            if (monetized.length > 0) {
-              streamFinished = true;
-              const msg = typeof parsed?.message === "string" && parsed.message.trim()
-                ? scrubInternalBrandMentions(parsed.message, defaultMsg)
-                : defaultMsg;
-              onBatch?.(monetized, msg);
-              return { message: msg, alternatives: monetized };
-            }
-          }
+        }
+        const rawAlts = extractAlternativesArray(parsed);
+        if (rawAlts.length === 0) {
+          continue;
+        }
+        const enriched = deduplicateAlternatives(
+          enrichAlternatives(rawAlts, effectiveCountry, language)
+        )
+          .slice(0, 26)
+          .map((it) => ({
+            ...it,
+            sourceType: "curated" as const,
+            isDirectProduct: false,
+            hasRealPrice: false,
+          }));
+        const monetized = (await enforceTakeadsGroundedAlternatives(
+          enriched,
+          takeadsContext,
+          signal,
+          takeadsLinkCache,
+          fallbackUrlBuilder
+        )) as HybridAlternativeItem[];
+        if (monetized.length > 0) {
+          const msg = typeof parsed?.message === "string" && parsed.message.trim()
+            ? scrubInternalBrandMentions(parsed.message, defaultMsg)
+            : "";
+          curatedProgressItems = monetized;
+          emitMergedProgress(msg || defaultMsg);
+          return { items: monetized, message: msg };
         }
       } catch (err: any) {
         if (signal?.aborted || err?.message === "Client disconnected") {
           throw err;
         }
-        console.warn(`[AI Search] Runner '${runner.name}' failed, falling back...`, err?.message || err);
+        lastCuratedError = err;
       }
     }
-  }
 
-  const noMatchesMessage = language === "العربية"
-    ? "لم يتم العثور على متاجر أو عروض مطابقة لهذا البحث حالياً. جرب صياغة أخرى أو اسم منتج أكثر تحديداً."
-    : "No matching stores or deals were found for this search right now. Try a different or more specific product name.";
+    return { items: [], message: "", error: lastCuratedError };
+  };
 
-  if (!customRunner) {
-    streamFinished = true;
-    return { message: noMatchesMessage, alternatives: [] };
-  }
+  // Run Layer 1 (Live Web Search) & Layer 2 (Curated Takeads AI) in parallel.
+  // If Layer 2 completes with results first, wait at most a short grace window (3.5s) for Layer 1
+  // so a slow live web engine never stalls the user's search past the client timeout.
+  const curatedLayerPromise = runCuratedLayer();
+  let liveSettled: PromiseSettledResult<{ items: HybridAlternativeItem[]; message: string }>;
+  let curatedSettled: PromiseSettledResult<{ items: HybridAlternativeItem[]; message: string; error?: any }>;
 
-  // Single non-contending SSE stream using configured/healthy model with incremental live object emission
-  const raw = await customRunner.run(fullPrompt, {
-    maxTokens: 6500,
-    timeoutMs: 48000,
-    signal,
-    onProgressItems: emitProgressItems,
-  });
+  if (liveSearchEnabled) {
+    let liveDone = false;
+    let liveResolved: { items: HybridAlternativeItem[]; message: string } = { items: [], message: "" };
+    const trackedLive = liveLayerPromise
+      .then((val) => {
+        liveDone = true;
+        liveResolved = val;
+        return val;
+      })
+      .catch(() => {
+        liveDone = true;
+        return { items: [] as HybridAlternativeItem[], message: "" };
+      });
 
-  if (!raw) {
-    throw new Error("Empty response from AI provider.");
-  }
+    [curatedSettled] = await Promise.allSettled([curatedLayerPromise]);
+    const hasCuratedItems =
+      curatedSettled.status === "fulfilled" && curatedSettled.value.items.length > 0;
 
-  let parsed: any = null;
-  try {
-    parsed = parseAIJsonResponse(raw);
-  } catch {
-    // Recover completed objects even if stream stopped slightly before final closing brace
-    const recovered = extractCompletedAlternativesFromStream(raw, 0);
-    if (recovered.length > 0) {
-      parsed = { message: defaultMsg, alternatives: recovered };
+    if (!liveDone) {
+      const graceMs = hasCuratedItems ? 2000 : 12000;
+      await Promise.race([
+        trackedLive,
+        new Promise<void>((resolve) => setTimeout(resolve, graceMs)),
+      ]);
     }
+    liveSettled = { status: "fulfilled", value: liveResolved };
+  } else {
+    [liveSettled, curatedSettled] = await Promise.allSettled([
+      liveLayerPromise,
+      curatedLayerPromise,
+    ]);
   }
 
-  const rawAlts = extractAlternativesArray(parsed);
-  if (rawAlts.length === 0) {
-    streamFinished = true;
-    return { message: noMatchesMessage, alternatives: [] };
+  if (signal?.aborted) {
+    throw new Error("Client disconnected");
   }
 
-  const finalEnriched = deduplicateAlternatives(enrichAlternatives(rawAlts, effectiveCountry, language)).slice(0, 18);
-  const finalMonetized = await enforceTakeadsGroundedAlternatives(finalEnriched, takeadsContext, signal, takeadsLinkCache);
+  const liveOutcome = liveSettled.status === "fulfilled"
+    ? liveSettled.value
+    : { items: [] as HybridAlternativeItem[], message: "" };
+  const curatedOutcome = curatedSettled.status === "fulfilled"
+    ? curatedSettled.value
+    : { items: [] as HybridAlternativeItem[], message: "", error: curatedSettled.reason };
+
+  // LAYER 3: Smart Merge, Deduplicate (1 card per unique Takeads store), Auto-Complete & Priority Ranking
+  const mergedFinal = mergeDeduplicateAndRankHybridResults(
+    liveOutcome.items,
+    curatedOutcome.items,
+    takeadsContext,
+    queryFallbackKeyword,
+    effectiveCountry,
+    language,
+    hybridDeps
+  );
+
   streamFinished = true;
 
-  if (finalMonetized.length === 0) {
+  if (mergedFinal.length === 0) {
+    if (curatedOutcome.error && liveOutcome.items.length === 0) {
+      throw curatedOutcome.error;
+    }
     return { message: noMatchesMessage, alternatives: [] };
   }
-  const finalMessage = typeof parsed?.message === "string" && parsed.message.trim()
-    ? scrubInternalBrandMentions(parsed.message, defaultMsg)
-    : defaultMsg;
+
+  const finalMessage =
+    scrubInternalBrandMentions(liveOutcome.message || curatedOutcome.message || defaultMsg, defaultMsg);
+
+  onBatch?.(mergedFinal, finalMessage);
 
   return {
     message: finalMessage,
-    alternatives: finalMonetized,
+    alternatives: mergedFinal,
   };
 }
 

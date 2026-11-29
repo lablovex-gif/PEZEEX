@@ -11,6 +11,8 @@ export interface ProductAlternative {
   logoUrl?: string;
   searchKey?: string;
   isPromo?: boolean;
+  isDirectProduct?: boolean;
+  matchType?: "exact" | "alternative";
 }
 
 export interface ProductsResponse {
@@ -27,7 +29,7 @@ function sleepMs(ms: number): Promise<void> {
 function sanitizeClientAlternatives(rawList: unknown): ProductAlternative[] {
   if (!Array.isArray(rawList)) return [];
   const mapped = rawList
-    .slice(0, 18)
+    .slice(0, 24)
     .filter((item): item is Record<string, any> => Boolean(item && typeof item === "object" && !Array.isArray(item)))
     .map((item) => ({
       name: typeof item.name === "string" ? item.name.slice(0, 160) : "",
@@ -42,6 +44,8 @@ function sanitizeClientAlternatives(rawList: unknown): ProductAlternative[] {
       logoUrl: typeof item.logoUrl === "string" ? item.logoUrl.slice(0, 300) : undefined,
       searchKey: typeof item.searchKey === "string" ? item.searchKey.slice(0, 120) : undefined,
       isPromo: Boolean(item.isPromo),
+      ...(item.isDirectProduct ? { isDirectProduct: true } : {}),
+      ...(item.matchType === "exact" || item.matchType === "alternative" ? { matchType: item.matchType } : {}),
     }))
     .filter((item) => item.name.length > 0 && item.store.length > 0);
 
@@ -81,6 +85,36 @@ function buildHttpApiError(status: number, statusText: string, data: any, isStre
   return err;
 }
 
+function isAuthGateResponse(res: Response, contentType: string): boolean {
+  if (res.type === "opaqueredirect") return true;
+  if (res.status === 401) return true;
+  if (res.redirected && res.url) {
+    try {
+      const targetOrigin = new URL(res.url).origin;
+      if (typeof window !== "undefined" && targetOrigin !== window.location.origin) {
+        return true;
+      }
+    } catch {
+      // ignore URL parse errors
+    }
+    if (contentType.includes("text/html")) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function buildAuthRedirectError(language: string): Error {
+  const err: any = new Error(
+    language === "العربية"
+      ? "انتهت صلاحية الجلسة المؤقتة للمعاينة. يرجى تحديث الصفحة ثم المحاولة مجدداً."
+      : "Your preview session expired. Please refresh the page and try again."
+  );
+  err.isAuthRedirect = true;
+  err.status = 401;
+  return err;
+}
+
 export async function getProductAlternativesStream(
   productName: string,
   language: string = "العربية",
@@ -107,8 +141,13 @@ export async function getProductAlternativesStream(
       try {
         res = await fetch(endpoint, {
           method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
           signal: streamAbort.signal,
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream, application/json",
+          },
           body: streamPayload,
         });
       } catch (fetchErr: any) {
@@ -123,6 +162,10 @@ export async function getProductAlternativesStream(
       }
 
       const contentType = (res.headers.get("content-type") || "").toLowerCase();
+
+      if (isAuthGateResponse(res, contentType)) {
+        throw buildAuthRedirectError(safeLanguage);
+      }
 
       if (res.status === 429) {
         const errData = await res.json().catch(() => ({}));
@@ -255,7 +298,7 @@ export async function getProductAlternativesStream(
       }
     }
   } catch (err: any) {
-    if (err?.status === 429 || err?.isStreamServerError) throw err;
+    if (err?.status === 429 || err?.isStreamServerError || err?.isAuthRedirect) throw err;
     console.warn("Streaming search unavailable, falling back to /api/search", err?.message || err);
   } finally {
     clearTimeout(streamTimer);
@@ -284,9 +327,12 @@ export async function getProductAlternatives(
 
   const requestOptions: RequestInit = {
     method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
     signal: controller.signal,
     headers: {
       "Content-Type": "application/json",
+      "Accept": "application/json",
     },
     body: requestBody,
   };
@@ -306,21 +352,29 @@ export async function getProductAlternatives(
   try {
     for (let idx = 0; idx < candidateEndpoints.length; idx++) {
       const endpoint = candidateEndpoints[idx];
-      const maxAttempts = idx === 0 ? 2 : 1; // Retry primary /api/search once on transient network/502/503 glitches
+      const maxAttempts = idx === 0 ? 3 : 1; // Retry primary /api/search on transient network/502/503/startup glitches
 
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
           const res = await fetch(endpoint, requestOptions);
           const ct = (res.headers.get("content-type") || "").toLowerCase();
 
+          if (isAuthGateResponse(res, ct)) {
+            throw buildAuthRedirectError(safeLanguage);
+          }
+
           // Any JSON response from the API (including 400/403/404/429/500/503) is authoritative unless it's a missing-route 404
           if (ct.includes("application/json")) {
             const data: any = await res.json().catch(() => ({}));
             if (isMissingApiRouteJson(res.status, data)) {
+              if (idx === 0 && attempt + 1 < maxAttempts) {
+                await sleepMs(1200 * (attempt + 1));
+                continue;
+              }
               break; // Try next fallback endpoint
             }
             if ((res.status === 502 || res.status === 503) && attempt + 1 < maxAttempts) {
-              await sleepMs(1000);
+              await sleepMs(1000 * (attempt + 1));
               continue;
             }
             response = res;
@@ -331,14 +385,24 @@ export async function getProductAlternatives(
           // Reverse-proxy 5xx (even HTML 502/503/504) means the route exists but the server had a temporary error
           if (res.status >= 500) {
             if ((res.status === 502 || res.status === 503) && attempt + 1 < maxAttempts) {
-              await sleepMs(1000);
+              await sleepMs(1200 * (attempt + 1));
               continue;
             }
             throw buildHttpApiError(res.status, res.statusText, {}, false);
           }
 
-          // Non-JSON 404 or SPA HTML 200 -> try next endpoint (e.g., static PHP hosting)
+          // Non-JSON 403 from proxy/WAF on primary endpoint should not silently look like missing route
+          if (idx === 0 && res.status === 403) {
+            throw buildHttpApiError(res.status, res.statusText, {}, false);
+          }
+
+          // Non-JSON 404 or temporary HTML startup/interstitial response:
+          // retry primary /api/search once before falling back to static PHP endpoints
           if (res.status === 404 || ct.includes("text/html")) {
+            if (idx === 0 && attempt + 1 < maxAttempts) {
+              await sleepMs(1200 * (attempt + 1));
+              continue;
+            }
             break;
           }
 
@@ -350,11 +414,11 @@ export async function getProductAlternatives(
             timeoutErr.isTimeout = true;
             throw timeoutErr;
           }
-          if (err?.isServerError || err?.status) {
+          if (err?.isAuthRedirect || err?.isServerError || err?.status) {
             throw err;
           }
           if (attempt + 1 < maxAttempts) {
-            await sleepMs(1000);
+            await sleepMs(1000 * (attempt + 1));
             continue;
           }
           if (!lastError) lastError = err;

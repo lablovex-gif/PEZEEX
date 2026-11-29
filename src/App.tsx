@@ -1994,6 +1994,41 @@ const getLocalLogo = (store: string) => {
   if (s.includes('danube') || s.includes('الدانوب')) return 'danube';
   if (s.includes('zara') || s.includes('زارا')) return 'zara';
   if (s.includes('mango') || s.includes('مانجو')) return 'mango';
+  if (s.includes('the outnet') || s.includes('theoutnet')) return 'theoutnet';
+  if (s.includes('yoox')) return 'yoox';
+  if (s.includes('luisaviaroma')) return 'luisaviaroma';
+  if (s.includes('24s')) return '24s';
+  if (s.includes('harrods') || s.includes('هارودز')) return 'harrods';
+  if (s.includes('harvey nichols') || s.includes('harveynichols')) return 'harveynichols';
+  if (s.includes('saks')) return 'saksfifthavenue';
+  if (s.includes('revolve')) return 'revolve';
+  if (s.includes('end clothing') || s.includes('endclothing')) return 'endclothing';
+  if (s.includes('foot locker') || s.includes('footlocker')) return 'footlocker';
+  if (s.includes('jd sports') || s.includes('jdsports')) return 'jdsports';
+  if (s.includes('stockx')) return 'stockx';
+  if (s.includes('space nk') || s.includes('spacenk')) return 'spacenk';
+  if (s.includes('beauty bay') || s.includes('beautybay')) return 'beautybay';
+  if (s.includes('strawberrynet')) return 'strawberrynet';
+  if (s.includes('vitacost')) return 'vitacost';
+  if (s.includes('garmin') || s.includes('جارمين')) return 'garmin';
+  if (s.includes('dji')) return 'dji';
+  if (s.includes('gopro')) return 'gopro';
+  if (s.includes('sennheiser')) return 'sennheiser';
+  if (s.includes('marshall') || s.includes('مارشال')) return 'marshall';
+  if (s.includes('corsair')) return 'corsair';
+  if (s.includes('steelseries')) return 'steelseries';
+  if (s.includes('ugreen')) return 'ugreen';
+  if (s.includes('asus') || s.includes('أسوس')) return 'asus';
+  if (s.includes('acer') || s.includes('أيسر')) return 'acer';
+  if (s.includes('tomtop')) return 'tomtop';
+  if (s.includes('tissot') || s.includes('تيسو')) return 'tissot';
+  if (s.includes('citizen') || s.includes('سيتيزن')) return 'citizen';
+  if (s.includes('casio') || s.includes('كاسيو')) return 'casio';
+  if (s.includes('charles') || s.includes('تشارلز')) return 'charleskeith';
+  if (s.includes('coach') || s.includes('كوتش')) return 'coach';
+  if (s.includes('michael kors') || s.includes('michaelkors') || s.includes('مايكل كورس')) return 'michaelkors';
+  if (s === 'h&m' || s === 'hm' || s.includes('h&m') || s.includes('اتش اند ام') || s.includes('إتش آند إم')) return 'hm';
+  if (s.includes('bloomingdale') || s.includes('بلومينغديلز')) return 'bloomingdales';
   
   // Just clean standard domains as fallback
   const clean = s.replace(/[^a-z0-9]/g, '');
@@ -2068,13 +2103,13 @@ const StoreLogo = memo(({
         trendyol: 'trendyol.com',
         nike: 'nike.com',
         adidas: 'adidas.com',
-        decathlon: 'decathlon.sa',
+        decathlon: 'decathlon.com',
         centrepoint: 'centrepointstores.com',
         virginmegastore: 'virginmegastore.sa',
         xcite: 'xcite.com',
         goldenscent: 'goldenscent.com',
         styli: 'stylishop.com',
-        ounass: 'ounass.sa',
+        ounass: 'saudi.ounass.com',
         farfetch: 'farfetch.com',
         etsy: 'etsy.com',
         costco: 'costco.com',
@@ -2084,14 +2119,49 @@ const StoreLogo = memo(({
         lenovo: 'lenovo.com',
         dell: 'dell.com',
         logitech: 'logitech.com',
-        jumia: 'jumia.com',
+        jumia: 'jumia.com.eg',
         nahdi: 'nahdionline.com',
         saco: 'saco.sa',
         almanea: 'almanea.sa',
-        panda: 'panda.com.sa',
+        panda: 'panda.sa',
         danube: 'danube.sa',
         zara: 'zara.com',
-        mango: 'mango.com'
+        mango: 'mango.com',
+        theoutnet: 'theoutnet.com',
+        yoox: 'yoox.com',
+        luisaviaroma: 'luisaviaroma.com',
+        '24s': '24s.com',
+        harrods: 'harrods.com',
+        harveynichols: 'harveynichols.com',
+        saksfifthavenue: 'saksfifthavenue.com',
+        revolve: 'revolve.com',
+        endclothing: 'endclothing.com',
+        footlocker: 'footlocker.com',
+        jdsports: 'jdsports.co.uk',
+        stockx: 'stockx.com',
+        spacenk: 'spacenk.com',
+        beautybay: 'beautybay.com',
+        strawberrynet: 'strawberrynet.com',
+        vitacost: 'vitacost.com',
+        garmin: 'garmin.com',
+        dji: 'dji.com',
+        gopro: 'gopro.com',
+        sennheiser: 'sennheiser-hearing.com',
+        marshall: 'marshall.com',
+        corsair: 'corsair.com',
+        steelseries: 'steelseries.com',
+        ugreen: 'ugreen.com',
+        asus: 'asus.com',
+        acer: 'acer.com',
+        tomtop: 'tomtop.com',
+        tissot: 'tissotwatches.com',
+        citizen: 'citizenwatch.com',
+        casio: 'casio.com',
+        charleskeith: 'charleskeith.com',
+        coach: 'coach.com',
+        michaelkors: 'michaelkors.com',
+        hm: 'hm.com',
+        bloomingdales: 'bloomingdales.sa'
       };
       domain = domainMap[name] || `${name}.com`;
     } else {
@@ -2962,13 +3032,15 @@ export default function App() {
 
       let userNotice = isRateLimitHit
         ? "لقد وصلت إلى الحد المسموح به لعمليات البحث (25 عملية بحث). يرجى المحاولة لاحقاً."
-        : isTimeoutOrServerErr
-          ? (currentLang === "العربية"
-              ? "حدث تأخر مؤقت في استجابة الخادم، يرجى إعادة المحاولة."
-              : "Temporary server delay or connection issue. Please try again.")
-          : (t.noResults || (currentLang === "العربية" ? "لم نتمكن من جلب البدائل حالياً. يرجى المحاولة مرة أخرى." : "Unable to fetch alternatives right now. Please try again."));
+        : error?.isAuthRedirect && cleanErrMsg
+          ? cleanErrMsg
+          : isTimeoutOrServerErr
+            ? (currentLang === "العربية"
+                ? "حدث تأخر مؤقت في استجابة الخادم، يرجى إعادة المحاولة."
+                : "Temporary server delay or connection issue. Please try again.")
+            : (t.noResults || (currentLang === "العربية" ? "لم نتمكن من جلب البدائل حالياً. يرجى المحاولة مرة أخرى." : "Unable to fetch alternatives right now. Please try again."));
 
-      if (!isRateLimitHit) {
+      if (!isRateLimitHit && !error?.isAuthRedirect) {
         if (cleanErrMsg.toLowerCase().includes("api key") || cleanErrMsg.toLowerCase().includes("not configured")) {
           userNotice = currentLang === "العربية" 
             ? "تنبيه: لم يتم العثور على مفتاح الذكاء الاصطناعي على السيرفر. يرجى التأكد من ضبط المفتاح في المتغيرات البيئية."
@@ -3434,6 +3506,11 @@ export default function App() {
                                             <h3 className={`text-[10px] sm:text-[11px] font-semibold leading-tight line-clamp-2 text-foreground/90 tracking-tight ${t.dir === "rtl" ? "text-right font-medium" : "text-left"}`}>
                                               {item.name}
                                             </h3>
+                                            {item.description && (
+                                              <p className={`text-[9px] sm:text-[10px] leading-snug line-clamp-2 text-muted-foreground ${t.dir === "rtl" ? "text-right" : "text-left"}`}>
+                                                {item.description}
+                                              </p>
+                                            )}
                                           </div>
                                         </div>
 
@@ -3496,6 +3573,10 @@ export default function App() {
                               return <div className="text-center py-4 text-muted-foreground">{t.noResults}</div>;
                             }
                             
+                            const exactMatches = alternatives.filter((item: ProductAlternative) => item.matchType === "exact");
+                            const similarAlternatives = alternatives.filter((item: ProductAlternative) => item.matchType !== "exact");
+                            const hasHybridSplit = exactMatches.length > 0 && similarAlternatives.length > 0;
+
                             return (
                               <>
                                 {message && (
@@ -3503,7 +3584,26 @@ export default function App() {
                                     {message}
                                   </div>
                                 )}
-                                {renderCards(alternatives, currentLang === "العربية" ? "الخيارات المقترحة" : "Suggested Options", false)}
+                                {hasHybridSplit ? (
+                                  <>
+                                    {renderCards(
+                                      exactMatches,
+                                      currentLang === "العربية" ? "المنتج المطلوب في المتاجر" : "Direct Store Matches",
+                                      true
+                                    )}
+                                    {renderCards(
+                                      similarAlternatives,
+                                      currentLang === "العربية" ? "بدائل حقيقية مشابهة وأوفر" : "Cheaper Similar Alternatives",
+                                      false
+                                    )}
+                                  </>
+                                ) : (
+                                  renderCards(
+                                    alternatives,
+                                    currentLang === "العربية" ? "الخيارات المقترحة" : "Suggested Options",
+                                    exactMatches.length > 0 && similarAlternatives.length === 0
+                                  )
+                                )}
                               </>
                             );
                           }
