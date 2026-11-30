@@ -3,7 +3,6 @@ import fs from "fs";
 import path from "path";
 import compression from "compression";
 import { GoogleGenAI, Type, ThinkingLevel } from "@google/genai";
-import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import {
   isPrivateOrInternalHost,
@@ -43,7 +42,10 @@ import {
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT =
+  Number(process.env.DEFAULT_APP_PORT) ||
+  (!process.env.NGINX_PORT && Number(process.env.PORT)) ||
+  3000;
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -3354,18 +3356,23 @@ app.post("/api/mcp", async (req, res) => {
 });
 
 async function startServer() {
-  let vite: Awaited<ReturnType<typeof createViteServer>> | null = null;
+  let vite: { middlewares: express.RequestHandler; transformIndexHtml: (url: string, html: string) => Promise<string> } | null = null;
   let prodIndexTemplate = "";
+  const distPath = path.join(process.cwd(), "dist");
+  const distIndexPath = path.join(distPath, "index.html");
+  const isProdServer =
+    process.env.NODE_ENV === "production" ||
+    (process.env.NODE_ENV !== "development" && fs.existsSync(distIndexPath));
 
-  if (process.env.NODE_ENV !== "production") {
+  if (!isProdServer) {
+    const { createServer: createViteServer } = await import("vite");
     vite = await createViteServer({
-      server: { middlewareMode: true, host: "0.0.0.0", port: 3000 },
+      server: { middlewareMode: true, host: "0.0.0.0", port: PORT },
       appType: "custom",
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), "dist");
-    prodIndexTemplate = fs.readFileSync(path.join(distPath, "index.html"), "utf-8");
+    prodIndexTemplate = fs.readFileSync(distIndexPath, "utf-8");
     app.use(express.static(distPath, {
       index: false,
       dotfiles: "deny",
