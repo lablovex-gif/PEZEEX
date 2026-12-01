@@ -138,20 +138,41 @@ function isPlaceholderOrSuspiciousUrl(rawUrl: string): boolean {
   return false;
 }
 
-function isLikelyDirectProductPageUrl(urlString: string): boolean {
+// Category/listing/brand segments that indicate a browse hub rather than an individual product page
+const CATEGORY_ONLY_PATH_RE =
+  /\/(?:c|cat|category|categories|collection|collections|brands?|department|departments)(?:\/|$)/i;
+const CATEGORY_ONLY_LAST_SEG_RE =
+  /^(?:category|categories|collection|collections|brands?|department|departments|catalog|catalogue|catalogus|katalog|men|mens|women|womens|kids|home|sale|sales|deals|new-arrivals|best-sellers|bestsellers|all|featured|shop-all|trending|promo|promotions)(?:\.html?)?$/i;
+
+export function isLikelyDirectProductPageUrl(urlString: string): boolean {
   try {
     const u = new URL(urlString);
     if (isBareStoreHomepageUrl(urlString)) return false;
     if (NON_PRODUCT_PATH_RE.test(u.pathname)) return false;
     const pathAndSearch = `${u.pathname}${u.search}`;
     if (STORE_SEARCH_PATH_RE.test(pathAndSearch)) return false;
-    if (u.searchParams.has("k") || u.searchParams.has("q") || u.searchParams.has("_nkw") || u.searchParams.has("searchTerm") || u.searchParams.has("search_key")) {
+    if (
+      u.searchParams.has("k") ||
+      u.searchParams.has("q") ||
+      u.searchParams.has("_nkw") ||
+      u.searchParams.has("searchTerm") ||
+      u.searchParams.has("search_key") ||
+      u.searchParams.has("keyword") ||
+      u.searchParams.has("query")
+    ) {
       return false;
     }
     if (PRODUCT_PAGE_PATH_RE.test(u.pathname)) return true;
-    // Allow deep descriptive product slugs (at least 2 path segments or long hyphenated slug)
     const segments = u.pathname.split("/").filter(Boolean);
-    if (segments.length >= 2 && segments[segments.length - 1].length >= 8) {
+    if (segments.length < 2) return false;
+    const lastSeg = segments[segments.length - 1];
+    if (CATEGORY_ONLY_LAST_SEG_RE.test(lastSeg)) return false;
+    if (CATEGORY_ONLY_PATH_RE.test(u.pathname) && !/\d{5,}/.test(lastSeg)) return false;
+    // Require either an embedded SKU/product ID in the leaf slug OR a deep multi-segment descriptive slug
+    if (/(?:\d{4,}|[a-z]+-\d{2,}|[A-Z0-9]{8,})/.test(lastSeg) && lastSeg.length >= 6) {
+      return true;
+    }
+    if (segments.length >= 3 && lastSeg.length >= 10 && lastSeg.includes("-")) {
       return true;
     }
     return false;
@@ -251,7 +272,7 @@ async function resolveGroundingRedirectUrl(rawUri: string, signal?: AbortSignal)
  * Returns `true` if verified working product page, `false` if broken/404/homepage/untrusted
  * (caller MUST fall back to an accurate in-store search URL instead of deleting the card!).
  */
-async function verifyDirectProductUrlHealth(
+export async function verifyDirectProductUrlHealth(
   candidateUrl: string,
   merchantDomain: string,
   corroboratedByGrounding: boolean,
@@ -299,7 +320,7 @@ async function verifyDirectProductUrlHealth(
       }
 
       const resp = await pinnedSingleHopGet(validated, controller.signal, {
-        maxBytes: 14336,
+        maxBytes: 28672,
         referer: "https://pezeex.com/",
         acceptAnyText: true,
       });
@@ -309,13 +330,13 @@ async function verifyDirectProductUrlHealth(
       // Hard broken page errors => always fall back to in-store search URL
       if (status === 404 || status === 410 || status === 400 || status >= 500) {
         // Major retailers (Amazon, etc.) occasionally return 503 bot-throttle on server-side fetches
-        if (status === 503 && corroboratedByGrounding && PRODUCT_PAGE_PATH_RE.test(new URL(currentUrl).pathname)) {
+        if (status === 503 && corroboratedByGrounding && isLikelyDirectProductPageUrl(currentUrl)) {
           return { valid: true, finalUrl: currentUrl };
         }
         return { valid: false, finalUrl: "" };
       }
 
-      // Retailer WAF / bot challenge (403/429/418): trust ONLY if URL came directly from real search grounding
+      // Retailer WAF / bot challenge (403/429/418): trust ONLY if URL came directly from real search grounding & passes strict product URL check
       if (status === 403 || status === 429 || status === 418) {
         if (corroboratedByGrounding && isLikelyDirectProductPageUrl(currentUrl)) {
           return { valid: true, finalUrl: currentUrl };
@@ -328,7 +349,7 @@ async function verifyDirectProductUrlHealth(
           return { valid: false, finalUrl: "" };
         }
         const nextUrl = new URL(resp.location, currentUrl).toString();
-        if (!isSafeHttpsUrl(nextUrl)) {
+        if (!isSafeHttpsUrl(nextUrl) || isBlockedSearchUrl(nextUrl)) {
           return { valid: false, finalUrl: "" };
         }
         const nextParsed = new URL(nextUrl);
@@ -352,7 +373,7 @@ async function verifyDirectProductUrlHealth(
           return { valid: false, finalUrl: "" };
         }
         const html = resp.html || "";
-        const titleMatch = html.match(/<title[^>]*>([\s\S]{1,180}?)<\/title>/i);
+        const titleMatch = html.match(/<title[^>]*>([\s\S]{1,220}?)<\/title>/i);
         const titleLower = (titleMatch?.[1] || "").toLowerCase();
         if (
           /\b404\b/.test(titleLower) ||
@@ -370,6 +391,24 @@ async function verifyDirectProductUrlHealth(
           titleLower.includes("we’re sorry") ||
           titleLower.includes("select your country") ||
           titleLower.includes("the request could not be satisfied") ||
+          titleLower.includes("just a moment") ||
+          titleLower.includes("attention required") ||
+          titleLower.includes("robot or human") ||
+          titleLower.includes("are you a human") ||
+          titleLower.includes("verify your identity") ||
+          titleLower.includes("access denied") ||
+          titleLower.includes("access to this page has been denied") ||
+          titleLower.includes("security checkpoint") ||
+          titleLower.includes("checking your browser") ||
+          titleLower.includes("0 results") ||
+          titleLower.includes("no results found") ||
+          titleLower.includes("página no encontrada") ||
+          titleLower.includes("seite nicht gefunden") ||
+          titleLower.includes("page introuvable") ||
+          titleLower.includes("pagina non trovata") ||
+          titleLower.includes("página não encontrada") ||
+          titleLower.includes("niet gevonden") ||
+          titleLower.includes("strona nie została znaleziona") ||
           titleLower.includes("خطأ 404") ||
           titleLower.includes("صفحة غير موجودة") ||
           titleLower.includes("الصفحة غير موجودة") ||
@@ -378,10 +417,27 @@ async function verifyDirectProductUrlHealth(
         ) {
           return { valid: false, finalUrl: "" };
         }
-        const canonicalMatch = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+
+        // Check meta-refresh redirects pointing to a homepage or blocked/non-product path
+        const metaRefreshMatch = html.match(/<meta\b[^>]*http-equiv\s*=\s*["']refresh["'][^>]*content\s*=\s*["'][^"']*?url=([^"';\s>]+)/i);
+        if (metaRefreshMatch?.[1]) {
+          try {
+            const refreshUrl = new URL(metaRefreshMatch[1].trim(), currentUrl).toString();
+            const refreshParsed = new URL(refreshUrl);
+            if (isBareStoreHomepageUrl(refreshUrl) || NON_PRODUCT_PATH_RE.test(refreshParsed.pathname)) {
+              return { valid: false, finalUrl: "" };
+            }
+          } catch {
+            // ignore malformed meta refresh
+          }
+        }
+
+        const canonicalMatch =
+          html.match(/<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*href\s*=\s*["']([^"']+)["']/i) ||
+          html.match(/<link\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*rel\s*=\s*["']canonical["']/i);
         if (canonicalMatch?.[1]) {
           try {
-            const canonUrl = new URL(canonicalMatch[1], currentUrl).toString();
+            const canonUrl = new URL(canonicalMatch[1].trim(), currentUrl).toString();
             if (isBareStoreHomepageUrl(canonUrl)) {
               return { valid: false, finalUrl: "" };
             }
@@ -389,6 +445,21 @@ async function verifyDirectProductUrlHealth(
             // ignore malformed canonical URL
           }
         }
+
+        const ogUrlMatch =
+          html.match(/<meta\b[^>]*property\s*=\s*["']og:url["'][^>]*content\s*=\s*["']([^"']+)["']/i) ||
+          html.match(/<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*property\s*=\s*["']og:url["']/i);
+        if (ogUrlMatch?.[1]) {
+          try {
+            const ogUrl = new URL(ogUrlMatch[1].trim(), currentUrl).toString();
+            if (isBareStoreHomepageUrl(ogUrl)) {
+              return { valid: false, finalUrl: "" };
+            }
+          } catch {
+            // ignore malformed og:url
+          }
+        }
+
         return { valid: true, finalUrl: currentUrl };
       }
 
@@ -397,8 +468,8 @@ async function verifyDirectProductUrlHealth(
 
     return { valid: corroboratedByGrounding && isLikelyDirectProductPageUrl(currentUrl), finalUrl: currentUrl };
   } catch {
-    // Timeout or network hiccup: trust ONLY if URL was directly corroborated by a search engine grounding chunk
-    if (corroboratedByGrounding && PRODUCT_PAGE_PATH_RE.test(new URL(clean).pathname)) {
+    // Timeout or network hiccup: trust ONLY if URL was directly corroborated by a search engine grounding chunk AND passes strict product check
+    if (corroboratedByGrounding && isLikelyDirectProductPageUrl(clean)) {
       return { valid: true, finalUrl: clean };
     }
     return { valid: false, finalUrl: "" };
@@ -607,9 +678,16 @@ Return ONLY a single raw JSON object (no markdown fences, no extra prose):
           if (exactVerifiedMatch) {
             corroborated = true;
           } else if (groundingMatch && groundingMatch.isProductPage) {
-            // Prefer the verified real URL from Google Search grounding metadata over model-typed URL
-            chosenUrl = groundingMatch.url;
-            corroborated = true;
+            const queryItemText = `${raw.name || ""} ${raw.searchKey || ""} ${productName}`.toLowerCase();
+            const groundingText = `${groundingMatch.url} ${groundingMatch.title}`.toLowerCase();
+            const brandRootTok = extractBrandRootLabel(merchant.domain);
+            const itemTokens = Array.from(new Set(queryItemText.split(/[^a-z0-9\u0600-\u06FF]+/)))
+              .filter((t) => t.length >= 3 && t !== brandRootTok);
+            const hasTokenOverlap = itemTokens.some((t) => groundingText.includes(t));
+            if (hasTokenOverlap) {
+              chosenUrl = groundingMatch.url;
+              corroborated = true;
+            }
           }
           // Note: Do NOT mark an ungrounded LLM-typed URL as corroborated merely because another page on the domain appeared.
 

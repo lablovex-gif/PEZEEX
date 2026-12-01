@@ -117,12 +117,12 @@ function buildAuthRedirectError(language: string): Error {
 
 export async function getProductAlternativesStream(
   productName: string,
-  language: string = "العربية",
+  language: string = "English",
   onBatch?: (partial: ProductsResponse) => void,
   country?: string
 ): Promise<ProductsResponse | null> {
   const safeProductName = (productName || "").trim().slice(0, 1500);
-  const safeLanguage = (language || "العربية").trim().slice(0, 40);
+  const safeLanguage = (language || "English").trim().slice(0, 40);
   const safeCountry = typeof country === "string" && /^[a-zA-Z]{2}$/.test(country.trim())
     ? country.trim().toUpperCase()
     : "";
@@ -309,10 +309,10 @@ export async function getProductAlternativesStream(
 
 export async function getProductAlternatives(
   productName: string,
-  language: string = "العربية",
+  language: string = "English",
   country?: string
 ): Promise<ProductsResponse | null> {
-  const safeLanguage = (language || "العربية").trim().slice(0, 40);
+  const safeLanguage = (language || "English").trim().slice(0, 40);
   const safeCountry = typeof country === "string" && /^[a-zA-Z]{2}$/.test(country.trim())
     ? country.trim().toUpperCase()
     : "";

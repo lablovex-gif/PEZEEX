@@ -2081,7 +2081,7 @@ const StoreLogo = memo(({
         apple: 'apple.com',
         samsung: 'samsung.com',
         anker: 'anker.com',
-        carrefour: 'carrefourksa.com',
+        carrefour: 'carrefour.fr',
         lulu: 'luluhypermarket.com',
         geekbuying: 'geekbuying.com',
         newegg: 'newegg.com',
@@ -2099,7 +2099,7 @@ const StoreLogo = memo(({
         niceone: 'niceonesa.com',
         target: 'target.com',
         iherb: 'iherb.com',
-        sephora: 'sephora.sa',
+        sephora: 'sephora.com',
         trendyol: 'trendyol.com',
         nike: 'nike.com',
         adidas: 'adidas.com',
@@ -2109,7 +2109,7 @@ const StoreLogo = memo(({
         xcite: 'xcite.com',
         goldenscent: 'goldenscent.com',
         styli: 'stylishop.com',
-        ounass: 'saudi.ounass.com',
+        ounass: 'ounass.com',
         farfetch: 'farfetch.com',
         etsy: 'etsy.com',
         costco: 'costco.com',
@@ -2161,7 +2161,34 @@ const StoreLogo = memo(({
         coach: 'coach.com',
         michaelkors: 'michaelkors.com',
         hm: 'hm.com',
-        bloomingdales: 'bloomingdales.sa'
+        bloomingdales: 'bloomingdales.com',
+        johnlewis: 'johnlewis.com',
+        currys: 'currys.co.uk',
+        argos: 'argos.co.uk',
+        otto: 'otto.de',
+        mediamarkt: 'mediamarkt.de',
+        mediaworld: 'mediaworld.it',
+        galaxus: 'galaxus.ch',
+        digitec: 'digitec.ch',
+        zalando: 'zalando.de',
+        bol: 'bol.com',
+        coolblue: 'coolblue.nl',
+        allegro: 'allegro.pl',
+        cdiscount: 'cdiscount.com',
+        fnac: 'fnac.com',
+        darty: 'darty.com',
+        boulanger: 'boulanger.com',
+        pccomponentes: 'pccomponentes.com',
+        elcorteingles: 'elcorteingles.es',
+        lowes: 'lowes.com',
+        macys: 'macys.com',
+        nordstrom: 'nordstrom.com',
+        wayfair: 'wayfair.com',
+        canadiantire: 'canadiantire.ca',
+        mercadolibre: 'mercadolibre.com.mx',
+        mercadolivre: 'mercadolivre.com.br',
+        magazineluiza: 'magazineluiza.com.br',
+        magalu: 'magazineluiza.com.br'
       };
       domain = domainMap[name] || `${name}.com`;
     } else {
@@ -2474,6 +2501,61 @@ export function getDailySearchesLeftText(count: number, lang: string): string {
 
 
 const TIMEZONE_TO_COUNTRY: Record<string, string> = {
+  // North & Latin America
+  "America/New_York": "us",
+  "America/Chicago": "us",
+  "America/Denver": "us",
+  "America/Los_Angeles": "us",
+  "America/Phoenix": "us",
+  "America/Anchorage": "us",
+  "Pacific/Honolulu": "us",
+  "America/Detroit": "us",
+  "America/Indiana/Indianapolis": "us",
+  "America/Toronto": "ca",
+  "America/Vancouver": "ca",
+  "America/Montreal": "ca",
+  "America/Edmonton": "ca",
+  "America/Winnipeg": "ca",
+  "America/Halifax": "ca",
+  "America/Mexico_City": "mx",
+  "America/Cancun": "mx",
+  "America/Monterrey": "mx",
+  "America/Tijuana": "mx",
+  "America/Sao_Paulo": "br",
+  "America/Argentina/Buenos_Aires": "ar",
+  "America/Buenos_Aires": "ar",
+  "America/Santiago": "cl",
+  "America/Bogota": "co",
+  "America/Lima": "pe",
+  // Europe
+  "Europe/London": "gb",
+  "Europe/Berlin": "de",
+  "Europe/Paris": "fr",
+  "Europe/Madrid": "es",
+  "Europe/Rome": "it",
+  "Europe/Amsterdam": "nl",
+  "Europe/Warsaw": "pl",
+  "Europe/Stockholm": "se",
+  "Europe/Brussels": "be",
+  "Europe/Vienna": "at",
+  "Europe/Zurich": "ch",
+  "Europe/Lisbon": "pt",
+  "Europe/Dublin": "ie",
+  "Europe/Copenhagen": "dk",
+  "Europe/Oslo": "no",
+  "Europe/Helsinki": "fi",
+  "Europe/Prague": "cz",
+  "Europe/Athens": "gr",
+  "Europe/Budapest": "hu",
+  "Europe/Bucharest": "ro",
+  // Rest of World
+  "Europe/Istanbul": "tr",
+  "Asia/Istanbul": "tr",
+  "Asia/Kolkata": "in",
+  "Asia/Calcutta": "in",
+  "Asia/Tokyo": "jp",
+  "Australia/Sydney": "au",
+  "Australia/Melbourne": "au",
   "Asia/Riyadh": "sa",
   "Asia/Dubai": "ae",
   "Africa/Cairo": "eg",
@@ -2487,22 +2569,6 @@ const TIMEZONE_TO_COUNTRY: Record<string, string> = {
   "Africa/Casablanca": "ma",
   "Africa/Algiers": "dz",
   "Africa/Tunis": "tn",
-  "Europe/London": "gb",
-  "Europe/Berlin": "de",
-  "Europe/Paris": "fr",
-  "Europe/Madrid": "es",
-  "Europe/Rome": "it",
-  "Europe/Amsterdam": "nl",
-  "Europe/Istanbul": "tr",
-  "Asia/Istanbul": "tr",
-  "Asia/Kolkata": "in",
-  "Asia/Calcutta": "in",
-  "Asia/Tokyo": "jp",
-  "Australia/Sydney": "au",
-  "Australia/Melbourne": "au",
-  "America/Toronto": "ca",
-  "America/Vancouver": "ca",
-  "America/Sao_Paulo": "br",
 };
 
 function inferCountryFromBrowser(): string {
@@ -3031,7 +3097,9 @@ export default function App() {
       );
 
       let userNotice = isRateLimitHit
-        ? "لقد وصلت إلى الحد المسموح به لعمليات البحث (25 عملية بحث). يرجى المحاولة لاحقاً."
+        ? (currentLang === "العربية"
+            ? "لقد وصلت إلى الحد المسموح به لعمليات البحث (25 عملية بحث). يرجى المحاولة لاحقاً."
+            : "You have reached the daily search limit of 25 searches. Please try again tomorrow.")
         : error?.isAuthRedirect && cleanErrMsg
           ? cleanErrMsg
           : isTimeoutOrServerErr

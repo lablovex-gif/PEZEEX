@@ -63,10 +63,57 @@ const URL_NOISE_SEGMENTS = new Set([
   "es",
   "it",
   "nl",
+  "pt",
+  "pl",
+  "sv",
   "tr",
   "us",
   "uk",
   "gb",
+  "ca",
+  "mx",
+  "br",
+  "ar",
+  "cl",
+  "co",
+  "pe",
+  "pl",
+  "se",
+  "be",
+  "at",
+  "ch",
+  "pt",
+  "ie",
+  "dk",
+  "no",
+  "fi",
+  "cz",
+  "gr",
+  "hu",
+  "ro",
+  "en-us",
+  "en-gb",
+  "en-ca",
+  "en-ie",
+  "es-mx",
+  "es-es",
+  "es-ar",
+  "es-cl",
+  "es-co",
+  "es-pe",
+  "pt-br",
+  "pt-pt",
+  "fr-fr",
+  "fr-be",
+  "fr-ch",
+  "de-de",
+  "de-at",
+  "de-ch",
+  "it-it",
+  "nl-nl",
+  "nl-be",
+  "pl-pl",
+  "sv-se",
   "sa",
   "ae",
   "eg",
@@ -315,21 +362,41 @@ function detectCountryHintFromUrl(urlObj: URL): string {
   const host = urlObj.hostname.toLowerCase().replace(/^www\./, "");
   const pathLower = urlObj.pathname.toLowerCase();
 
-  if (host.endsWith(".sa") || host.includes("jarir.") || host.includes("extra.com") || host.includes("niceonesa") || host.includes("carrefourksa")) return "SA";
+  if (host.endsWith(".com.br") || host.includes("mercadolivre.") || host === "extra.com.br" || host.endsWith(".extra.com.br") || host.includes("magazineluiza.")) return "BR";
+  if (host.endsWith(".com.mx") || host.includes("mercadolibre.com.mx")) return "MX";
+  if (host.endsWith(".com.ar") || host.includes("mercadolibre.com.ar")) return "AR";
+  if (host.endsWith(".cl") || host.includes("mercadolibre.cl")) return "CL";
+  if (host.endsWith(".com.co") || host.includes("mercadolibre.com.co")) return "CO";
+  if (host.endsWith(".com.pe") || host.includes("mercadolibre.com.pe")) return "PE";
+  if (host.endsWith(".ca") || host.includes("canadiantire.")) return "CA";
+  if (host.endsWith(".co.uk") || host.endsWith(".uk") || host.includes("johnlewis.")) return "GB";
+  if (host.endsWith(".de") || host.includes("otto.de")) return "DE";
+  if (host.endsWith(".fr") || host.includes("cdiscount.") || host.includes("darty.") || host.includes("boulanger.")) return "FR";
+  if (host.endsWith(".es") || host.includes("pccomponentes.com") || host.includes("elcorteingles.es")) return "ES";
+  if (host.endsWith(".it") || host.includes("mediaworld.")) return "IT";
+  if (host.endsWith(".nl") || host.includes("bol.com") || host.includes("coolblue.nl")) return "NL";
+  if (host.endsWith(".pl") || host.includes("allegro.pl")) return "PL";
+  if (host.endsWith(".se")) return "SE";
+  if (host.endsWith(".be") || host.includes("coolblue.be")) return "BE";
+  if (host.endsWith(".at")) return "AT";
+  if (host.endsWith(".ch") || host.includes("galaxus.ch") || host.includes("digitec.ch")) return "CH";
+  if (host.endsWith(".pt") || host.includes("elcorteingles.pt") || host.includes("pccomponentes.pt")) return "PT";
+  if (host.endsWith(".ie")) return "IE";
+  if (host.endsWith(".dk")) return "DK";
+  if (host.endsWith(".no")) return "NO";
+  if (host.endsWith(".fi")) return "FI";
+  if (host.endsWith(".cz")) return "CZ";
+  if (host.endsWith(".gr")) return "GR";
+  if (host.endsWith(".hu")) return "HU";
+  if (host.endsWith(".ro")) return "RO";
+
+  if (host.endsWith(".sa") || host.includes("jarir.") || host === "extra.com" || host.endsWith(".extra.com") || host.includes("niceonesa") || host.includes("carrefourksa")) return "SA";
   if (host.endsWith(".ae") || host.includes("carrefouruae")) return "AE";
   if (host.endsWith(".eg") || host.includes("carrefouregypt")) return "EG";
-  if (host.endsWith(".co.uk") || host.endsWith(".uk")) return "GB";
-  if (host.endsWith(".de")) return "DE";
-  if (host.endsWith(".fr")) return "FR";
-  if (host.endsWith(".es")) return "ES";
-  if (host.endsWith(".it")) return "IT";
-  if (host.endsWith(".nl")) return "NL";
-  if (host.endsWith(".ca")) return "CA";
   if (host.endsWith(".com.tr") || host.includes("trendyol.") || host.includes("hepsiburada.")) return "TR";
   if (host.endsWith(".in") || host.includes("flipkart.")) return "IN";
   if (host.endsWith(".co.jp")) return "JP";
   if (host.endsWith(".com.au")) return "AU";
-  if (host.endsWith(".com.br") || host.includes("mercadolivre.")) return "BR";
   if (host.includes("xcite.")) return "KW";
   if (host.includes("smartbuy.jo")) return "JO";
 
@@ -594,7 +661,7 @@ export function pinnedSingleHopGet(
       "User-Agent":
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-      "Accept-Language": "ar,en-US;q=0.9,en;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
       "Accept-Encoding": "gzip, deflate, br",
     };
     if (options?.referer) {

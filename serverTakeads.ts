@@ -39,73 +39,90 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "Ray-Ban", domain: "ray-ban.com", probeUrl: "https://www.ray-ban.com/usa/search?q=sunglasses", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["eyewear", "sunglasses"] },
 
   // Luxury, Fashion, Shoes & Accessories
-  { name: "Farfetch", domain: "farfetch.com", probeUrl: "https://www.farfetch.com/shopping/search/items.aspx?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "eyewear", "sunglasses"] },
-  { name: "SSENSE", domain: "ssense.com", probeUrl: "https://www.ssense.com/en-us/men?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "eyewear", "sunglasses", "jewelry"] },
-  { name: "Selfridges", domain: "selfridges.com", probeUrl: "https://www.selfridges.com/US/en/cat/?freeText=watch", regions: ["GLOBAL", "UK", "US", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance", "cookware", "tableware", "decor"] },
-  { name: "Cettire", domain: "cettire.com", probeUrl: "https://www.cettire.com/search?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "eyewear", "sunglasses"] },
-  { name: "Mytheresa", domain: "mytheresa.com", probeUrl: "https://www.mytheresa.com/int/en/men/search?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "jewelry", "eyewear", "sunglasses"] },
-  { name: "MR PORTER", domain: "mrporter.com", probeUrl: "https://www.mrporter.com/en-sa/mens/search/watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "eyewear", "sunglasses"] },
-  { name: "NET-A-PORTER", domain: "net-a-porter.com", probeUrl: "https://www.net-a-porter.com/en-sa/shop/search/watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup"] },
-  { name: "YesStyle", domain: "yesstyle.com", probeUrl: "https://www.yesstyle.com/en/list.html?q=skincare", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["beauty", "skincare", "makeup", "haircare", "clothing", "apparel", "shoes", "bags"] },
+  { name: "Farfetch", domain: "farfetch.com", probeUrl: "https://www.farfetch.com/shopping/search/items.aspx?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "eyewear", "sunglasses"] },
+  { name: "SSENSE", domain: "ssense.com", probeUrl: "https://www.ssense.com/en-us/men?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "eyewear", "sunglasses", "jewelry"] },
+  { name: "Selfridges", domain: "selfridges.com", probeUrl: "https://www.selfridges.com/US/en/cat/?freeText=watch", regions: ["GLOBAL", "UK", "US", "CA", "EU", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance", "cookware", "tableware", "decor"] },
+  { name: "Cettire", domain: "cettire.com", probeUrl: "https://www.cettire.com/search?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "eyewear", "sunglasses"] },
+  { name: "Mytheresa", domain: "mytheresa.com", probeUrl: "https://www.mytheresa.com/us/en/men/search/watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "jewelry", "eyewear", "sunglasses"] },
+  { name: "MR PORTER", domain: "mrporter.com", probeUrl: "https://www.mrporter.com/en-us/mens/search/watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "eyewear", "sunglasses"] },
+  { name: "NET-A-PORTER", domain: "net-a-porter.com", probeUrl: "https://www.net-a-porter.com/en-us/shop/search/watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup"] },
+  { name: "YesStyle", domain: "yesstyle.com", probeUrl: "https://www.yesstyle.com/en/list.html?q=skincare", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["beauty", "skincare", "makeup", "haircare", "clothing", "apparel", "shoes", "bags"] },
   { name: "SHEIN", domain: "shein.com", probeUrl: "https://www.shein.com/pdsearch/fashion/", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC", "LATAM"], categories: ["clothing", "apparel", "shoes", "footwear", "bags"] },
-  { name: "ASOS", domain: "asos.com", probeUrl: "https://www.asos.com/search/?q=jacket", regions: ["GLOBAL", "UK", "EU", "US", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags"] },
-  { name: "Zara", domain: "zara.com", probeUrl: "https://www.zara.com/us/en/search?searchTerm=jacket", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "perfume"] },
+  { name: "ASOS", domain: "asos.com", probeUrl: "https://www.asos.com/us/search/?q=jacket", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags"] },
+  { name: "Zara", domain: "zara.com", probeUrl: "https://www.zara.com/us/en/search?searchTerm=jacket", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "perfume"] },
   { name: "LightInTheBox", domain: "lightinthebox.com", probeUrl: "https://www.lightinthebox.com/index.php?main_page=advanced_search_result&keyword=dress", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC", "LATAM"], categories: ["clothing", "apparel", "lighting", "decor"] },
-  { name: "Etsy", domain: "etsy.com", probeUrl: "https://www.etsy.com/search?q=gift", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["handmade", "jewelry", "decor", "art", "bags"] },
+  { name: "Etsy", domain: "etsy.com", probeUrl: "https://www.etsy.com/search?q=gift", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["handmade", "jewelry", "decor", "art", "bags"] },
 
   // Sports, Sneakers & Outdoor
-  { name: "Nike", domain: "nike.com", probeUrl: "https://www.nike.com/w?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running", "clothing", "apparel"] },
-  { name: "Adidas", domain: "adidas.com", probeUrl: "https://www.adidas.com/us/search?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running", "clothing", "apparel"] },
-  { name: "Puma", domain: "puma.com", probeUrl: "https://us.puma.com/us/en/search?q=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running", "clothing", "apparel"] },
+  { name: "Nike", domain: "nike.com", probeUrl: "https://www.nike.com/w?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running", "clothing", "apparel"] },
+  { name: "Adidas", domain: "adidas.com", probeUrl: "https://www.adidas.com/us/search?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running", "clothing", "apparel"] },
+  { name: "Puma", domain: "puma.com", probeUrl: "https://us.puma.com/us/en/search?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running", "clothing", "apparel"] },
   { name: "New Balance", domain: "newbalance.com", probeUrl: "https://www.newbalance.com/search/?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
   { name: "Under Armour", domain: "underarmour.com", probeUrl: "https://www.underarmour.com/en-us/search?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "fitness", "running", "clothing", "apparel"] },
-  { name: "Decathlon", domain: "decathlon.com", probeUrl: "https://www.decathlon.com/search?q=bike", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon", domain: "decathlon.com", probeUrl: "https://www.decathlon.com/search?q=bike", regions: ["US", "ME"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
 
   // Beauty, Perfume, Pharmacy & Health
   { name: "iHerb", domain: "iherb.com", probeUrl: "https://www.iherb.com/search?kw=vitamins", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC", "LATAM"], categories: ["health", "vitamins", "supplements", "nutrition", "beauty", "skincare", "haircare", "pharmacy", "baby", "grocery"] },
   { name: "Sephora", domain: "sephora.com", probeUrl: "https://www.sephora.com/search?keyword=perfume", regions: ["US", "CA"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Sephora UK", domain: "sephora.co.uk", probeUrl: "https://www.sephora.co.uk/search?q=perfume", regions: ["UK"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Sephora France", domain: "sephora.fr", probeUrl: "https://www.sephora.fr/recherche/?q=perfume", regions: ["EU"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Sephora Germany", domain: "sephora.de", probeUrl: "https://www.sephora.de/search?q=perfume", regions: ["EU"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Sephora Spain", domain: "sephora.es", probeUrl: "https://www.sephora.es/buscar/?q=perfume", regions: ["EU"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Sephora Italy", domain: "sephora.it", probeUrl: "https://www.sephora.it/search?q=perfume", regions: ["EU"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Sephora Mexico", domain: "sephora.com.mx", probeUrl: "https://www.sephora.com.mx/search?q=perfume", regions: ["LATAM"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Sephora Brazil", domain: "sephora.com.br", probeUrl: "https://www.sephora.com.br/busca/?q=perfume", regions: ["LATAM"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
   { name: "Sephora", domain: "sephora.me", probeUrl: "https://www.sephora.me/sa-en/search?q=perfume", regions: ["ME"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
-  { name: "Lookfantastic", domain: "lookfantastic.com", probeUrl: "https://www.lookfantastic.com/search/?q=skincare", regions: ["GLOBAL", "UK", "EU", "ME", "US"], categories: ["beauty", "skincare", "perfume", "fragrance", "makeup", "haircare", "haircare_tools", "cosmetics"] },
-  { name: "Cult Beauty", domain: "cultbeauty.com", probeUrl: "https://www.cultbeauty.com/search/?q=skincare", regions: ["GLOBAL", "UK", "EU", "ME", "US"], categories: ["beauty", "skincare", "makeup", "haircare", "haircare_tools", "perfume", "fragrance", "cosmetics"] },
-  { name: "FragranceX", domain: "fragrancex.com", probeUrl: "https://www.fragrancex.com/search/search_results?stext=perfume", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["perfume", "fragrance"] },
-  { name: "FragranceNet", domain: "fragrancenet.com", probeUrl: "https://www.fragrancenet.com/s/perfume", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["perfume", "fragrance", "skincare", "beauty"] },
+  { name: "Lookfantastic", domain: "lookfantastic.com", probeUrl: "https://www.lookfantastic.com/search/?q=skincare", regions: ["GLOBAL", "UK", "EU", "US", "CA", "ME"], categories: ["beauty", "skincare", "perfume", "fragrance", "makeup", "haircare", "haircare_tools", "cosmetics"] },
+  { name: "Cult Beauty", domain: "cultbeauty.com", probeUrl: "https://www.cultbeauty.com/search/?q=skincare", regions: ["GLOBAL", "UK", "EU", "US", "CA", "ME"], categories: ["beauty", "skincare", "makeup", "haircare", "haircare_tools", "perfume", "fragrance", "cosmetics"] },
+  { name: "FragranceX", domain: "fragrancex.com", probeUrl: "https://www.fragrancex.com/search/search_results?stext=perfume", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["perfume", "fragrance"] },
+  { name: "FragranceNet", domain: "fragrancenet.com", probeUrl: "https://www.fragrancenet.com/s/perfume", regions: ["US", "CA"], categories: ["perfume", "fragrance", "skincare", "beauty"] },
   { name: "Al Nahdi Pharmacy", domain: "nahdionline.com", probeUrl: "https://www.nahdionline.com/en-sa/search?query=vitamins", regions: ["ME"], categories: ["pharmacy", "health", "vitamins", "supplements", "medical_devices", "personal_care_appliances", "beauty", "skincare", "haircare", "haircare_tools", "baby", "perfume"] },
 
   // Electronics, Tech, Audio, Gaming & Appliances
-  { name: "Apple", domain: "apple.com", probeUrl: "https://www.apple.com/us/search/iphone?src=serp", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["phones", "smartphones", "tablets", "laptops", "computers", "monitors", "smartwatches", "wearables", "audio", "headphones", "earbuds", "chargers", "cables", "tv"] },
-  { name: "Samsung", domain: "samsung.com", probeUrl: "https://www.samsung.com/sa/aisearch/?searchvalue=phone", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "vacuums", "cleaning_appliances", "air_treatment", "smartwatches", "wearables", "earbuds", "audio", "monitors", "chargers", "cables"] },
-  { name: "Sony", domain: "sony.com", probeUrl: "https://electronics.sony.com/search/headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["audio", "headphones", "earbuds", "speakers", "tv", "projectors", "cameras", "photography", "consoles"] },
-  { name: "Xiaomi", domain: "mi.com", probeUrl: "https://www.mi.com/global/search?keyword=vacuum", regions: ["GLOBAL", "US", "UK", "EU", "ME", "APAC"], categories: ["phones", "smartphones", "tablets", "tv", "projectors", "vacuums", "cleaning_appliances", "air_treatment", "smartwatches", "wearables", "earbuds", "audio", "chargers", "powerbank", "cameras"] },
-  { name: "Lenovo", domain: "lenovo.com", probeUrl: "https://www.lenovo.com/sa/en/search?text=laptop", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["laptops", "computers", "tablets", "monitors", "gaming"] },
-  { name: "HP", domain: "hp.com", probeUrl: "https://www.hp.com/us-en/shop/sitesearch?keyword=laptop", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["laptops", "computers", "printers", "monitors"] },
-  { name: "Dell", domain: "dell.com", probeUrl: "https://www.dell.com/en-us/search/laptop", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["laptops", "computers", "monitors", "gaming"] },
-  { name: "Anker", domain: "anker.com", probeUrl: "https://www.anker.com/search?q=charger", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["chargers", "powerbank", "cables", "audio", "earbuds", "headphones", "speakers", "projectors", "vacuums", "cleaning_appliances"] },
+  { name: "Apple", domain: "apple.com", probeUrl: "https://www.apple.com/us/search/iphone?src=serp", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["phones", "smartphones", "tablets", "laptops", "computers", "monitors", "smartwatches", "wearables", "audio", "headphones", "earbuds", "chargers", "cables", "tv"] },
+  { name: "Samsung", domain: "samsung.com", probeUrl: "https://www.samsung.com/us/aisearch/?searchvalue=phone", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "vacuums", "cleaning_appliances", "air_treatment", "smartwatches", "wearables", "earbuds", "audio", "monitors", "chargers", "cables"] },
+  { name: "Sony", domain: "sony.com", probeUrl: "https://electronics.sony.com/search/headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["audio", "headphones", "earbuds", "speakers", "tv", "projectors", "cameras", "photography", "consoles"] },
+  { name: "Xiaomi", domain: "mi.com", probeUrl: "https://www.mi.com/global/search?keyword=vacuum", regions: ["GLOBAL", "US", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["phones", "smartphones", "tablets", "tv", "projectors", "vacuums", "cleaning_appliances", "air_treatment", "smartwatches", "wearables", "earbuds", "audio", "chargers", "powerbank", "cameras"] },
+  { name: "Lenovo", domain: "lenovo.com", probeUrl: "https://www.lenovo.com/us/en/search?text=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["laptops", "computers", "tablets", "monitors", "gaming"] },
+  { name: "HP", domain: "hp.com", probeUrl: "https://www.hp.com/us-en/shop/sitesearch?keyword=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["laptops", "computers", "printers", "monitors"] },
+  { name: "Dell", domain: "dell.com", probeUrl: "https://www.dell.com/en-us/search/laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["laptops", "computers", "monitors", "gaming"] },
+  { name: "Anker", domain: "anker.com", probeUrl: "https://www.anker.com/search?q=charger", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["chargers", "powerbank", "cables", "audio", "earbuds", "headphones", "speakers", "projectors", "vacuums", "cleaning_appliances"] },
   { name: "Bose", domain: "bose.com", probeUrl: "https://www.bose.com/search?q=headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["audio", "headphones", "earbuds", "speakers"] },
   { name: "JBL", domain: "jbl.com", probeUrl: "https://www.jbl.com/search?q=headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["audio", "headphones", "earbuds", "speakers"] },
-  { name: "Logitech", domain: "logitech.com", probeUrl: "https://www.logitech.com/en-us/search?q=mouse", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["computers", "laptops", "gaming", "audio", "headphones", "cameras"] },
+  { name: "Logitech", domain: "logitech.com", probeUrl: "https://www.logitech.com/en-us/search?q=mouse", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["computers", "laptops", "gaming", "audio", "headphones", "cameras"] },
   { name: "Razer", domain: "razer.com", probeUrl: "https://www.razer.com/search/mouse", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["gaming", "laptops", "computers", "audio", "headphones"] },
-  { name: "B&H Photo", domain: "bhphotovideo.com", probeUrl: "https://www.bhphotovideo.com/c/search?q=camera", regions: ["GLOBAL", "US", "CA", "ME"], categories: ["cameras", "drones", "photography", "audio", "headphones", "laptops", "computers", "monitors", "tv", "projectors"] },
+  { name: "B&H Photo", domain: "bhphotovideo.com", probeUrl: "https://www.bhphotovideo.com/c/search?q=camera", regions: ["GLOBAL", "US", "CA", "LATAM"], categories: ["cameras", "drones", "photography", "audio", "headphones", "laptops", "computers", "monitors", "tv", "projectors"] },
   { name: "Dyson", domain: "dyson.com", probeUrl: "https://www.dyson.com/search-results?q=vacuum", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["vacuums", "cleaning_appliances", "air_treatment", "haircare_tools"] },
   { name: "Banggood", domain: "banggood.com", probeUrl: "https://www.banggood.com/search/electronics.html", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME", "APAC", "LATAM"], categories: ["phones", "tablets", "laptops", "computers", "audio", "headphones", "chargers", "powerbank", "cables", "tools", "rc", "drones", "cameras", "smartwatches", "wearables", "projectors", "outdoor", "auto", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "lighting"] },
   { name: "Geekbuying", domain: "geekbuying.com", probeUrl: "https://www.geekbuying.com/search?keyword=electronics", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["phones", "tablets", "laptops", "computers", "audio", "headphones", "chargers", "powerbank", "ebikes", "3d printers", "smartwatches", "wearables", "projectors", "vacuums", "cleaning_appliances", "small_kitchen_appliances", "air_treatment"] },
 
   // Home, Toys & Kids
-  { name: "IKEA", domain: "ikea.com", probeUrl: "https://www.ikea.com/sa/en/search/?q=chair", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["furniture", "bedding", "cookware", "tableware", "decor", "lighting", "rugs"] },
-  { name: "LEGO", domain: "lego.com", probeUrl: "https://www.lego.com/en-us/search?q=star+wars", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["toys", "kids"] },
+  { name: "IKEA", domain: "ikea.com", probeUrl: "https://www.ikea.com/us/en/search/?q=chair", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["furniture", "bedding", "cookware", "tableware", "decor", "lighting", "rugs"] },
+  { name: "LEGO", domain: "lego.com", probeUrl: "https://www.lego.com/en-us/search?q=star+wars", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["toys", "kids"] },
 
   // North America (US & CA)
-  { name: "Walmart", domain: "walmart.com", probeUrl: "https://www.walmart.com/search?q=electronics", regions: ["US", "CA"], categories: ["marketplace"] },
+  { name: "Walmart", domain: "walmart.com", probeUrl: "https://www.walmart.com/search?q=electronics", regions: ["US"], categories: ["marketplace"] },
+  { name: "Walmart Canada", domain: "walmart.ca", probeUrl: "https://www.walmart.ca/search?q=electronics", regions: ["CA"], categories: ["marketplace"] },
   { name: "Target", domain: "target.com", probeUrl: "https://www.target.com/s?searchTerm=electronics", regions: ["US"], categories: ["marketplace"] },
-  { name: "Costco", domain: "costco.com", probeUrl: "https://www.costco.com/s?keyword=electronics", regions: ["US", "CA"], categories: ["marketplace"] },
+  { name: "Costco", domain: "costco.com", probeUrl: "https://www.costco.com/s?keyword=electronics", regions: ["US"], categories: ["marketplace"] },
+  { name: "Costco Canada", domain: "costco.ca", probeUrl: "https://www.costco.ca/s?keyword=electronics", regions: ["CA"], categories: ["marketplace"] },
   { name: "Best Buy", domain: "bestbuy.com", probeUrl: "https://www.bestbuy.com/site/searchpage.jsp?st=electronics&intl=nosplash", regions: ["US"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "speakers", "chargers", "cables", "cameras", "drones", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
-  { name: "Newegg", domain: "newegg.com", probeUrl: "https://www.newegg.com/p/pl?d=laptop", regions: ["US", "CA"], categories: ["computers", "pc parts", "laptops", "gaming", "monitors"] },
+  { name: "Newegg", domain: "newegg.com", probeUrl: "https://www.newegg.com/p/pl?d=laptop", regions: ["US"], categories: ["computers", "pc parts", "laptops", "gaming", "monitors"] },
+  { name: "Newegg Canada", domain: "newegg.ca", probeUrl: "https://www.newegg.ca/p/pl?d=laptop", regions: ["CA"], categories: ["computers", "pc parts", "laptops", "gaming", "monitors"] },
   { name: "Home Depot", domain: "homedepot.com", probeUrl: "https://www.homedepot.com/s/tools", regions: ["US"], categories: ["tools", "hardware", "home improvement", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "garden", "lighting"] },
+  { name: "Home Depot Canada", domain: "homedepot.ca", probeUrl: "https://www.homedepot.ca/search?q=tools", regions: ["CA"], categories: ["tools", "hardware", "home improvement", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "garden", "lighting"] },
+  { name: "Canadian Tire", domain: "canadiantire.ca", probeUrl: "https://www.canadiantire.ca/en/search-results.html?q=tools", regions: ["CA"], categories: ["tools", "hardware", "home improvement", "automotive", "auto", "outdoor", "camping", "sports", "small_kitchen_appliances", "vacuums", "cookware", "garden", "lighting"] },
   { name: "Lowe's", domain: "lowes.com", probeUrl: "https://www.lowes.com/search?searchTerm=tools", regions: ["US"], categories: ["tools", "hardware", "home improvement", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "garden", "lighting"] },
   { name: "Macy's", domain: "macys.com", probeUrl: "https://www.macys.com/shop/featured/shoes", regions: ["US"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "perfume", "fragrance", "beauty", "skincare", "makeup", "cookware", "tableware", "bedding", "decor"] },
-  { name: "Nordstrom", domain: "nordstrom.com", probeUrl: "https://www.nordstrom.com/sr?keyword=shoes", regions: ["US"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance", "eyewear"] },
-  { name: "Wayfair", domain: "wayfair.com", probeUrl: "https://www.wayfair.com/keyword.php?keyword=chair", regions: ["US", "CA", "UK"], categories: ["furniture", "bedding", "decor", "lighting", "rugs", "cookware", "tableware"] },
+  { name: "Nordstrom", domain: "nordstrom.com", probeUrl: "https://www.nordstrom.com/sr?keyword=shoes", regions: ["US", "CA"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance", "eyewear"] },
+  { name: "Bloomingdale's", domain: "bloomingdales.com", probeUrl: "https://www.bloomingdales.com/shop/search?keyword=watch", regions: ["US", "CA", "UK", "EU"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance", "decor", "cookware", "tableware", "bedding"] },
+  { name: "Wayfair", domain: "wayfair.com", probeUrl: "https://www.wayfair.com/keyword.php?keyword=chair", regions: ["US"], categories: ["furniture", "bedding", "decor", "lighting", "rugs", "cookware", "tableware"] },
+  { name: "Wayfair Canada", domain: "wayfair.ca", probeUrl: "https://www.wayfair.ca/keyword.php?keyword=chair", regions: ["CA"], categories: ["furniture", "bedding", "decor", "lighting", "rugs", "cookware", "tableware"] },
   { name: "Amazon Canada", domain: "amazon.ca", probeUrl: "https://www.amazon.ca/s?k=electronics", regions: ["CA"], categories: ["marketplace"] },
   { name: "Best Buy Canada", domain: "bestbuy.ca", probeUrl: "https://www.bestbuy.ca/en-ca/search?search=electronics", regions: ["CA"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment"] },
+  { name: "eBay Canada", domain: "ebay.ca", probeUrl: "https://www.ebay.ca/sch/i.html?_nkw=watch", regions: ["CA"], categories: ["marketplace"] },
+  { name: "Decathlon Canada", domain: "decathlon.ca", probeUrl: "https://www.decathlon.ca/en/search?query=bike", regions: ["CA"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Foot Locker Canada", domain: "footlocker.ca", probeUrl: "https://www.footlocker.ca/en/search?query=nike", regions: ["CA"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
 
   // Middle East & North Africa
   { name: "Noon", domain: "noon.com", probeUrl: "https://www.noon.com/saudi-en/search/?q=electronics", regions: ["ME"], categories: ["marketplace"] },
@@ -141,71 +158,148 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "Golden Scent", domain: "goldenscent.com", probeUrl: "https://www.goldenscent.com/search?q=perfume", regions: ["ME"], categories: ["perfume", "fragrance", "beauty", "skincare", "makeup"] },
   { name: "Level Shoes", domain: "levelshoes.com", probeUrl: "https://www.levelshoes.com/catalogsearch/result/?q=sneakers", regions: ["ME"], categories: ["shoes", "sneakers", "footwear", "bags"] },
   { name: "Mumzworld", domain: "mumzworld.com", probeUrl: "https://www.mumzworld.com/en/search?q=stroller", regions: ["ME"], categories: ["baby", "kids", "toys"] },
-  { name: "Trendyol", domain: "trendyol.com", probeUrl: "https://www.trendyol.com/sr?q=shoes", regions: ["ME", "EU"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "beauty"] },
+  { name: "Trendyol", domain: "trendyol.com", probeUrl: "https://www.trendyol.com/sr?q=shoes", regions: ["ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "beauty"] },
   { name: "Jumia", domain: "jumia.com.eg", probeUrl: "https://www.jumia.com.eg/catalog/?q=electronics", regions: ["ME"], categories: ["marketplace"] },
 
   // Additional Global Cross-Border Specialists (Watches, Fashion, Beauty, Tech, Sports)
-  { name: "The Outnet", domain: "theoutnet.com", probeUrl: "https://www.theoutnet.com/en-sa/search?keywords=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "eyewear"] },
-  { name: "YOOX", domain: "yoox.com", probeUrl: "https://www.yoox.com/us/men/shoponline?textsearch=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "eyewear"] },
-  { name: "LUISAVIAROMA", domain: "luisaviaroma.com", probeUrl: "https://www.luisaviaroma.com/en-us/p/search?search=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "eyewear"] },
-  { name: "24S", domain: "24s.com", probeUrl: "https://www.24s.com/en-us/search?q=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "perfume"] },
-  { name: "Harrods", domain: "harrods.com", probeUrl: "https://www.harrods.com/en-us/search?term=watch", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
-  { name: "Harvey Nichols", domain: "harveynichols.com", probeUrl: "https://www.harveynichols.com/search/perfume", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
-  { name: "Saks Fifth Avenue", domain: "saksfifthavenue.com", probeUrl: "https://www.saksfifthavenue.com/search?q=watch", regions: ["GLOBAL", "US", "CA", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
-  { name: "REVOLVE", domain: "revolve.com", probeUrl: "https://www.revolve.com/r/Search.jsp?search=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "beauty"] },
-  { name: "END. Clothing", domain: "endclothing.com", probeUrl: "https://www.endclothing.com/search?q=sneakers", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear"] },
-  { name: "Foot Locker", domain: "footlocker.com", probeUrl: "https://www.footlocker.com/search?query=nike", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
-  { name: "JD Sports", domain: "jdsports.co.uk", probeUrl: "https://www.jdsports.co.uk/search/nike/", regions: ["GLOBAL", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
-  { name: "StockX", domain: "stockx.com", probeUrl: "https://stockx.com/search?s=nike", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "watches", "bags", "gaming"] },
-  { name: "Space NK", domain: "spacenk.com", probeUrl: "https://www.spacenk.com/uk/search?q=perfume", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["beauty", "skincare", "makeup", "haircare", "haircare_tools", "perfume", "fragrance", "cosmetics"] },
-  { name: "Beauty Bay", domain: "beautybay.com", probeUrl: "https://www.beautybay.com/l/?f_search=skincare", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["beauty", "skincare", "makeup", "haircare", "cosmetics"] },
-  { name: "Strawberrynet", domain: "strawberrynet.com", probeUrl: "https://www.strawberrynet.com/product-search?search=perfume", regions: ["GLOBAL", "US", "UK", "EU", "ME", "APAC"], categories: ["beauty", "skincare", "makeup", "haircare", "perfume", "fragrance", "cosmetics"] },
+  { name: "The Outnet", domain: "theoutnet.com", probeUrl: "https://www.theoutnet.com/en-us/search?keywords=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "eyewear"] },
+  { name: "YOOX", domain: "yoox.com", probeUrl: "https://www.yoox.com/us/men/shoponline?textsearch=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "eyewear"] },
+  { name: "LUISAVIAROMA", domain: "luisaviaroma.com", probeUrl: "https://www.luisaviaroma.com/en-us/p/search?search=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "eyewear"] },
+  { name: "24S", domain: "24s.com", probeUrl: "https://www.24s.com/en-us/search?q=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "perfume"] },
+  { name: "Harrods", domain: "harrods.com", probeUrl: "https://www.harrods.com/en-us/search?term=watch", regions: ["GLOBAL", "UK", "US", "CA", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
+  { name: "Harvey Nichols", domain: "harveynichols.com", probeUrl: "https://www.harveynichols.com/search/?q=perfume", regions: ["GLOBAL", "UK", "US", "CA", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
+  { name: "Saks Fifth Avenue", domain: "saksfifthavenue.com", probeUrl: "https://www.saksfifthavenue.com/search?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
+  { name: "REVOLVE", domain: "revolve.com", probeUrl: "https://www.revolve.com/r/Search.jsp?search=shoes", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "beauty"] },
+  { name: "END. Clothing", domain: "endclothing.com", probeUrl: "https://www.endclothing.com/us/search?q=sneakers", regions: ["GLOBAL", "UK", "US", "CA", "EU", "ME"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear"] },
+  { name: "Foot Locker", domain: "footlocker.com", probeUrl: "https://www.footlocker.com/search?query=nike", regions: ["US"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "JD Sports", domain: "jdsports.co.uk", probeUrl: "https://www.jdsports.co.uk/search/nike/", regions: ["UK"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "StockX", domain: "stockx.com", probeUrl: "https://stockx.com/search?s=nike", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["shoes", "sneakers", "footwear", "watches", "bags", "gaming"] },
+  { name: "Space NK", domain: "spacenk.com", probeUrl: "https://www.spacenk.com/us/search?q=perfume", regions: ["GLOBAL", "UK", "US", "CA", "EU", "ME"], categories: ["beauty", "skincare", "makeup", "haircare", "haircare_tools", "perfume", "fragrance", "cosmetics"] },
+  { name: "Beauty Bay", domain: "beautybay.com", probeUrl: "https://www.beautybay.com/l/?q=skincare", regions: ["GLOBAL", "UK", "US", "CA", "EU", "ME"], categories: ["beauty", "skincare", "makeup", "haircare", "cosmetics"] },
+  { name: "Strawberrynet", domain: "strawberrynet.com", probeUrl: "https://www.strawberrynet.com/product-search?search=perfume", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME", "APAC"], categories: ["beauty", "skincare", "makeup", "haircare", "perfume", "fragrance", "cosmetics"] },
   { name: "Perfume.com", domain: "perfume.com", probeUrl: "https://www.perfume.com/search?q=perfume", regions: ["GLOBAL", "US", "CA", "ME"], categories: ["perfume", "fragrance"] },
-  { name: "Myprotein", domain: "myprotein.com", probeUrl: "https://www.myprotein.com/search/?q=protein", regions: ["GLOBAL", "UK", "EU", "US", "ME"], categories: ["health", "vitamins", "supplements", "nutrition", "fitness", "sportswear"] },
-  { name: "Vitacost", domain: "vitacost.com", probeUrl: "https://www.vitacost.com/search?t=vitamins", regions: ["GLOBAL", "US", "CA", "ME"], categories: ["health", "vitamins", "supplements", "nutrition", "beauty", "skincare", "grocery"] },
-  { name: "Garmin", domain: "garmin.com", probeUrl: "https://www.garmin.com/en-US/search/?query=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["smartwatches", "wearables", "watches", "sports", "fitness", "running", "outdoor"] },
-  { name: "DJI", domain: "dji.com", probeUrl: "https://www.dji.com/search?q=drone", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["drones", "cameras", "photography", "audio"] },
+  { name: "Myprotein", domain: "myprotein.com", probeUrl: "https://www.myprotein.com/search/?q=protein", regions: ["GLOBAL", "UK", "EU", "US", "CA", "ME"], categories: ["health", "vitamins", "supplements", "nutrition", "fitness", "sportswear"] },
+  { name: "Vitacost", domain: "vitacost.com", probeUrl: "https://www.vitacost.com/search?t=vitamins", regions: ["GLOBAL", "US", "CA"], categories: ["health", "vitamins", "supplements", "nutrition", "beauty", "skincare", "grocery"] },
+  { name: "Garmin", domain: "garmin.com", probeUrl: "https://www.garmin.com/en-US/search/?query=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["smartwatches", "wearables", "watches", "sports", "fitness", "running", "outdoor"] },
+  { name: "DJI", domain: "dji.com", probeUrl: "https://www.dji.com/search?q=drone", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["drones", "cameras", "photography", "audio"] },
   { name: "GoPro", domain: "gopro.com", probeUrl: "https://gopro.com/en/us/search?q=camera", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["cameras", "photography", "outdoor"] },
   { name: "Sennheiser", domain: "sennheiser-hearing.com", probeUrl: "https://us.sennheiser-hearing.com/search?q=headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["audio", "headphones", "earbuds", "speakers"] },
   { name: "Marshall", domain: "marshall.com", probeUrl: "https://www.marshall.com/us/en/search?q=headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["audio", "headphones", "earbuds", "speakers"] },
   { name: "Corsair", domain: "corsair.com", probeUrl: "https://www.corsair.com/us/en/search?q=headset", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["computers", "pc parts", "gaming", "audio", "headphones", "monitors"] },
   { name: "SteelSeries", domain: "steelseries.com", probeUrl: "https://steelseries.com/gaming-headsets", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["gaming", "audio", "headphones", "computers"] },
-  { name: "UGREEN", domain: "ugreen.com", probeUrl: "https://www.ugreen.com/search?q=charger", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["chargers", "powerbank", "cables", "audio", "earbuds", "headphones"] },
-  { name: "ASUS", domain: "asus.com", probeUrl: "https://www.asus.com/searchresult?searchType=products&searchKey=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["laptops", "computers", "gaming", "monitors", "phones", "audio"] },
+  { name: "UGREEN", domain: "ugreen.com", probeUrl: "https://www.ugreen.com/search?q=charger", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["chargers", "powerbank", "cables", "audio", "earbuds", "headphones"] },
+  { name: "ASUS", domain: "asus.com", probeUrl: "https://www.asus.com/searchresult?searchType=products&searchKey=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["laptops", "computers", "gaming", "monitors", "phones", "audio"] },
   { name: "Acer", domain: "acer.com", probeUrl: "https://store.acer.com/en-us/catalogsearch/result/?q=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["laptops", "computers", "gaming", "monitors"] },
   { name: "MiniInTheBox", domain: "miniinthebox.com", probeUrl: "https://www.miniinthebox.com/index.php?main_page=advanced_search_result&keyword=watch", regions: ["GLOBAL", "US", "UK", "EU", "ME", "APAC"], categories: ["watches", "smartwatches", "audio", "headphones", "chargers", "cables", "phone accessories", "lighting"] },
-  { name: "Tissot", domain: "tissotwatches.com", probeUrl: "https://www.tissotwatches.com/en-us/search?q=prx", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["watches", "timepieces"] },
+  { name: "Tissot", domain: "tissotwatches.com", probeUrl: "https://www.tissotwatches.com/en-us/search/?q=prx", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["watches", "timepieces"] },
   { name: "Citizen", domain: "citizenwatch.com", probeUrl: "https://www.citizenwatch.com/us/en/search?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["watches", "timepieces"] },
   { name: "Casio", domain: "casio.com", probeUrl: "https://www.casio.com/us/search/?q=watch", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["watches", "timepieces", "smartwatches"] },
-  { name: "Charles & Keith", domain: "charleskeith.com", probeUrl: "https://www.charleskeith.com/search?q=bag", regions: ["GLOBAL", "US", "UK", "EU", "ME", "APAC"], categories: ["shoes", "footwear", "bags", "eyewear", "sunglasses"] },
+  { name: "Charles & Keith", domain: "charleskeith.com", probeUrl: "https://www.charleskeith.com/us/search?q=bag", regions: ["GLOBAL", "US", "CA", "UK", "ME", "APAC"], categories: ["shoes", "footwear", "bags", "eyewear", "sunglasses"] },
+  { name: "Charles & Keith EU", domain: "charleskeith.eu", probeUrl: "https://www.charleskeith.eu/search?q=bag", regions: ["EU"], categories: ["shoes", "footwear", "bags", "eyewear", "sunglasses"] },
   { name: "Coach", domain: "coach.com", probeUrl: "https://www.coach.com/search?q=bag", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["bags", "shoes", "watches", "clothing", "eyewear"] },
   { name: "Michael Kors", domain: "michaelkors.com", probeUrl: "https://www.michaelkors.com/search/?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["watches", "bags", "shoes", "clothing", "eyewear", "jewelry"] },
-  { name: "H&M", domain: "hm.com", probeUrl: "https://www2.hm.com/en_us/search-results.html?q=jacket", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "decor", "bedding"] },
-  { name: "Mango", domain: "mango.com", probeUrl: "https://shop.mango.com/us/en/search?kw=dress", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags"] },
+  { name: "H&M", domain: "hm.com", probeUrl: "https://www2.hm.com/en_us/search-results.html?q=jacket", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "decor", "bedding"] },
+  { name: "Mango", domain: "mango.com", probeUrl: "https://shop.mango.com/us/en/search?kw=dress", regions: ["GLOBAL", "US", "CA", "UK", "EU", "LATAM", "ME"], categories: ["clothing", "apparel", "shoes", "bags"] },
 
   // UK & Europe
   { name: "Amazon UK", domain: "amazon.co.uk", probeUrl: "https://www.amazon.co.uk/s?k=electronics", regions: ["UK"], categories: ["marketplace"] },
+  { name: "John Lewis", domain: "johnlewis.com", probeUrl: "https://www.johnlewis.com/search?search-term=electronics", regions: ["UK"], categories: ["marketplace", "clothing", "apparel", "shoes", "beauty", "skincare", "perfume", "furniture", "bedding", "cookware", "tableware", "decor", "lighting", "laptops", "computers", "phones", "tv", "audio", "headphones", "major_appliances", "small_kitchen_appliances", "vacuums", "toys"] },
   { name: "Currys", domain: "currys.co.uk", probeUrl: "https://www.currys.co.uk/search?q=laptop", regions: ["UK"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables"] },
   { name: "Argos", domain: "argos.co.uk", probeUrl: "https://www.argos.co.uk/search/electronics/", regions: ["UK"], categories: ["marketplace"] },
+  { name: "Costco UK", domain: "costco.co.uk", probeUrl: "https://www.costco.co.uk/search?text=electronics", regions: ["UK"], categories: ["marketplace"] },
+  { name: "Wayfair UK", domain: "wayfair.co.uk", probeUrl: "https://www.wayfair.co.uk/keyword.php?keyword=chair", regions: ["UK"], categories: ["furniture", "bedding", "decor", "lighting", "rugs", "cookware", "tableware"] },
+  { name: "eBay UK", domain: "ebay.co.uk", probeUrl: "https://www.ebay.co.uk/sch/i.html?_nkw=watch", regions: ["UK"], categories: ["marketplace"] },
+  { name: "Zalando UK", domain: "zalando.co.uk", probeUrl: "https://www.zalando.co.uk/catalog/?q=shoes", regions: ["UK"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Foot Locker UK", domain: "footlocker.co.uk", probeUrl: "https://www.footlocker.co.uk/en/search?query=nike", regions: ["UK"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Decathlon UK", domain: "decathlon.co.uk", probeUrl: "https://www.decathlon.co.uk/search?Ntt=bike", regions: ["UK"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+
   { name: "Amazon Germany", domain: "amazon.de", probeUrl: "https://www.amazon.de/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
   { name: "Amazon France", domain: "amazon.fr", probeUrl: "https://www.amazon.fr/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
   { name: "Amazon Spain", domain: "amazon.es", probeUrl: "https://www.amazon.es/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
   { name: "Amazon Italy", domain: "amazon.it", probeUrl: "https://www.amazon.it/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Amazon Netherlands", domain: "amazon.nl", probeUrl: "https://www.amazon.nl/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Amazon Poland", domain: "amazon.pl", probeUrl: "https://www.amazon.pl/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Amazon Sweden", domain: "amazon.se", probeUrl: "https://www.amazon.se/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Amazon Belgium", domain: "amazon.com.be", probeUrl: "https://www.amazon.com.be/s?k=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "eBay Germany", domain: "ebay.de", probeUrl: "https://www.ebay.de/sch/i.html?_nkw=watch", regions: ["EU"], categories: ["marketplace"] },
+  { name: "eBay France", domain: "ebay.fr", probeUrl: "https://www.ebay.fr/sch/i.html?_nkw=watch", regions: ["EU"], categories: ["marketplace"] },
+  { name: "eBay Spain", domain: "ebay.es", probeUrl: "https://www.ebay.es/sch/i.html?_nkw=watch", regions: ["EU"], categories: ["marketplace"] },
+  { name: "eBay Italy", domain: "ebay.it", probeUrl: "https://www.ebay.it/sch/i.html?_nkw=watch", regions: ["EU"], categories: ["marketplace"] },
   { name: "Otto", domain: "otto.de", probeUrl: "https://www.otto.de/suche/electronics/", regions: ["EU"], categories: ["marketplace"] },
   { name: "MediaMarkt", domain: "mediamarkt.de", probeUrl: "https://www.mediamarkt.de/de/search.html?query=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
+  { name: "MediaMarkt Spain", domain: "mediamarkt.es", probeUrl: "https://www.mediamarkt.es/es/search.html?query=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
+  { name: "MediaMarkt Netherlands", domain: "mediamarkt.nl", probeUrl: "https://www.mediamarkt.nl/nl/search.html?query=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
+  { name: "MediaMarkt Poland", domain: "mediamarkt.pl", probeUrl: "https://www.mediamarkt.pl/pl/search.html?query=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
+  { name: "MediaMarkt Austria", domain: "mediamarkt.at", probeUrl: "https://www.mediamarkt.at/de/search.html?query=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
+  { name: "MediaMarkt Belgium", domain: "mediamarkt.be", probeUrl: "https://www.mediamarkt.be/nl/search.html?query=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
+  { name: "MediaWorld", domain: "mediaworld.it", probeUrl: "https://www.mediaworld.it/it/search.html?query=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "chargers", "cameras", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
   { name: "Cdiscount", domain: "cdiscount.com", probeUrl: "https://www.cdiscount.com/search/10/electronics.html", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Darty", domain: "darty.com", probeUrl: "https://www.darty.com/nav/recherche?text=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "audio", "headphones", "gaming"] },
+  { name: "Boulanger", domain: "boulanger.com", probeUrl: "https://www.boulanger.com/resultats?tr=electronics", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "audio", "headphones", "gaming"] },
   { name: "Fnac", domain: "fnac.com", probeUrl: "https://www.fnac.com/SearchResult/ResultList.aspx?Search=electronics", regions: ["EU"], categories: ["books", "stationery", "gaming", "audio", "headphones", "computers", "laptops", "phones", "cameras", "tv", "projectors", "small_kitchen_appliances", "vacuums", "cleaning_appliances"] },
+  { name: "Carrefour France", domain: "carrefour.fr", probeUrl: "https://www.carrefour.fr/s?q=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Carrefour Spain", domain: "carrefour.es", probeUrl: "https://www.carrefour.es/global/?Dy=1&Nty=1&Ntx=mode+matchallany&Ntt=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Carrefour Italy", domain: "carrefour.it", probeUrl: "https://www.carrefour.it/search?q=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "PcComponentes", domain: "pccomponentes.com", probeUrl: "https://www.pccomponentes.com/busqueda?query=laptop", regions: ["EU"], categories: ["laptops", "computers", "pc parts", "monitors", "gaming", "phones", "smartphones", "tablets", "tv", "audio", "headphones", "chargers"] },
+  { name: "PcComponentes Portugal", domain: "pccomponentes.pt", probeUrl: "https://www.pccomponentes.pt/busqueda?query=laptop", regions: ["EU"], categories: ["laptops", "computers", "pc parts", "monitors", "gaming", "phones", "smartphones", "tablets", "tv", "audio", "headphones", "chargers"] },
+  { name: "El Corte Inglés", domain: "elcorteingles.es", probeUrl: "https://www.elcorteingles.es/search/?s=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "El Corte Inglés Portugal", domain: "elcorteingles.pt", probeUrl: "https://www.elcorteingles.pt/search/?s=electronics", regions: ["EU"], categories: ["marketplace"] },
   { name: "Bol.com", domain: "bol.com", probeUrl: "https://www.bol.com/nl/nl/s/?searchtext=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Coolblue", domain: "coolblue.nl", probeUrl: "https://www.coolblue.nl/zoeken?query=laptop", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "audio", "headphones", "gaming", "cameras"] },
+  { name: "Coolblue Belgium", domain: "coolblue.be", probeUrl: "https://www.coolblue.be/zoeken?query=laptop", regions: ["EU"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "audio", "headphones", "gaming", "cameras"] },
+  { name: "Allegro", domain: "allegro.pl", probeUrl: "https://allegro.pl/listing?string=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Galaxus", domain: "galaxus.ch", probeUrl: "https://www.galaxus.ch/en/s/search?q=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Galaxus Germany", domain: "galaxus.de", probeUrl: "https://www.galaxus.de/de/s/search?q=electronics", regions: ["EU"], categories: ["marketplace"] },
+  { name: "Digitec", domain: "digitec.ch", probeUrl: "https://www.digitec.ch/en/s/search?q=laptop", regions: ["EU"], categories: ["laptops", "computers", "pc parts", "phones", "smartphones", "tablets", "tv", "gaming", "audio", "headphones", "cameras", "smartwatches", "monitors"] },
   { name: "Zalando", domain: "zalando.de", probeUrl: "https://www.zalando.de/katalog/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando France", domain: "zalando.fr", probeUrl: "https://www.zalando.fr/catalogue/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Spain", domain: "zalando.es", probeUrl: "https://www.zalando.es/catalogo/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Italy", domain: "zalando.it", probeUrl: "https://www.zalando.it/catalogo/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Netherlands", domain: "zalando.nl", probeUrl: "https://www.zalando.nl/catalogus/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Poland", domain: "zalando.pl", probeUrl: "https://www.zalando.pl/katalog/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Sweden", domain: "zalando.se", probeUrl: "https://www.zalando.se/katalog/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Austria", domain: "zalando.at", probeUrl: "https://www.zalando.at/katalog/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Switzerland", domain: "zalando.ch", probeUrl: "https://www.zalando.ch/katalog/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Zalando Belgium", domain: "zalando.be", probeUrl: "https://www.zalando.be/catalogue/?q=shoes", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "sportswear", "bags"] },
+  { name: "Foot Locker Europe", domain: "footlocker.eu", probeUrl: "https://www.footlocker.eu/en/search?query=nike", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Foot Locker Germany", domain: "footlocker.de", probeUrl: "https://www.footlocker.de/de/search?query=nike", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Foot Locker France", domain: "footlocker.fr", probeUrl: "https://www.footlocker.fr/fr/search?query=nike", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Foot Locker Spain", domain: "footlocker.es", probeUrl: "https://www.footlocker.es/es/search?query=nike", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Foot Locker Italy", domain: "footlocker.it", probeUrl: "https://www.footlocker.it/it/search?query=nike", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Foot Locker Netherlands", domain: "footlocker.nl", probeUrl: "https://www.footlocker.nl/nl/search?query=nike", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Foot Locker Poland", domain: "footlocker.pl", probeUrl: "https://www.footlocker.pl/pl/search?query=nike", regions: ["EU"], categories: ["shoes", "sneakers", "footwear", "sports", "sportswear", "running"] },
+  { name: "Decathlon Germany", domain: "decathlon.de", probeUrl: "https://www.decathlon.de/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon France", domain: "decathlon.fr", probeUrl: "https://www.decathlon.fr/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Spain", domain: "decathlon.es", probeUrl: "https://www.decathlon.es/es/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Italy", domain: "decathlon.it", probeUrl: "https://www.decathlon.it/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Netherlands", domain: "decathlon.nl", probeUrl: "https://www.decathlon.nl/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Poland", domain: "decathlon.pl", probeUrl: "https://www.decathlon.pl/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Sweden", domain: "decathlon.se", probeUrl: "https://www.decathlon.se/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Portugal", domain: "decathlon.pt", probeUrl: "https://www.decathlon.pt/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Austria", domain: "decathlon.at", probeUrl: "https://www.decathlon.at/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Belgium", domain: "decathlon.be", probeUrl: "https://www.decathlon.be/fr/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Switzerland", domain: "decathlon.ch", probeUrl: "https://www.decathlon.ch/fr/search?Ntt=bike", regions: ["EU"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
 
-  // APAC & LATAM
+  // LATAM & APAC
   { name: "Amazon Australia", domain: "amazon.com.au", probeUrl: "https://www.amazon.com.au/s?k=electronics", regions: ["APAC"], categories: ["marketplace"] },
   { name: "Amazon Japan", domain: "amazon.co.jp", probeUrl: "https://www.amazon.co.jp/s?k=electronics", regions: ["APAC"], categories: ["marketplace"] },
   { name: "Amazon India", domain: "amazon.in", probeUrl: "https://www.amazon.in/s?k=electronics", regions: ["APAC"], categories: ["marketplace"] },
   { name: "Flipkart", domain: "flipkart.com", probeUrl: "https://www.flipkart.com/search?q=electronics", regions: ["APAC"], categories: ["marketplace"] },
+  { name: "Amazon Mexico", domain: "amazon.com.mx", probeUrl: "https://www.amazon.com.mx/s?k=electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Walmart Mexico", domain: "walmart.com.mx", probeUrl: "https://www.walmart.com.mx/search?q=electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Costco Mexico", domain: "costco.com.mx", probeUrl: "https://www.costco.com.mx/search?text=electronics", regions: ["LATAM"], categories: ["marketplace"] },
   { name: "Mercado Libre", domain: "mercadolibre.com.mx", probeUrl: "https://listado.mercadolibre.com.mx/electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Mercado Libre Argentina", domain: "mercadolibre.com.ar", probeUrl: "https://listado.mercadolibre.com.ar/electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Mercado Libre Chile", domain: "mercadolibre.cl", probeUrl: "https://listado.mercadolibre.cl/electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Mercado Libre Colombia", domain: "mercadolibre.com.co", probeUrl: "https://listado.mercadolibre.com.co/electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Mercado Libre Peru", domain: "mercadolibre.com.pe", probeUrl: "https://listado.mercadolibre.com.pe/electronics", regions: ["LATAM"], categories: ["marketplace"] },
   { name: "Mercado Livre", domain: "mercadolivre.com.br", probeUrl: "https://lista.mercadolivre.com.br/electronics", regions: ["LATAM"], categories: ["marketplace"] },
   { name: "Amazon Brazil", domain: "amazon.com.br", probeUrl: "https://www.amazon.com.br/s?k=electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Magazine Luiza", domain: "magazineluiza.com.br", probeUrl: "https://www.magazineluiza.com.br/busca/electronics/", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Extra Brazil", domain: "extra.com.br", probeUrl: "https://www.extra.com.br/b?q=electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Carrefour Brazil", domain: "carrefour.com.br", probeUrl: "https://www.carrefour.com.br/busca/electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Decathlon Brazil", domain: "decathlon.com.br", probeUrl: "https://www.decathlon.com.br/pesquisa/?q=bike", regions: ["LATAM"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
+  { name: "Decathlon Mexico", domain: "decathlon.com.mx", probeUrl: "https://www.decathlon.com.mx/search?Ntt=bike", regions: ["LATAM"], categories: ["sports", "fitness", "camping", "cycling", "outdoor", "running", "shoes", "sneakers", "footwear", "sportswear"] },
 ];
 
 const ME_COUNTRIES = new Set(["SA", "AE", "EG", "KW", "QA", "BH", "OM", "JO", "LB", "IQ", "MA", "DZ", "TN", "TR"]);
@@ -219,12 +313,15 @@ const LATAM_COUNTRIES = new Set(["BR", "MX", "AR", "CL", "CO", "PE", "UY", "EC"]
 // True general multi-category marketplaces that legitimately sell almost all physical retail categories
 const TRUE_GENERAL_MARKETPLACES = new Set([
   "amazon.com", "amazon.sa", "amazon.ae", "amazon.co.uk", "amazon.de", "amazon.fr",
-  "amazon.ca", "amazon.es", "amazon.it", "amazon.in", "amazon.com.au", "amazon.co.jp",
-  "amazon.com.br", "amazon.eg", "amazon.nl", "amazon.com.tr",
-  "noon.com", "aliexpress.com", "dhgate.com", "ebay.com", "alibaba.com", "temu.com",
-  "walmart.com", "walmart.ca", "target.com", "costco.com",
-  "argos.co.uk", "otto.de", "bol.com", "cdiscount.com",
-  "flipkart.com", "mercadolibre.com.mx", "mercadolivre.com.br",
+  "amazon.ca", "amazon.com.mx", "amazon.es", "amazon.it", "amazon.in", "amazon.com.au", "amazon.co.jp",
+  "amazon.com.br", "amazon.eg", "amazon.nl", "amazon.pl", "amazon.se", "amazon.com.be", "amazon.com.tr",
+  "noon.com", "aliexpress.com", "dhgate.com", "ebay.com", "ebay.co.uk", "ebay.de", "ebay.fr", "ebay.es", "ebay.it", "ebay.ca",
+  "alibaba.com", "temu.com",
+  "walmart.com", "walmart.ca", "walmart.com.mx", "target.com", "costco.com", "costco.ca", "costco.co.uk", "costco.com.mx",
+  "argos.co.uk", "johnlewis.com", "otto.de", "bol.com", "cdiscount.com", "allegro.pl", "galaxus.ch", "galaxus.de",
+  "elcorteingles.es", "elcorteingles.pt", "carrefour.fr", "carrefour.es", "carrefour.it", "carrefour.com.br",
+  "flipkart.com", "mercadolibre.com.mx", "mercadolibre.com.ar", "mercadolibre.cl", "mercadolibre.com.co", "mercadolibre.com.pe",
+  "mercadolivre.com.br", "magazineluiza.com.br", "extra.com.br",
   "jumia.com.eg", "jumia.ma", "carrefourksa.com", "carrefouruae.com", "carrefourqatar.com", "carrefouregypt.com", "luluhypermarket.com",
 ]);
 
@@ -234,43 +331,54 @@ const MAJOR_RETAIL_DOMAINS = new Set([
   "panda.sa", "danube.sa", "xcite.com", "virginmegastore.ae", "sephora.me", "saudi.ounass.com",
   "jomashop.com", "ashford.com", "chrono24.com", "fossil.com", "swarovski.com", "farfetch.com",
   "ssense.com", "selfridges.com", "cettire.com", "mytheresa.com", "mrporter.com", "net-a-porter.com",
-  "yesstyle.com", "fragrancenet.com", "bloomingdales.sa", "homecentre.com", "sunandsandsports.com",
+  "yesstyle.com", "fragrancenet.com", "bloomingdales.sa", "bloomingdales.com", "homecentre.com", "sunandsandsports.com",
   "maxfashion.com", "centrepointstores.com", "faces.sa", "zara.com",
-  "iherb.com", "sephora.com", "lookfantastic.com",
-  "cultbeauty.com", "fragrancex.com", "niceonesa.com", "goldenscent.com",
+  "iherb.com", "sephora.com", "sephora.co.uk", "sephora.fr", "sephora.de", "sephora.es", "sephora.it", "sephora.com.mx", "sephora.com.br",
+  "lookfantastic.com", "cultbeauty.com", "fragrancex.com", "niceonesa.com", "goldenscent.com",
   "nike.com", "adidas.com", "puma.com", "newbalance.com", "underarmour.com", "decathlon.com",
+  "decathlon.co.uk", "decathlon.de", "decathlon.fr", "decathlon.es", "decathlon.it", "decathlon.nl", "decathlon.pl",
+  "decathlon.se", "decathlon.pt", "decathlon.at", "decathlon.be", "decathlon.ch", "decathlon.ca", "decathlon.com.br", "decathlon.com.mx",
   "apple.com", "samsung.com", "sony.com", "mi.com", "lenovo.com", "hp.com", "dell.com",
   "anker.com", "bose.com", "jbl.com", "logitech.com", "razer.com", "bhphotovideo.com",
   "dyson.com", "banggood.com", "geekbuying.com",
-  "bestbuy.com", "bestbuy.ca", "newegg.com", "currys.co.uk", "mediamarkt.de", "fnac.com",
-  "ikea.com", "wayfair.com", "homedepot.com", "lowes.com", "macys.com", "nordstrom.com",
+  "bestbuy.com", "bestbuy.ca", "newegg.com", "newegg.ca", "currys.co.uk", "coolblue.nl", "coolblue.be",
+  "pccomponentes.com", "pccomponentes.pt", "darty.com", "boulanger.com", "digitec.ch", "mediaworld.it",
+  "mediamarkt.de", "mediamarkt.es", "mediamarkt.nl", "mediamarkt.pl", "mediamarkt.at", "mediamarkt.be", "fnac.com",
+  "ikea.com", "wayfair.com", "wayfair.ca", "wayfair.co.uk", "homedepot.com", "homedepot.ca", "canadiantire.ca", "lowes.com", "macys.com", "nordstrom.com",
   "namshi.com", "6thstreet.com", "vogacloset.com", "stylishop.com", "levelshoes.com",
-  "asos.com", "trendyol.com", "zalando.de", "etsy.com", "mumzworld.com", "lego.com",
-  "sunglasshut.com", "ray-ban.com",
+  "asos.com", "trendyol.com", "zalando.de", "zalando.co.uk", "zalando.fr", "zalando.es", "zalando.it", "zalando.nl",
+  "zalando.pl", "zalando.se", "zalando.at", "zalando.ch", "zalando.be",
+  "etsy.com", "mumzworld.com", "lego.com", "sunglasshut.com", "ray-ban.com",
   "theoutnet.com", "yoox.com", "luisaviaroma.com", "24s.com", "harrods.com", "harveynichols.com",
-  "saksfifthavenue.com", "revolve.com", "endclothing.com", "footlocker.com", "jdsports.co.uk",
+  "saksfifthavenue.com", "revolve.com", "endclothing.com", "footlocker.com", "footlocker.co.uk", "footlocker.de",
+  "footlocker.fr", "footlocker.es", "footlocker.it", "footlocker.nl", "footlocker.pl", "footlocker.ca", "footlocker.eu", "jdsports.co.uk",
   "stockx.com", "spacenk.com", "beautybay.com", "strawberrynet.com", "perfume.com",
   "myprotein.com", "vitacost.com", "garmin.com", "dji.com", "gopro.com", "sennheiser-hearing.com",
   "marshall.com", "corsair.com", "steelseries.com", "ugreen.com", "asus.com", "acer.com",
   "miniinthebox.com", "tissotwatches.com", "citizenwatch.com", "casio.com",
-  "charleskeith.com", "coach.com", "michaelkors.com", "hm.com", "mango.com",
+  "charleskeith.com", "charleskeith.eu", "coach.com", "michaelkors.com", "hm.com", "mango.com",
 ]);
 
 const VERIFIED_SEARCH_DOMAINS_SET = new Set([
   ...CANDIDATE_STORES.map((s) => s.domain.toLowerCase().replace(/^www\./, "")),
   ...MAJOR_RETAIL_DOMAINS,
   "amazon.sa", "amazon.ae", "amazon.eg", "amazon.co.uk", "amazon.de", "amazon.fr",
-  "amazon.es", "amazon.it", "amazon.nl", "amazon.com.tr", "amazon.in", "amazon.co.jp",
-  "amazon.com.au", "amazon.ca", "amazon.com.br",
-  "ebay.co.uk", "ebay.de", "ebay.com.au",
-  "walmart.ca", "newegg.ca", "sephora.sa", "sephora.ae", "ounass.ae", "ounass.com",
-  "bloomingdales.ae", "faces.ae", "carrefourqatar.com", "carrefour.fr", "carrefour.com.br", "jumia.ma",
-  "mercadolivre.com.br", "decathlon.com.sa", "decathlon.ae", "decathlon.co.uk",
-  "decathlon.de", "decathlon.fr", "footlocker.co.uk", "footlocker.com.sa", "footlocker.ae",
-  "footlocker.com.kw", "footlocker.de", "footlocker.fr", "footlocker.ca",
+  "amazon.es", "amazon.it", "amazon.nl", "amazon.pl", "amazon.se", "amazon.com.be",
+  "amazon.com.tr", "amazon.in", "amazon.co.jp", "amazon.com.au", "amazon.ca", "amazon.com.br", "amazon.com.mx",
+  "ebay.co.uk", "ebay.de", "ebay.fr", "ebay.es", "ebay.it", "ebay.ca", "ebay.com.au",
+  "walmart.ca", "walmart.com.mx", "newegg.ca", "sephora.sa", "sephora.ae", "sephora.pl", "sephora.se",
+  "ounass.ae", "ounass.com", "bloomingdales.ae", "bloomingdales.com", "faces.ae",
+  "carrefourqatar.com", "carrefour.fr", "carrefour.es", "carrefour.it", "carrefour.com.br", "jumia.ma",
+  "mercadolivre.com.br", "mercadolibre.com.mx", "mercadolibre.com.ar", "mercadolibre.cl", "mercadolibre.com.co", "mercadolibre.com.pe",
+  "decathlon.com.sa", "decathlon.ae", "decathlon.co.uk", "decathlon.de", "decathlon.fr",
+  "decathlon.es", "decathlon.it", "decathlon.nl", "decathlon.pl", "decathlon.se", "decathlon.pt", "decathlon.at", "decathlon.be", "decathlon.ch",
+  "footlocker.co.uk", "footlocker.com.sa", "footlocker.ae", "footlocker.com.kw", "footlocker.de", "footlocker.fr",
+  "footlocker.es", "footlocker.it", "footlocker.nl", "footlocker.pl", "footlocker.be", "footlocker.at", "footlocker.pt", "footlocker.ca", "footlocker.eu",
+  "zalando.ie", "zalando.dk", "zalando.no", "zalando.fi", "zalando.cz",
+  "fnac.es", "fnac.pt", "fnac.be", "charleskeith.co.uk", "charleskeith.eu",
   "saco.sa", "almanea.sa", "nahdionline.com", "danube.sa", "panda.sa", "zara.com",
-  "tvcmall.com", "gshopper.com", "costco.com", "mi.com", "apple.com", "sony.com",
-  "btech.com", "hepsiburada.com",
+  "tvcmall.com", "gshopper.com", "costco.com", "costco.ca", "costco.co.uk", "costco.com.mx",
+  "mi.com", "apple.com", "sony.com", "btech.com", "hepsiburada.com",
 ]);
 
 export function hasVerifiedStoreSearchTemplate(domain: string): boolean {
@@ -1005,6 +1113,8 @@ const DEAD_RETAIL_DOMAINS = new Set([
   "zaful.com",
   "virginmegastore.sa",
   "faces.com",
+  "wayfair.de",
+  "bloomingdales.de",
   "carrefourkuwait.com",
   "carrefourbahrain.com",
   "carrefouroman.com",
@@ -1063,21 +1173,32 @@ const STRONG_SEARCH_QUERY_PARAM_KEYS = new Set([
   "q", "k", "keyword", "keywords", "search", "query", "text", "st", "kw",
   "searchtext", "search_text", "textsearch", "f_search", "searchkey", "searchterm",
   "searchvalue", "stext", "_nkw", "d", "term", "search_key", "freetext", "ntt", "qs",
-  "search_query", "sk",
+  "search_query", "sk", "string", "tr",
 ]);
 
 const WEAK_SEARCH_QUERY_PARAM_KEYS = new Set(["s", "p", "w"]);
 
 const SEARCH_PATH_INDICATOR_RE =
-  /\/(?:search|catalogsearch|aisearch|sitesearch|pdsearch|products-search|product-search|search-results|search_result|searchresult|searchresults|wholesale-|wholesale\/search|sch\/|sr(?:\/|$)|suche\/|katalog\/|list\.html|ara(?:\/|$)|c\/search|p\/pl|plp(?:\/|$)|busca\/|keyword\.php|featured\/|shopping\/search|shop\/search|mens\/search|s(?:\/[^/]+|$)|l$|w$)/i;
+  /\/(?:search|catalogsearch|aisearch|sitesearch|pdsearch|products-search|product-search|search-results|search_result|searchresult|searchresults|wholesale-|wholesale\/search|sch\/|sr(?:\/|$)|suche\/|katalog\/|catalogue?\/|catalogus\/|catalog\/|busqueda|recherche|buscar|zoeken|pesquisa|resultats|listing(?:\/|$)|list\.html|ara(?:\/|$)|c\/search|p\/pl|plp(?:\/|$)|busca\/|keyword\.php|featured\/|shopping\/search|shop\/search|mens\/search|s(?:\/[^/]+|$)|b$|l$|w$)/i;
 
 export function isBareStoreHomepageUrl(urlString: string): boolean {
   try {
     const parsed = new URL(urlString);
+    const hostLower = parsed.hostname.toLowerCase();
     const cleanPath = (parsed.pathname || "/").replace(/\/+$/, "").toLowerCase();
-    // Generic error / 404 / non-search landing pages (even if stray ?q= params exist)
-    if (/\/(?:404|not[-_]?found|error|collection\.html|gdpr|blocked)(?:\/|$)/i.test(cleanPath)) return true;
-    // Explicit search endpoint path (including /sr, /s, /l, /w, /search, /plp) is never a bare homepage
+    // Generic error / 404 / bot challenge / verification / closure / non-search landing pages
+    if (
+      /\/(?:404|not[-_]?found|error|collection\.html|gdpr|blocked|risk\/challenge|gz\/account-verification|captcha|challenge|sorry|oops|maintenance|region[-_]?select|country[-_]?selector|announcement)(?:\/|$)/i.test(
+        cleanPath
+      )
+    ) {
+      return true;
+    }
+    // Mercado Libre / Mercado Livre search subdomains use listado.* / lista.* + product slug path
+    if ((hostLower.startsWith("listado.") || hostLower.startsWith("lista.")) && cleanPath.length > 1) {
+      return false;
+    }
+    // Explicit search endpoint path is never a bare homepage
     if (SEARCH_PATH_INDICATOR_RE.test(cleanPath)) return false;
     // Affiliate landing homepages like offer.alibaba.com/cps/<id> with no search path
     if (/^\/cps\/[a-z0-9_-]+$/i.test(cleanPath)) return true;
@@ -1092,6 +1213,10 @@ export function isBareStoreHomepageUrl(urlString: string): boolean {
     if (isBareRootOrLocalePath) {
       // Allow explicit PHP index search endpoints like /index.php?main_page=advanced_search_result&keyword=...
       if (/^\/index\.php$/i.test(cleanPath) && parsed.searchParams.has("main_page")) {
+        return false;
+      }
+      // Allow Oracle ATG/Endeca search used on Carrefour Spain (/global/?Dy=1&...&Ntt=query)
+      if (cleanPath === "/global" && parsed.searchParams.get("Ntt")?.trim() && parsed.searchParams.get("Dy")) {
         return false;
       }
       return true;
@@ -1173,10 +1298,10 @@ async function ensureVerifiedProbeCache(signal?: AbortSignal): Promise<{ ok: boo
 }
 
 const CCTLD_ALLOWED_COUNTRIES: Record<string, string[]> = {
-  de: ["DE", "AT", "CH"],
+  de: ["DE", "AT"],
   fr: ["FR", "BE", "CH", "LU"],
   it: ["IT", "CH"],
-  es: ["ES"],
+  es: ["ES", "PT"],
   nl: ["NL", "BE"],
   pl: ["PL"],
   se: ["SE"],
@@ -1186,8 +1311,9 @@ const CCTLD_ALLOWED_COUNTRIES: Record<string, string[]> = {
   cz: ["CZ"],
   at: ["AT", "DE"],
   ch: ["CH"],
-  be: ["BE", "NL", "FR"],
+  be: ["BE"],
   pt: ["PT"],
+  ie: ["IE"],
   gr: ["GR"],
   hu: ["HU"],
   ro: ["RO"],
@@ -1201,6 +1327,9 @@ const CCTLD_ALLOWED_COUNTRIES: Record<string, string[]> = {
   in: ["IN"],
   br: ["BR"],
   mx: ["MX"],
+  ar: ["AR"],
+  cl: ["CL"],
+  pe: ["PE"],
   sa: ["SA"],
   ae: ["AE"],
   eg: ["EG"],
@@ -1217,6 +1346,130 @@ const CCTLD_ALLOWED_COUNTRIES: Record<string, string[]> = {
 };
 
 const DOMAIN_COUNTRY_RESTRICTIONS: Record<string, string[]> = {
+  "fragrancenet.com": ["US", "CA"],
+  "walmart.com": ["US"],
+  "walmart.ca": ["CA"],
+  "walmart.com.mx": ["MX"],
+  "costco.com": ["US"],
+  "costco.ca": ["CA"],
+  "costco.co.uk": ["GB", "IE"],
+  "costco.com.mx": ["MX"],
+  "newegg.com": ["US"],
+  "newegg.ca": ["CA"],
+  "homedepot.com": ["US"],
+  "homedepot.ca": ["CA"],
+  "canadiantire.ca": ["CA"],
+  "wayfair.com": ["US"],
+  "wayfair.ca": ["CA"],
+  "wayfair.co.uk": ["GB", "IE"],
+  "bestbuy.com": ["US"],
+  "bestbuy.ca": ["CA"],
+  "target.com": ["US"],
+  "lowes.com": ["US"],
+  "macys.com": ["US"],
+  "bloomingdales.com": ["US", "CA", "GB", "IE", "DE", "FR", "ES", "IT", "NL", "PL", "SE", "BE", "AT", "CH", "PT", "DK", "NO", "FI", "CZ", "GR", "HU", "RO"],
+  "bloomingdales.sa": ["SA", "KW", "BH", "OM"],
+  "bloomingdales.ae": ["AE"],
+  "johnlewis.com": ["GB", "IE"],
+  "currys.co.uk": ["GB", "IE"],
+  "argos.co.uk": ["GB", "IE"],
+  "otto.de": ["DE", "AT", "CH"],
+  "galaxus.ch": ["CH"],
+  "digitec.ch": ["CH"],
+  "galaxus.de": ["DE", "AT"],
+  "mediaworld.it": ["IT"],
+  "bol.com": ["NL", "BE"],
+  "coolblue.nl": ["NL"],
+  "coolblue.be": ["BE"],
+  "allegro.pl": ["PL"],
+  "cdiscount.com": ["FR", "BE"],
+  "darty.com": ["FR", "BE"],
+  "boulanger.com": ["FR"],
+  "fnac.com": ["FR", "BE", "CH"],
+  "fnac.be": ["BE"],
+  "fnac.es": ["ES"],
+  "fnac.pt": ["PT"],
+  "carrefour.fr": ["FR", "BE"],
+  "carrefour.es": ["ES"],
+  "carrefour.it": ["IT"],
+  "carrefour.com.br": ["BR"],
+  "pccomponentes.com": ["ES"],
+  "pccomponentes.pt": ["PT"],
+  "elcorteingles.es": ["ES"],
+  "elcorteingles.pt": ["PT"],
+  "amazon.de": ["DE", "AT", "CH"],
+  "amazon.fr": ["FR", "BE", "CH"],
+  "amazon.it": ["IT", "CH"],
+  "amazon.es": ["ES", "PT"],
+  "amazon.nl": ["NL"],
+  "amazon.pl": ["PL"],
+  "amazon.se": ["SE", "DK", "NO", "FI"],
+  "amazon.co.uk": ["GB", "IE"],
+  "ebay.co.uk": ["GB", "IE"],
+  "ebay.de": ["DE", "AT", "CH"],
+  "ebay.fr": ["FR", "BE"],
+  "ebay.it": ["IT"],
+  "ebay.es": ["ES"],
+  "ebay.ca": ["CA"],
+  "mediamarkt.de": ["DE"],
+  "mediamarkt.at": ["AT"],
+  "mediamarkt.nl": ["NL"],
+  "mediamarkt.pl": ["PL"],
+  "mediamarkt.be": ["BE"],
+  "mediamarkt.es": ["ES"],
+  "zalando.de": ["DE"],
+  "zalando.fr": ["FR"],
+  "zalando.es": ["ES"],
+  "zalando.it": ["IT"],
+  "zalando.nl": ["NL"],
+  "zalando.pl": ["PL"],
+  "zalando.se": ["SE"],
+  "zalando.at": ["AT"],
+  "zalando.ch": ["CH"],
+  "zalando.be": ["BE"],
+  "decathlon.de": ["DE"],
+  "decathlon.fr": ["FR"],
+  "decathlon.es": ["ES"],
+  "decathlon.it": ["IT"],
+  "decathlon.nl": ["NL"],
+  "decathlon.pl": ["PL"],
+  "decathlon.se": ["SE"],
+  "decathlon.pt": ["PT"],
+  "decathlon.at": ["AT"],
+  "decathlon.be": ["BE"],
+  "decathlon.ch": ["CH"],
+  "decathlon.co.uk": ["GB", "IE"],
+  "decathlon.ca": ["CA"],
+  "footlocker.es": ["ES"],
+  "footlocker.de": ["DE"],
+  "footlocker.fr": ["FR"],
+  "footlocker.it": ["IT"],
+  "footlocker.nl": ["NL"],
+  "footlocker.pl": ["PL"],
+  "footlocker.co.uk": ["GB", "IE"],
+  "footlocker.ca": ["CA"],
+  "sephora.es": ["ES"],
+  "sephora.fr": ["FR"],
+  "sephora.de": ["DE"],
+  "sephora.it": ["IT"],
+  "sephora.pl": ["PL"],
+  "sephora.se": ["SE"],
+  "sephora.co.uk": ["GB", "IE"],
+  "sephora.com": ["US", "CA"],
+  "sephora.com.mx": ["MX"],
+  "sephora.com.br": ["BR"],
+  "decathlon.com.mx": ["MX"],
+  "decathlon.com.br": ["BR"],
+  "magazineluiza.com.br": ["BR"],
+  "extra.com.br": ["BR"],
+  "mercadolivre.com.br": ["BR"],
+  "mercadolibre.com.mx": ["MX"],
+  "mercadolibre.com.ar": ["AR"],
+  "mercadolibre.cl": ["CL"],
+  "mercadolibre.com.co": ["CO"],
+  "mercadolibre.com.pe": ["PE"],
+  "amazon.com.mx": ["MX"],
+  "amazon.com.be": ["BE"],
   "carrefourksa.com": ["SA"],
   "carrefouruae.com": ["AE"],
   "carrefourqatar.com": ["QA"],
@@ -1863,6 +2116,16 @@ const AMBIGUOUS_STORE_TOKENS = new Set([
 const COMPETITOR_ONLY_BRAND_RE = /(?:^|[^\p{L}\p{N}])(?:bissell|بيسيل|بسل|karcher|كارشر|hoover|هوفر|dreame|دريمي|tineco|تينيكو|shark|شارك|kenwood|كينوود|tefal|تيفال|philips|فيليبس|braun|براون|breville|بريفيل|delonghi|ديلونجي|nespresso|نسبريسو|lg|ال\s*جي|panasonic|باناسونيك|toshiba|توشيبا|haier|هاير|midea|ميديا|bosch|بوش|makita|ماكيتا|dewalt|ديوالت|rolex|رولكس|omega|اوميغا|أوميغا|seiko|سيكو|swatch|سواتش|hublot|هوبلو|huawei|هواوي|honor|اونر|أونر|pixel|بكسل|oneplus|ون\s*بلس|msi|nintendo|نينتندو|xbox|اكس\s*بوكس|asics|اسيكس|skechers|سكيتشرز|crocs|كروكس|reebok|ريبوك|oakley|اوكلي|pandora|باندورا|dior|ديور|chanel|شانيل|gucci|غوتشي|prada|برادا|loreal|لوريال|oral-b|أورال\s*بي|اورال\s*بي|stanley)(?=$|[^\p{L}\p{N}])/iu;
 
 const BULKY_CROSS_BORDER_EXCLUDED = new Set(["temu.com", "dhgate.com", "miniinthebox.com"]);
+const CROSS_BORDER_DROPSHIPPERS = new Set([
+  "banggood.com",
+  "geekbuying.com",
+  "miniinthebox.com",
+  "lightinthebox.com",
+  "dhgate.com",
+  "tvcmall.com",
+  "gshopper.com",
+  "alibaba.com",
+]);
 
 function detectExplicitBrandMentions(combinedQuery: string): {
   matchedDirectDomains: Set<string>;
@@ -1945,6 +2208,7 @@ function evaluateMerchantForQuery(
   }
 
   const isGeneralMarketplace = TRUE_GENERAL_MARKETPLACES.has(merchant.domain);
+  const isCrossBorderDropshipper = CROSS_BORDER_DROPSHIPPERS.has(merchant.domain);
   let score = 0;
 
   if (merchant.countryCodes.includes(cc)) {
@@ -1982,8 +2246,7 @@ function evaluateMerchantForQuery(
     merchant.domain
   );
 
-  // Competing brand exclusion: if the user named ANY explicit brand (e.g. "بيسيل", "نايك", "رولكس", "ديل"),
-  // a competing single-brand official store (e.g. dyson.com, adidas.com, tissotwatches.com, hp.com)
+  // Competing brand exclusion: if the user named ANY explicit brand, a competing single-brand official store
   // MUST NOT be returned as compatible!
   const isCompetingBrandConflict =
     isSingleBrandDirect &&
@@ -2000,10 +2263,10 @@ function evaluateMerchantForQuery(
       matchedTagCount++;
     }
   }
-  // Cap tag bonus so multi-tag single-brand sites do not crowd out flagship multi-brand marketplaces
-  score += Math.min(matchedTagCount, 2) * 26;
+  // Cap tag bonus so multi-tag single-brand/dropship sites do not crowd out flagship domestic marketplaces
+  score += Math.min(matchedTagCount, 2) * 24;
 
-  // Strongly prioritize local country ccTLD stores (e.g. amazon.sa in SA, amazon.co.uk in GB, amazon.de in DE)
+  // Strongly prioritize local country ccTLD stores (e.g. amazon.co.uk in GB, amazon.de in DE, walmart.ca in CA)
   const lowerCc = (countryCode || "US").toLowerCase();
   const domLower = merchant.domain.toLowerCase();
   const isExactCcTld =
@@ -2013,24 +2276,28 @@ function evaluateMerchantForQuery(
     (lowerCc === "jp" && domLower.endsWith(".co.jp")) ||
     (lowerCc === "br" && domLower.endsWith(".com.br")) ||
     (lowerCc === "mx" && domLower.endsWith(".com.mx")) ||
+    (lowerCc === "ar" && domLower.endsWith(".com.ar")) ||
+    (lowerCc === "co" && domLower.endsWith(".com.co")) ||
+    (lowerCc === "pe" && domLower.endsWith(".com.pe")) ||
     (lowerCc === "sa" && (domLower.startsWith("saudi.") || domLower.includes("ksa.")));
   if (isExactCcTld) {
-    score += 52;
+    score += 54;
   } else if (merchant.countryCodes.includes(cc)) {
     score += 26;
   }
 
-  // Prioritize flagship multi-brand marketplaces & trusted multi-brand regional retailers
-  // (Amazon, Noon, Jarir, Extra, SACO, AlManea, Carrefour, AliExpress, Walmart, Best Buy, etc.)
-  if (isGeneralMarketplace) {
+  // Prioritize flagship domestic/regional multi-brand marketplaces & trusted local chains
+  // over generic cross-border dropshippers
+  if (isCrossBorderDropshipper) {
+    score -= 28;
+  } else if (isGeneralMarketplace) {
     if (isExactCcTld || merchant.countryCodes.includes(cc)) {
-      score += 48;
+      score += 56;
     } else {
-      score += 24;
+      score += 28;
     }
   } else if (!isSingleBrandDirect && matchedTagCount > 0) {
-    // Dedicated multi-brand specialty retailers (Jarir, Extra, SACO, AlManea, Best Buy, Namshi, Sephora, Jomashop, etc.)
-    score += 34;
+    score += merchant.countryCodes.includes(cc) ? 40 : 30;
   } else if (isSingleBrandDirect && !hasBrandTokenMatch) {
     // De-prioritize single-brand direct stores when the user searched a generic category without naming that brand
     score -= 28;
@@ -2309,6 +2576,25 @@ export function findVerifiedMerchantInCatalog(
 ): TakeadsMerchant | null {
   const dom = normalizeDomain(rawDomain || "");
   if (dom) {
+    // 1. Prefer exact domain in country-prioritized selectedMerchants
+    for (const m of context.selectedMerchants) {
+      if (m.domain === dom && !isBrokenTakeadsDomain(m.domain)) {
+        return m;
+      }
+    }
+
+    // 2. If global domain (e.g. amazon.com, ebay.com, sephora.com) was returned for a brand that has
+    // a dedicated regional storefront in selectedMerchants (e.g. amazon.de, ebay.co.uk), prefer the regional one
+    const targetRoot = extractBrandRootLabel(dom);
+    if (targetRoot.length >= 3) {
+      for (const m of context.selectedMerchants) {
+        if (extractBrandRootLabel(m.domain) === targetRoot && !isBrokenTakeadsDomain(m.domain)) {
+          return m;
+        }
+      }
+    }
+
+    // 3. Fall back to broader catalog match
     const exact = context.byDomain.get(dom);
     if (exact && !isBrokenTakeadsDomain(exact.domain) && !isForeignCountrySpecificMerchant(exact, context.countryCode)) {
       return exact;
@@ -2323,13 +2609,7 @@ export function findVerifiedMerchantInCatalog(
       }
     }
 
-    const targetRoot = extractBrandRootLabel(dom);
     if (targetRoot.length >= 3) {
-      for (const m of context.selectedMerchants) {
-        if (extractBrandRootLabel(m.domain) === targetRoot && !isBrokenTakeadsDomain(m.domain)) {
-          return m;
-        }
-      }
       for (const m of context.merchants) {
         if (
           extractBrandRootLabel(m.domain) === targetRoot &&
