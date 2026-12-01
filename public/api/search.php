@@ -911,12 +911,12 @@ function getCountryMetaPhp($code) {
     $map = [
         'SA' => ['code' => 'SA', 'nameEn' => 'Saudi Arabia', 'nameAr' => 'السعودية', 'currency' => 'SAR', 'amazon' => 'amazon.sa', 'noon' => 'saudi', 'carrefour' => 'carrefourksa.com', 'ikea' => 'sa', 'shein' => 'ar.shein.com', 'stores' => 'Amazon.sa, Noon, Jarir, Extra, Carrefour KSA, AliExpress, Temu, Shein, Nice One, Namshi', 'sampleStore' => 'أمازون السعودية', 'sampleDomain' => 'amazon.sa', 'samplePrice' => '119 SAR'],
         'AE' => ['code' => 'AE', 'nameEn' => 'United Arab Emirates', 'nameAr' => 'الإمارات', 'currency' => 'AED', 'amazon' => 'amazon.ae', 'noon' => 'uae', 'carrefour' => 'carrefouruae.com', 'ikea' => 'ae', 'shein' => 'ar.shein.com', 'stores' => 'Amazon.ae, Noon UAE, Carrefour UAE, Sharaf DG, Virgin Megastore UAE, Namshi, AliExpress, Temu', 'sampleStore' => 'أمازون الإمارات', 'sampleDomain' => 'amazon.ae', 'samplePrice' => '119 AED'],
-        'KW' => ['code' => 'KW', 'nameEn' => 'Kuwait', 'nameAr' => 'الكويت', 'currency' => 'KWD', 'amazon' => 'amazon.ae', 'noon' => 'saudi', 'carrefour' => 'carrefourkuwait.com', 'ikea' => 'kw', 'shein' => 'ar.shein.com', 'stores' => 'Xcite, Eureka, Best Al-Yousifi, Blink, Talabat Mart, Amazon.ae, AliExpress, Temu, Shein', 'sampleStore' => 'إكسايت', 'sampleDomain' => 'xcite.com', 'samplePrice' => '12 KWD'],
-        'QA' => ['code' => 'QA', 'nameEn' => 'Qatar', 'nameAr' => 'قطر', 'currency' => 'QAR', 'amazon' => 'amazon.ae', 'noon' => 'saudi', 'carrefour' => 'carrefourqatar.com', 'ikea' => 'qa', 'shein' => 'ar.shein.com', 'stores' => 'Carrefour Qatar, Lulu Qatar, Jarir Qatar, Virgin Megastore Qatar, Fnac Qatar, AliExpress, Temu', 'sampleStore' => 'لولو هايبرماركت', 'sampleDomain' => 'luluhypermarket.com', 'samplePrice' => '119 QAR'],
-        'BH' => ['code' => 'BH', 'nameEn' => 'Bahrain', 'nameAr' => 'البحرين', 'currency' => 'BHD', 'amazon' => 'amazon.sa', 'noon' => 'saudi', 'carrefour' => 'carrefourbahrain.com', 'ikea' => 'bh', 'shein' => 'ar.shein.com', 'stores' => 'Extra Bahrain, Sharaf DG Bahrain, Carrefour Bahrain, Lulu, Amazon.sa, AliExpress, Temu', 'sampleStore' => 'شرف دي جي', 'sampleDomain' => 'bahrain.sharafdg.com', 'samplePrice' => '15 BHD'],
-        'OM' => ['code' => 'OM', 'nameEn' => 'Oman', 'nameAr' => 'عُمان', 'currency' => 'OMR', 'amazon' => 'amazon.ae', 'noon' => 'uae', 'carrefour' => 'carrefouroman.com', 'ikea' => 'om', 'shein' => 'ar.shein.com', 'stores' => 'Extra Oman, Carrefour Oman, Lulu Oman, Sharaf DG Oman, AliExpress, Temu, Shein', 'sampleStore' => 'لولو عُمان', 'sampleDomain' => 'luluhypermarket.com', 'samplePrice' => '15 OMR'],
+        'KW' => ['code' => 'KW', 'nameEn' => 'Kuwait', 'nameAr' => 'الكويت', 'currency' => 'KWD', 'amazon' => 'amazon.ae', 'noon' => 'saudi', 'carrefour' => 'carrefouruae.com', 'ikea' => 'kw', 'shein' => 'ar.shein.com', 'stores' => 'Xcite, Eureka, Best Al-Yousifi, Blink, Talabat Mart, Amazon.ae, AliExpress, Temu, Shein', 'sampleStore' => 'إكسايت', 'sampleDomain' => 'xcite.com', 'samplePrice' => '12 KWD'],
+        'QA' => ['code' => 'QA', 'nameEn' => 'Qatar', 'nameAr' => 'قطر', 'currency' => 'QAR', 'amazon' => 'amazon.ae', 'noon' => 'saudi', 'carrefour' => 'carrefourqatar.com', 'ikea' => 'qa', 'shein' => 'ar.shein.com', 'stores' => 'Carrefour Qatar, Lulu Qatar, Jarir Qatar, Fnac Qatar, AliExpress, Temu', 'sampleStore' => 'لولو هايبرماركت', 'sampleDomain' => 'luluhypermarket.com', 'samplePrice' => '119 QAR'],
+        'BH' => ['code' => 'BH', 'nameEn' => 'Bahrain', 'nameAr' => 'البحرين', 'currency' => 'BHD', 'amazon' => 'amazon.sa', 'noon' => 'saudi', 'carrefour' => 'carrefourksa.com', 'ikea' => 'bh', 'shein' => 'ar.shein.com', 'stores' => 'Extra Bahrain, Sharaf DG Bahrain, Lulu, Amazon.sa, AliExpress, Temu', 'sampleStore' => 'شرف دي جي', 'sampleDomain' => 'bahrain.sharafdg.com', 'samplePrice' => '15 BHD'],
+        'OM' => ['code' => 'OM', 'nameEn' => 'Oman', 'nameAr' => 'عُمان', 'currency' => 'OMR', 'amazon' => 'amazon.ae', 'noon' => 'uae', 'carrefour' => 'carrefouruae.com', 'ikea' => 'om', 'shein' => 'ar.shein.com', 'stores' => 'Extra Oman, Lulu Oman, Sharaf DG Oman, AliExpress, Temu, Shein', 'sampleStore' => 'لولو عُمان', 'sampleDomain' => 'luluhypermarket.com', 'samplePrice' => '15 OMR'],
         'EG' => ['code' => 'EG', 'nameEn' => 'Egypt', 'nameAr' => 'مصر', 'currency' => 'EGP', 'amazon' => 'amazon.eg', 'noon' => 'egypt', 'carrefour' => 'carrefouregypt.com', 'ikea' => 'eg', 'shein' => 'ar.shein.com', 'stores' => 'Amazon.eg, Noon Egypt, Jumia Egypt, B.TECH, 2B Egypt, Carrefour Egypt, Dream 2000, AliExpress', 'sampleStore' => 'أمازون مصر', 'sampleDomain' => 'amazon.eg', 'samplePrice' => '1450 EGP'],
-        'JO' => ['code' => 'JO', 'nameEn' => 'Jordan', 'nameAr' => 'الأردن', 'currency' => 'JOD', 'amazon' => 'amazon.ae', 'noon' => 'saudi', 'carrefour' => 'carrefourjordan.com', 'ikea' => 'jo', 'shein' => 'ar.shein.com', 'stores' => 'SmartBuy Jordan, Leaders Center, Carrefour Jordan, City Center, DNA, AliExpress, Temu, Shein', 'sampleStore' => 'سمارت باي', 'sampleDomain' => 'smartbuy.jo', 'samplePrice' => '25 JOD'],
+        'JO' => ['code' => 'JO', 'nameEn' => 'Jordan', 'nameAr' => 'الأردن', 'currency' => 'JOD', 'amazon' => 'amazon.ae', 'noon' => 'saudi', 'carrefour' => 'carrefouruae.com', 'ikea' => 'jo', 'shein' => 'ar.shein.com', 'stores' => 'SmartBuy Jordan, Leaders Center, City Center, DNA, AliExpress, Temu, Shein', 'sampleStore' => 'سمارت باي', 'sampleDomain' => 'smartbuy.jo', 'samplePrice' => '25 JOD'],
         'MA' => ['code' => 'MA', 'nameEn' => 'Morocco', 'nameAr' => 'المغرب', 'currency' => 'MAD', 'amazon' => 'amazon.fr', 'noon' => 'saudi', 'carrefour' => 'carrefour.ma', 'ikea' => 'ma', 'shein' => 'fr.shein.com', 'stores' => 'Jumia Morocco, Marjanemall, Electroplanet, Cosmos, AliExpress, Temu, Decathlon Morocco', 'sampleStore' => 'جوميا المغرب', 'sampleDomain' => 'jumia.ma', 'samplePrice' => '299 MAD'],
         'DZ' => ['code' => 'DZ', 'nameEn' => 'Algeria', 'nameAr' => 'الجزائر', 'currency' => 'DZD', 'amazon' => 'amazon.fr', 'noon' => 'saudi', 'carrefour' => 'carrefour.com', 'ikea' => 'us', 'shein' => 'fr.shein.com', 'stores' => 'Ouedkniss, Jumia DZ, AliExpress, Temu, Shein, Banggood', 'sampleStore' => 'علي إكسبريس', 'sampleDomain' => 'aliexpress.com', 'samplePrice' => '4500 DZD'],
         'TN' => ['code' => 'TN', 'nameEn' => 'Tunisia', 'nameAr' => 'تونس', 'currency' => 'TND', 'amazon' => 'amazon.fr', 'noon' => 'saudi', 'carrefour' => 'carrefour.com', 'ikea' => 'us', 'shein' => 'fr.shein.com', 'stores' => 'Mytek, Tunisianet, Jumia Tunisia, Scoop Informatique, AliExpress, Temu', 'sampleStore' => 'ماي تك', 'sampleDomain' => 'mytek.tn', 'samplePrice' => '95 TND'],
@@ -1034,10 +1034,9 @@ function resolveStoreDomainPhp($store, $aiDomain = '', $countryMeta = null) {
     if (strpos($s, 'bhphoto') !== false || strpos($s, 'b&h') !== false || strpos($s, 'بي آند إتش') !== false) return 'bhphotovideo.com';
     if (strpos($s, 'asos') !== false || strpos($s, 'اسوس') !== false || strpos($s, 'أسوس') !== false) return 'asos.com';
     if (strpos($s, 'myprotein') !== false || strpos($s, 'ماي بروتين') !== false) return 'myprotein.com';
-    if (strpos($s, 'zaful') !== false || strpos($s, 'زافول') !== false) return 'zaful.com';
+    if (strpos($s, 'zaful') !== false || strpos($s, 'زافول') !== false) return '';
     if (strpos($s, 'ikea') !== false || strpos($s, 'ايكيا') !== false || strpos($s, 'إيكيا') !== false) return 'ikea.com';
-    if (strpos($s, 'namshi') !== false || strpos($s, 'نمشي') !== false) return 'namshi.com';
-    if (strpos($s, 'sivvi') !== false || strpos($s, 'سيفي') !== false) return 'sivvi.com';
+    if (strpos($s, 'namshi') !== false || strpos($s, 'نمشي') !== false || strpos($s, 'sivvi') !== false || strpos($s, 'سيفي') !== false) return 'namshi.com';
     if (strpos($s, 'niceone') !== false || strpos($s, 'nice one') !== false || strpos($s, 'نايس ون') !== false) return 'niceonesa.com';
     if (strpos($s, 'target') !== false || strpos($s, 'تارجت') !== false || strpos($s, 'تارغت') !== false) return 'target.com';
     if (strpos($s, 'iherb') !== false || strpos($s, 'آي هيرب') !== false || strpos($s, 'اي هيرب') !== false) return 'iherb.com';
@@ -1047,7 +1046,7 @@ function resolveStoreDomainPhp($store, $aiDomain = '', $countryMeta = null) {
     if (strpos($s, 'adidas') !== false || strpos($s, 'أديداس') !== false || strpos($s, 'اديداس') !== false) return 'adidas.com';
     if (strpos($s, 'decathlon') !== false || strpos($s, 'ديكاتلون') !== false) return $cc === 'SA' ? 'decathlon.com.sa' : ($cc === 'AE' ? 'decathlon.ae' : 'decathlon.com');
     if (strpos($s, 'centrepoint') !== false || strpos($s, 'سنتربوينت') !== false) return 'centrepointstores.com';
-    if (strpos($s, 'virgin') !== false || strpos($s, 'فيرجن') !== false) return 'virginmegastore.sa';
+    if (strpos($s, 'virgin') !== false || strpos($s, 'فيرجن') !== false) return 'virginmegastore.ae';
     if (strpos($s, 'xcite') !== false || strpos($s, 'اكسايت') !== false || strpos($s, 'إكسايت') !== false) return 'xcite.com';
     if (strpos($s, 'goldenscent') !== false || strpos($s, 'قولدن سنت') !== false || strpos($s, 'جولدن سنت') !== false) return 'goldenscent.com';
     if (strpos($s, 'styli') !== false || strpos($s, 'ستايلي') !== false) return 'stylishop.com';
@@ -1124,7 +1123,7 @@ function resolveStoreDomainPhp($store, $aiDomain = '', $countryMeta = null) {
     if (strpos($s, 'ugreen') !== false) return 'ugreen.com';
     if (strpos($s, 'asus') !== false || strpos($s, 'أسوس') !== false) return 'asus.com';
     if (strpos($s, 'acer') !== false || strpos($s, 'أيسر') !== false) return 'acer.com';
-    if (strpos($s, 'tomtop') !== false) return 'tomtop.com';
+    if (strpos($s, 'tomtop') !== false) return '';
     if (strpos($s, 'tissot') !== false || strpos($s, 'تيسو') !== false) return 'tissotwatches.com';
     if (strpos($s, 'citizen') !== false || strpos($s, 'سيتيزن') !== false) return 'citizenwatch.com';
     if (strpos($s, 'casio') !== false || strpos($s, 'كاسيو') !== false) return 'casio.com';
@@ -1164,10 +1163,28 @@ function isBareStoreHomepageUrlPhp($url) {
     if (!is_string($url) || trim($url) === '') return true;
     $p = @parse_url(trim($url));
     if (!is_array($p) || empty($p['host'])) return true;
+    $cleanPath = strtolower(rtrim($p['path'] ?? '/', '/'));
+    if (preg_match('/\/(?:404|not[-_]?found|error|collection\.html|gdpr|blocked)(?:$|\/|\?)/i', $cleanPath)) return true;
+    if (preg_match('/\/(?:search|catalogsearch|aisearch|sitesearch|pdsearch|products-search|product-search|search-results|search_result|searchresult|searchresults|wholesale-|wholesale\/search|sch\/|sr(?:\/|$)|suche\/|katalog\/|list\.html|ara(?:\/|$)|c\/search|p\/pl|plp(?:\/|$)|busca\/|keyword\.php|featured\/|shopping\/search|shop\/search|mens\/search|s(?:\/[^\/]+|$)|l$|w$)/i', $cleanPath)) {
+        return false;
+    }
+    if (preg_match('/^\/cps\/[a-z0-9_-]+$/i', $cleanPath)) return true;
+    $isBareRootOrLocalePath = (
+        $cleanPath === '' ||
+        (bool)preg_match('/^\/(?:home|homepage|welcome|store|shop|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?|(?:[a-z]{2}(?:[-_][a-z]{2})?|(?:saudi|uae|egypt|qatar|kuwait|oman|bahrain|usa|uk|global|intl?|international)(?:[-_](?:ar|en))?)(?:\/(?:[a-z]{2}(?:[-_][a-z]{2})?|shop|store|home|homepage|welcome|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?)){0,2})$/', $cleanPath)
+    );
+    if ($isBareRootOrLocalePath) {
+        if ($cleanPath === '/index.php' && !empty($p['query'])) {
+            parse_str($p['query'], $idxArr);
+            if (!empty($idxArr['main_page'])) return false;
+        }
+        return true;
+    }
     $strongSearchKeys = [
         'q', 'k', 'keyword', 'keywords', 'search', 'query', 'text', 'st', 'kw',
-        'searchtext', 'searchkey', 'searchterm', 'searchvalue', 'stext', '_nkw',
-        'd', 'term', 'search_key', 'freetext', 'ntt', 'qs', 'search_query', 'sk'
+        'searchtext', 'search_text', 'textsearch', 'f_search', 'searchkey', 'searchterm',
+        'searchvalue', 'stext', '_nkw', 'd', 'term', 'search_key', 'freetext', 'ntt',
+        'qs', 'search_query', 'sk'
     ];
     $weakSearchKeys = ['s', 'p', 'w'];
     if (!empty($p['query'])) {
@@ -1183,14 +1200,6 @@ function isBareStoreHomepageUrlPhp($url) {
                 return false;
             }
         }
-    }
-    $cleanPath = strtolower(rtrim($p['path'] ?? '/', '/'));
-    if ($cleanPath === '') return true;
-    if (preg_match('/^\/(?:404|not-found|error|collection\.html)(?:$|\/|\?)/i', $cleanPath)) return true;
-    if (preg_match('/\/(?:gdpr|blocked)(?:$|\/|\?)/i', $cleanPath)) return true;
-    if (preg_match('/^\/cps\/[a-z0-9_-]+$/i', $cleanPath)) return true;
-    if (preg_match('/^\/(?:home|homepage|welcome|store|shop|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?|(?:[a-z]{2}(?:[-_][a-z]{2})?|(?:saudi|uae|egypt|qatar|kuwait|oman|bahrain|usa|uk|global|intl?|international)(?:[-_](?:ar|en))?)(?:\/(?:[a-z]{2}(?:[-_][a-z]{2})?|shop|store|home|homepage|welcome|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?)){0,2})$/', $cleanPath)) {
-        return true;
     }
     return false;
 }
@@ -1250,8 +1259,8 @@ function preservesSearchDestinationPhp($url, $probeKeyword) {
     if (!is_array($p) || empty($p['host'])) return false;
     $host = strtolower((string)$p['host']);
     $path = (string)($p['path'] ?? '/');
-    if (strpos($host, 'listado.') === 0 && strlen($path) > 2) return true;
-    if (preg_match('/\/(?:search|catalogsearch|aisearch|sitesearch|pdsearch|search-results|search_result|searchresult|searchresults|wholesale-|wholesale\/search|sch\/|sr(?:\/|$)|suche\/|katalog\/|list\.html|ara(?:\/|$)|c\/search|p\/pl|keyword\.php|featured\/|shopping\/search|shop\/search|mens\/search|s\/[^\/]+|w$)/i', $path)) {
+    if ((strpos($host, 'listado.') === 0 || strpos($host, 'lista.') === 0) && strlen($path) > 2) return true;
+    if (preg_match('/\/(?:search|catalogsearch|aisearch|sitesearch|pdsearch|products-search|product-search|search-results|search_result|searchresult|searchresults|wholesale-|wholesale\/search|sch\/|sr(?:\/|$)|suche\/|katalog\/|list\.html|ara(?:\/|$)|c\/search|p\/pl|plp(?:\/|$)|busca\/|keyword\.php|featured\/|shopping\/search|shop\/search|mens\/search|s(?:\/[^\/]+|$)|l$|w$)/i', $path)) {
         return true;
     }
     $strongSearchKeys = [
@@ -1386,6 +1395,7 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     $d = strtolower(preg_replace('/^www\./', '', $domain ?: ''));
     $isArabic = ($language === 'العربية');
     $cc = $countryMeta['code'] ?? 'US';
+    $isWomensQuery = (bool)preg_match('/\b(women|woman|womens|women\'s|ladies|lady|female|dress|dresses|skirt|blouse|heels|handbag|handbags|tote|clutch|makeup|lipstick|mascara|foundation|eyeshadow|skincare|serum|abaya|hijab|lingerie|bikini|maternity)\b|(نسائي|نسائية|للنساء|حريمي|فستان|فساتين|عباية|عبايات|حقيبة\s*يد|مكياج|أحمر\s*شفاه|كعب\s*عالي|تنورة)/iu', $cleanedKey . ' ' . ($searchKey ?: ''));
 
     if (preg_match('/^amazon\.[a-z.]+$/', $d)) return "https://www.{$d}/s?k={$q}";
     if (strpos($d, 'amazon') !== false) return "https://www.{$countryMeta['amazon']}/s?k={$q}";
@@ -1401,6 +1411,7 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
             'NL' => 'nl', 'TR' => 'tr', 'AU' => 'au', 'CA' => 'ca', 'IN' => 'in', 'BR' => 'br', 'US' => 'us'
         ];
         $sr = $samsungRegions[$cc] ?? 'us';
+        if ($sr === 'tr') return "https://www.samsung.com/tr/search/?searchvalue={$q}";
         return "https://www.samsung.com/{$sr}/aisearch/?searchvalue={$q}";
     }
     if ($d === 'lenovo.com' || substr($d, -11) === '.lenovo.com') {
@@ -1433,7 +1444,10 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     }
     if (strpos($d, 'ikea') !== false) {
         $ikeaCc = $countryMeta['ikea'] ?? 'us';
-        $ikeaLang = ($isArabic && in_array($ikeaCc, ['sa', 'ae', 'kw', 'qa', 'bh', 'om', 'eg', 'jo'], true)) ? 'ar' : 'en';
+        $ikeaNativeLang = ['fr' => 'fr', 'de' => 'de', 'es' => 'es', 'it' => 'it', 'nl' => 'nl', 'jp' => 'ja', 'ma' => 'fr'];
+        $ikeaLang = ($isArabic && in_array($ikeaCc, ['sa', 'ae', 'kw', 'qa', 'bh', 'om', 'eg', 'jo'], true))
+            ? 'ar'
+            : ($ikeaNativeLang[$ikeaCc] ?? 'en');
         return "https://www.ikea.com/{$ikeaCc}/{$ikeaLang}/search/?q={$q}";
     }
     if (strpos($d, 'niceone') !== false) return "https://niceonesa.com/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
@@ -1442,20 +1456,19 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     if (strpos($d, 'vogacloset') !== false) return "https://vogacloset.com/saudi-arabia/catalogsearch/result/?q={$q}";
     if (strpos($d, 'stylishop') !== false) return "https://stylishop.com/" . ($cc === 'AE' ? 'ae' : 'sa') . "/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
     if (strpos($d, 'levelshoes') !== false) return "https://www.levelshoes.com/catalogsearch/result/?q={$q}";
-    if (strpos($d, 'namshi') !== false) {
+    if (strpos($d, 'namshi') !== false || strpos($d, 'sivvi') !== false) {
         $slug = $cc === 'AE' ? ($isArabic ? 'uae-ar' : 'uae-en') : ($isArabic ? 'saudi-ar' : 'saudi-en');
         return "https://www.namshi.com/{$slug}/search/?q={$q}";
     }
-    if (strpos($d, 'sivvi') !== false) {
-        $slug = $cc === 'AE' ? ($isArabic ? 'uae-ar' : 'uae-en') : ($isArabic ? 'saudi-ar' : 'saudi-en');
-        return "https://www.sivvi.com/{$slug}/search?q={$q}";
-    }
     if (strpos($d, 'carrefourksa') !== false) return "https://www.carrefourksa.com/mafsau/" . ($isArabic ? 'ar' : 'en') . "/c/search?keyword={$q}";
     if (strpos($d, 'carrefouruae') !== false) return "https://www.carrefouruae.com/mafuae/" . ($isArabic ? 'ar' : 'en') . "/c/search?keyword={$q}";
+    if (strpos($d, 'carrefourqatar') !== false) return "https://www.carrefourqatar.com/mafqat/" . ($isArabic ? 'ar' : 'en') . "/c/search?keyword={$q}";
     if (strpos($d, 'carrefouregypt') !== false) return "https://www.carrefouregypt.com/mafegy/" . ($isArabic ? 'ar' : 'en') . "/c/search?keyword={$q}";
+    if ($d === 'carrefour.fr' || substr($d, -13) === '.carrefour.fr') return "https://www.carrefour.fr/s?q={$q}";
+    if ($d === 'carrefour.com.br' || substr($d, -17) === '.carrefour.com.br') return "https://www.carrefour.com.br/busca/{$q}";
     if (strpos($d, 'carrefour') !== false) return "https://www.{$d}/search?q={$q}";
     if (strpos($d, 'jumia') !== false) return "https://www.{$d}/catalog/?q={$q}";
-    if (strpos($d, 'btech') !== false) return "https://btech.com/" . ($isArabic ? 'ar' : 'en') . "/catalogsearch/result/?q={$q}";
+    if (strpos($d, 'btech') !== false) return "https://btech.com/" . ($isArabic ? 'ar' : 'en') . "/s?q={$q}";
     if (strpos($d, 'argos.co.uk') !== false) return "https://www.argos.co.uk/search/{$q}/";
     if (strpos($d, 'currys.co.uk') !== false) return "https://www.currys.co.uk/search?q={$q}";
     if (strpos($d, 'otto.de') !== false) return "https://www.otto.de/suche/{$q}/";
@@ -1466,12 +1479,13 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     if (strpos($d, 'fnac.com') !== false) return "https://www.fnac.com/SearchResult/ResultList.aspx?Search={$q}";
     if (strpos($d, 'hepsiburada') !== false) return "https://www.hepsiburada.com/ara?q={$q}";
     if (strpos($d, 'flipkart') !== false) return "https://www.flipkart.com/search?q={$q}";
-    if (strpos($d, 'mercadolivre') !== false || strpos($d, 'mercadolibre') !== false) return "https://listado.{$d}/{$encodedDash}";
+    if (strpos($d, 'mercadolivre') !== false) return "https://lista.{$d}/{$encodedDash}";
+    if (strpos($d, 'mercadolibre') !== false) return "https://listado.{$d}/{$encodedDash}";
     if (strpos($d, 'iherb') !== false) return "https://www.iherb.com/search?kw={$q}";
     if (strpos($d, 'target') !== false) return "https://www.target.com/s?searchTerm={$q}";
     if (strpos($d, 'walmart') !== false) return "https://www.walmart.com/search?q={$q}";
     if (strpos($d, 'bestbuy.ca') !== false) return "https://www.bestbuy.ca/en-ca/search?search={$q}";
-    if (strpos($d, 'bestbuy') !== false) return "https://www.bestbuy.com/site/searchpage.jsp?st={$q}";
+    if (strpos($d, 'bestbuy') !== false) return "https://www.bestbuy.com/site/searchpage.jsp?st={$q}&intl=nosplash";
     if (strpos($d, 'nordstrom') !== false) return "https://www.nordstrom.com/sr?keyword={$q}";
     if (strpos($d, 'wayfair') !== false) return "https://www.wayfair.com/keyword.php?keyword={$q}";
     if (strpos($d, 'trendyol') !== false) return "https://www.trendyol.com/sr?q={$q}";
@@ -1500,7 +1514,7 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     if (strpos($d, 'fragrancex') !== false) return "https://www.fragrancex.com/search/search_results?stext={$q}";
     if (strpos($d, 'cultbeauty') !== false) return "https://www.cultbeauty.com/search/?q={$q}";
     if (strpos($d, 'cettire') !== false) return "https://www.cettire.com/search?q={$q}";
-    if (strpos($d, 'mytheresa') !== false) return "https://www.mytheresa.com/int/en/men/search?q={$q}";
+    if (strpos($d, 'mytheresa') !== false) return "https://www.mytheresa.com/int/en/" . ($isWomensQuery ? 'women' : 'men') . "/search?q={$q}";
     if (strpos($d, 'mrporter') !== false) {
         $mpRegion = $cc === 'GB' ? 'en-gb' : ($cc === 'DE' ? 'en-de' : ($cc === 'FR' ? 'en-fr' : ($cc === 'US' ? 'en-us' : ($cc === 'AE' ? 'en-ae' : 'en-sa'))));
         return "https://www.mrporter.com/{$mpRegion}/mens/search/{$q}";
@@ -1539,7 +1553,7 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     }
     if (strpos($d, 'etsy') !== false) return "https://www.etsy.com/search?q={$q}";
     if (strpos($d, 'ashford') !== false) return "https://www.ashford.com/search?q={$q}";
-    if (strpos($d, 'ssense') !== false) return "https://www.ssense.com/en-us/men?q={$q}";
+    if (strpos($d, 'ssense') !== false) return "https://www.ssense.com/en-us/" . ($isWomensQuery ? 'women' : 'men') . "?q={$q}";
     if (strpos($d, 'selfridges') !== false) {
         $sfCountry = $cc === 'GB' ? 'GB' : ($cc === 'SA' ? 'SA' : ($cc === 'AE' ? 'AE' : ($cc === 'DE' ? 'DE' : 'US')));
         return "https://www.selfridges.com/{$sfCountry}/en/cat/?freeText={$q}";
@@ -1559,8 +1573,11 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     if (strpos($d, 'homecentre') !== false) return "https://www.homecentre.com/" . ($cc === 'AE' ? 'ae' : 'sa') . "/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
     if (strpos($d, 'maxfashion') !== false) return "https://www.maxfashion.com/" . ($cc === 'AE' ? 'ae' : 'sa') . "/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
     if (strpos($d, 'centrepointstores') !== false) return "https://www.centrepointstores.com/" . ($cc === 'AE' ? 'ae' : 'sa') . "/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
-    if (strpos($d, 'faces.sa') !== false || strpos($d, 'faces.ae') !== false || strpos($d, 'faces.com') !== false) return "https://www.{$d}/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
-    if (strpos($d, 'virginmegastore') !== false) return "https://www.{$d}/en/search/?text={$q}";
+    if (strpos($d, 'faces.sa') !== false || strpos($d, 'faces.ae') !== false || strpos($d, 'faces.com') !== false) {
+        $facesDom = ($cc === 'AE' || strpos($d, 'faces.ae') !== false) ? 'faces.ae' : 'faces.sa';
+        return "https://www.{$facesDom}/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
+    }
+    if (strpos($d, 'virginmegastore') !== false) return "https://www.virginmegastore.ae/en/search/?text={$q}";
     if (strpos($d, 'xcite') !== false) return "https://www.xcite.com/search?q={$q}";
     if (strpos($d, 'luluhypermarket') !== false) {
         $luluCcMap = ['SA' => 'sa', 'AE' => 'ae', 'QA' => 'qa', 'BH' => 'bh', 'OM' => 'om', 'KW' => 'kw', 'EG' => 'eg'];
@@ -1573,7 +1590,7 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     }
     if (strpos($d, 'yoox') !== false) {
         $yooxMap = ['SA' => 'sa', 'AE' => 'ae', 'GB' => 'gb', 'DE' => 'de', 'FR' => 'fr', 'IT' => 'it', 'ES' => 'es'];
-        return "https://www.yoox.com/" . ($yooxMap[$cc] ?? 'us') . "/men/shoponline?textsearch={$q}";
+        return "https://www.yoox.com/" . ($yooxMap[$cc] ?? 'us') . "/" . ($isWomensQuery ? 'women' : 'men') . "/shoponline?textsearch={$q}";
     }
     if (strpos($d, 'luisaviaroma') !== false) {
         $lvrMap = ['GB' => 'en-gb', 'DE' => 'de-de', 'FR' => 'fr-fr', 'IT' => 'it-it'];
@@ -1583,7 +1600,7 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
         $loc24 = $cc === 'GB' ? 'en-gb' : ($cc === 'FR' ? 'fr-fr' : ($cc === 'DE' ? 'de-de' : 'en-us'));
         return "https://www.24s.com/{$loc24}/search?q={$q}";
     }
-    if (strpos($d, 'harrods') !== false) return "https://www.harrods.com/" . ($cc === 'GB' ? 'en-gb' : 'en-us') . "/shopping?query={$q}";
+    if (strpos($d, 'harrods') !== false) return "https://www.harrods.com/" . ($cc === 'GB' ? 'en-gb' : 'en-us') . "/search?term={$q}";
     if (strpos($d, 'harveynichols') !== false) return "https://www.harveynichols.com/search/{$q}";
     if (strpos($d, 'saksfifthavenue') !== false) return "https://www.saksfifthavenue.com/search?q={$q}";
     if (strpos($d, 'revolve') !== false) return "https://www.revolve.com/r/Search.jsp?search={$q}";
@@ -1635,8 +1652,7 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
     }
     if (strpos($d, 'ugreen') !== false) return "https://www.ugreen.com/search?q={$q}";
     if (strpos($d, 'asus') !== false) return "https://www.asus.com/searchresult?searchType=products&searchKey={$q}";
-    if (strpos($d, 'acer') !== false) return "https://www.acer.com/us-en/search?search={$q}";
-    if (strpos($d, 'tomtop') !== false) return "https://www.tomtop.com/search/{$encodedDash}.html";
+    if (strpos($d, 'acer') !== false) return "https://store.acer.com/en-us/catalogsearch/result/?q={$q}";
     if (strpos($d, 'miniinthebox') !== false) return "https://www.miniinthebox.com/index.php?main_page=advanced_search_result&keyword={$q}";
     if (strpos($d, 'tissotwatches') !== false) {
         $tissotMap = ['SA' => 'en-sa', 'GB' => 'en-gb', 'DE' => 'de-de', 'FR' => 'fr-fr', 'CA' => 'en-ca'];
@@ -1648,12 +1664,22 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
         return "https://www.casio.com/{$casioCc}/search/?q={$q}";
     }
     if (strpos($d, 'charleskeith') !== false) {
-        if ($cc === 'SA') return "https://www.charleskeith.sa/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
-        if ($cc === 'AE') return "https://www.charleskeith.ae/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
+        if ($cc === 'SA') return "https://www.charleskeith.sa/" . ($isArabic ? 'sa' : 'sa-en') . "/search?q={$q}";
+        if ($cc === 'AE') return "https://www.charleskeith.ae/" . ($isArabic ? 'ae' : 'ae-en') . "/search?q={$q}";
         return "https://www.charleskeith.com/search?q={$q}";
     }
-    if (strpos($d, 'coach') !== false) return "https://www.coach.com/search?q={$q}";
-    if (strpos($d, 'michaelkors') !== false) return "https://www.michaelkors.com/search/?q={$q}";
+    if (strpos($d, 'coach') !== false) {
+        if ($cc === 'GB') return "https://uk.coach.com/search?q={$q}";
+        if ($cc === 'DE') return "https://de.coach.com/search?q={$q}";
+        if ($cc === 'FR') return "https://fr.coach.com/search?q={$q}";
+        return "https://www.coach.com/search?q={$q}";
+    }
+    if (strpos($d, 'michaelkors') !== false) {
+        if ($cc === 'GB') return "https://www.michaelkors.co.uk/search/?q={$q}";
+        if ($cc === 'DE') return "https://www.michaelkors.de/search/?q={$q}";
+        if ($cc === 'FR') return "https://www.michaelkors.fr/search/?q={$q}";
+        return "https://www.michaelkors.com/search/?q={$q}";
+    }
     if ($d === 'hm.com' || substr($d, -7) === '.hm.com') {
         if (in_array($cc, ['SA', 'AE', 'KW', 'EG'], true)) {
             return "https://" . strtolower($cc) . ".hm.com/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
@@ -1678,20 +1704,19 @@ function buildStoreSearchUrlPhp($store, $domain, $searchKey, $rawExactUrl = '', 
         return "https://www.zara.com/{$zaraCc}/{$zaraLang}/search?searchTerm={$q}";
     }
     if (strpos($d, 'nahdionline') !== false) return "https://www.nahdionline.com/" . ($isArabic ? 'ar' : 'en') . "-sa/search?query={$q}";
-    if (strpos($d, 'saco.sa') !== false) return "https://www.saco.sa/" . ($isArabic ? 'ar' : 'en') . "/products-search?q={$q}";
+    if (strpos($d, 'saco.sa') !== false) return "https://www.saco.sa/" . ($isArabic ? '' : 'en/') . "products-search?q={$q}";
     if (strpos($d, 'almanea.sa') !== false) return "https://www.almanea.sa/" . ($isArabic ? 'ar' : 'en') . "/search?q={$q}";
     if (strpos($d, 'danube.sa') !== false) return "https://danube.sa/search?q={$q}";
     if (strpos($d, 'panda') !== false) return "https://panda.sa/" . ($isArabic ? 'ar' : 'en') . "/plp?q={$q}";
     if (strpos($d, 'tvcmall') !== false) return "https://www.tvcmall.com/search?keywords={$q}";
     if (strpos($d, 'gshopper') !== false) return "https://www.gshopper.com/catalogsearch/result/?q={$q}";
-    if (strpos($d, 'zaful') !== false) return "https://www.zaful.com/s/{$encodedDash}.html";
     if ($d === 'mi.com' || substr($d, -7) === '.mi.com') return "https://www.mi.com/global/search?keyword={$q}";
     if (strpos($d, 'costco') !== false) return "https://www.costco.com/s?keyword={$q}";
     if ($d === 'apple.com' || substr($d, -10) === '.apple.com') {
         $appleLoc = $cc === 'SA' ? 'sa-en' : ($cc === 'AE' ? 'ae' : ($cc === 'GB' ? 'uk' : 'us'));
         return "https://www.apple.com/{$appleLoc}/search/{$q}?src=serp";
     }
-    if ($d === 'sony.com' || substr($d, -9) === '.sony.com') return "https://electronics.sony.com/search?q={$q}";
+    if ($d === 'sony.com' || substr($d, -9) === '.sony.com') return "https://electronics.sony.com/search/{$q}";
     // Never fall back to a bare store homepage: all unknown merchants are pre-verified against /search?q= deep links
     return "https://www.{$d}/search?q={$q}";
 }
@@ -2381,7 +2406,7 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         ['name' => 'Al Nahdi Pharmacy', 'domain' => 'nahdionline.com', 'probe' => 'https://www.nahdionline.com/en-sa/search?query=vitamins', 'regions' => ['ME'], 'categories' => ['pharmacy', 'health', 'vitamins', 'supplements', 'medical_devices', 'personal_care_appliances', 'beauty', 'skincare', 'haircare', 'haircare_tools', 'baby', 'perfume']],
         ['name' => 'Apple', 'domain' => 'apple.com', 'probe' => 'https://www.apple.com/us/search/iphone?src=serp', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['phones', 'smartphones', 'tablets', 'laptops', 'computers', 'monitors', 'smartwatches', 'wearables', 'audio', 'headphones', 'earbuds', 'chargers', 'cables', 'tv']],
         ['name' => 'Samsung', 'domain' => 'samsung.com', 'probe' => 'https://www.samsung.com/sa/aisearch/?searchvalue=phone', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['phones', 'smartphones', 'tablets', 'tv', 'projectors', 'major_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'smartwatches', 'wearables', 'earbuds', 'audio', 'monitors', 'chargers', 'cables']],
-        ['name' => 'Sony', 'domain' => 'sony.com', 'probe' => 'https://electronics.sony.com/search?q=headphones', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['audio', 'headphones', 'earbuds', 'speakers', 'tv', 'projectors', 'cameras', 'photography', 'consoles']],
+        ['name' => 'Sony', 'domain' => 'sony.com', 'probe' => 'https://electronics.sony.com/search/headphones', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['audio', 'headphones', 'earbuds', 'speakers', 'tv', 'projectors', 'cameras', 'photography', 'consoles']],
         ['name' => 'Xiaomi', 'domain' => 'mi.com', 'probe' => 'https://www.mi.com/global/search?keyword=vacuum', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME', 'APAC'], 'categories' => ['phones', 'smartphones', 'tablets', 'tv', 'projectors', 'vacuums', 'cleaning_appliances', 'air_treatment', 'smartwatches', 'wearables', 'earbuds', 'audio', 'chargers', 'powerbank', 'cameras']],
         ['name' => 'Lenovo', 'domain' => 'lenovo.com', 'probe' => 'https://www.lenovo.com/sa/en/search?text=laptop', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['laptops', 'computers', 'tablets', 'monitors', 'gaming']],
         ['name' => 'HP', 'domain' => 'hp.com', 'probe' => 'https://www.hp.com/us-en/shop/sitesearch?keyword=laptop', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['laptops', 'computers', 'printers', 'monitors']],
@@ -2400,7 +2425,7 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         ['name' => 'Walmart', 'domain' => 'walmart.com', 'probe' => 'https://www.walmart.com/search?q=electronics', 'regions' => ['US', 'CA'], 'categories' => ['marketplace']],
         ['name' => 'Target', 'domain' => 'target.com', 'probe' => 'https://www.target.com/s?searchTerm=electronics', 'regions' => ['US'], 'categories' => ['marketplace']],
         ['name' => 'Costco', 'domain' => 'costco.com', 'probe' => 'https://www.costco.com/s?keyword=electronics', 'regions' => ['US', 'CA'], 'categories' => ['marketplace']],
-        ['name' => 'Best Buy', 'domain' => 'bestbuy.com', 'probe' => 'https://www.bestbuy.com/site/searchpage.jsp?st=electronics', 'regions' => ['US'], 'categories' => ['laptops', 'computers', 'phones', 'smartphones', 'tablets', 'tv', 'projectors', 'gaming', 'audio', 'headphones', 'speakers', 'chargers', 'cables', 'cameras', 'drones', 'smartwatches', 'wearables', 'major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'personal_care_appliances', 'haircare_tools']],
+        ['name' => 'Best Buy', 'domain' => 'bestbuy.com', 'probe' => 'https://www.bestbuy.com/site/searchpage.jsp?st=electronics&intl=nosplash', 'regions' => ['US'], 'categories' => ['laptops', 'computers', 'phones', 'smartphones', 'tablets', 'tv', 'projectors', 'gaming', 'audio', 'headphones', 'speakers', 'chargers', 'cables', 'cameras', 'drones', 'smartwatches', 'wearables', 'major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'personal_care_appliances', 'haircare_tools']],
         ['name' => 'Newegg', 'domain' => 'newegg.com', 'probe' => 'https://www.newegg.com/p/pl?d=laptop', 'regions' => ['US', 'CA'], 'categories' => ['computers', 'pc parts', 'laptops', 'gaming', 'monitors']],
         ['name' => 'Home Depot', 'domain' => 'homedepot.com', 'probe' => 'https://www.homedepot.com/s/tools', 'regions' => ['US'], 'categories' => ['tools', 'hardware', 'home improvement', 'major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'garden', 'lighting']],
         ['name' => "Lowe's", 'domain' => 'lowes.com', 'probe' => 'https://www.lowes.com/search?searchTerm=tools', 'regions' => ['US'], 'categories' => ['tools', 'hardware', 'home improvement', 'major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'garden', 'lighting']],
@@ -2415,15 +2440,16 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         ['name' => 'eXtra', 'domain' => 'extra.com', 'probe' => 'https://www.extra.com/en-sa/search?text=laptop', 'regions' => ['ME'], 'categories' => ['laptops', 'computers', 'phones', 'smartphones', 'tablets', 'tv', 'projectors', 'major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'personal_care_appliances', 'haircare_tools', 'gaming', 'audio', 'headphones', 'speakers', 'smartwatches', 'wearables', 'cameras', 'chargers']],
         ['name' => 'SACO', 'domain' => 'saco.sa', 'probe' => 'https://www.saco.sa/en/products-search?q=vacuum', 'regions' => ['ME'], 'categories' => ['vacuums', 'cleaning_appliances', 'small_kitchen_appliances', 'major_appliances', 'air_treatment', 'cookware', 'tableware', 'tools', 'hardware', 'home improvement', 'garden', 'auto', 'automotive', 'lighting', 'outdoor', 'pet_supplies', 'personal_care_appliances']],
         ['name' => 'AlManea', 'domain' => 'almanea.sa', 'probe' => 'https://www.almanea.sa/en/search?q=vacuum', 'regions' => ['ME'], 'categories' => ['major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'cookware', 'tv', 'personal_care_appliances', 'haircare_tools']],
-        ['name' => 'B.TECH', 'domain' => 'btech.com', 'probe' => 'https://btech.com/en/catalogsearch/result/?q=vacuum', 'regions' => ['ME'], 'categories' => ['major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'personal_care_appliances', 'haircare_tools', 'phones', 'smartphones', 'tablets', 'laptops', 'tv', 'audio', 'gaming']],
+        ['name' => 'B.TECH', 'domain' => 'btech.com', 'probe' => 'https://btech.com/en/s?q=vacuum', 'regions' => ['ME'], 'categories' => ['major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'personal_care_appliances', 'haircare_tools', 'phones', 'smartphones', 'tablets', 'laptops', 'tv', 'audio', 'gaming']],
         ['name' => 'Carrefour KSA', 'domain' => 'carrefourksa.com', 'probe' => 'https://www.carrefourksa.com/mafsau/en/c/search?keyword=electronics', 'regions' => ['ME'], 'categories' => ['marketplace']],
         ['name' => 'Carrefour UAE', 'domain' => 'carrefouruae.com', 'probe' => 'https://www.carrefouruae.com/mafuae/en/c/search?keyword=electronics', 'regions' => ['ME'], 'categories' => ['marketplace']],
+        ['name' => 'Carrefour Qatar', 'domain' => 'carrefourqatar.com', 'probe' => 'https://www.carrefourqatar.com/mafqat/en/c/search?keyword=electronics', 'regions' => ['ME'], 'categories' => ['marketplace']],
         ['name' => 'Carrefour Egypt', 'domain' => 'carrefouregypt.com', 'probe' => 'https://www.carrefouregypt.com/mafegy/en/c/search?keyword=electronics', 'regions' => ['ME'], 'categories' => ['marketplace']],
         ['name' => 'Lulu Hypermarket', 'domain' => 'luluhypermarket.com', 'probe' => 'https://gcc.luluhypermarket.com/en-sa/list/?search_text=electronics', 'regions' => ['ME'], 'categories' => ['marketplace']],
         ['name' => 'Panda', 'domain' => 'panda.sa', 'probe' => 'https://panda.sa/en/plp?q=coffee', 'regions' => ['ME'], 'categories' => ['grocery', 'pet_supplies', 'baby', 'small_kitchen_appliances', 'cookware']],
         ['name' => 'Danube', 'domain' => 'danube.sa', 'probe' => 'https://danube.sa/search?q=coffee', 'regions' => ['ME'], 'categories' => ['grocery', 'pet_supplies', 'baby', 'cookware']],
         ['name' => 'Xcite', 'domain' => 'xcite.com', 'probe' => 'https://www.xcite.com/search?q=laptop', 'regions' => ['ME'], 'categories' => ['laptops', 'computers', 'phones', 'smartphones', 'tablets', 'tv', 'major_appliances', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances', 'air_treatment', 'gaming', 'audio', 'headphones', 'smartwatches', 'cameras']],
-        ['name' => 'Virgin Megastore', 'domain' => 'virginmegastore.sa', 'probe' => 'https://www.virginmegastore.sa/en/search/?text=headphones', 'regions' => ['ME'], 'categories' => ['audio', 'headphones', 'speakers', 'gaming', 'books', 'toys', 'phones', 'laptops', 'smartwatches', 'cameras']],
+        ['name' => 'Virgin Megastore', 'domain' => 'virginmegastore.ae', 'probe' => 'https://www.virginmegastore.ae/en/search/?text=headphones', 'regions' => ['ME'], 'categories' => ['audio', 'headphones', 'speakers', 'gaming', 'books', 'toys', 'phones', 'laptops', 'smartwatches', 'cameras']],
         ['name' => 'Namshi', 'domain' => 'namshi.com', 'probe' => 'https://www.namshi.com/saudi-en/search/?q=shoes', 'regions' => ['ME'], 'categories' => ['shoes', 'sneakers', 'footwear', 'clothing', 'apparel', 'bags', 'watches', 'eyewear', 'sunglasses', 'beauty', 'skincare', 'makeup', 'perfume', 'sportswear']],
         ['name' => '6thStreet', 'domain' => '6thstreet.com', 'probe' => 'https://en-sa.6thstreet.com/search?q=shoes', 'regions' => ['ME'], 'categories' => ['shoes', 'sneakers', 'footwear', 'bags', 'clothing', 'apparel', 'watches', 'eyewear', 'sunglasses', 'beauty', 'makeup']],
         ['name' => 'Ounass', 'domain' => 'saudi.ounass.com', 'probe' => 'https://saudi.ounass.com/search?q=watch', 'regions' => ['ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'sneakers', 'footwear', 'bags', 'watches', 'jewelry', 'beauty', 'skincare', 'makeup', 'perfume', 'fragrance', 'eyewear']],
@@ -2435,7 +2461,6 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         ['name' => 'Faces', 'domain' => 'faces.sa', 'probe' => 'https://www.faces.sa/en/search?q=perfume', 'regions' => ['ME'], 'categories' => ['perfume', 'fragrance', 'beauty', 'skincare', 'makeup', 'haircare', 'haircare_tools', 'cosmetics']],
         ['name' => 'VogaCloset', 'domain' => 'vogacloset.com', 'probe' => 'https://vogacloset.com/saudi-arabia/catalogsearch/result/?q=dress', 'regions' => ['ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'footwear', 'bags', 'beauty']],
         ['name' => 'Styli', 'domain' => 'stylishop.com', 'probe' => 'https://stylishop.com/sa/en/search?q=dress', 'regions' => ['ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'footwear', 'bags', 'beauty']],
-        ['name' => 'Sivvi', 'domain' => 'sivvi.com', 'probe' => 'https://www.sivvi.com/saudi-en/search?q=shoes', 'regions' => ['ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'sneakers', 'footwear', 'bags', 'sportswear']],
         ['name' => 'Nice One', 'domain' => 'niceonesa.com', 'probe' => 'https://niceonesa.com/en/search?q=perfume', 'regions' => ['ME'], 'categories' => ['beauty', 'perfume', 'fragrance', 'makeup', 'skincare', 'haircare', 'haircare_tools', 'cosmetics']],
         ['name' => 'Golden Scent', 'domain' => 'goldenscent.com', 'probe' => 'https://www.goldenscent.com/search?q=perfume', 'regions' => ['ME'], 'categories' => ['perfume', 'fragrance', 'beauty', 'skincare', 'makeup']],
         ['name' => 'Level Shoes', 'domain' => 'levelshoes.com', 'probe' => 'https://www.levelshoes.com/catalogsearch/result/?q=sneakers', 'regions' => ['ME'], 'categories' => ['shoes', 'sneakers', 'footwear', 'bags']],
@@ -2455,7 +2480,7 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         ['name' => 'Fnac', 'domain' => 'fnac.com', 'probe' => 'https://www.fnac.com/SearchResult/ResultList.aspx?Search=electronics', 'regions' => ['EU'], 'categories' => ['books', 'stationery', 'gaming', 'audio', 'headphones', 'computers', 'laptops', 'phones', 'cameras', 'tv', 'projectors', 'small_kitchen_appliances', 'vacuums', 'cleaning_appliances']],
         ['name' => 'Bol.com', 'domain' => 'bol.com', 'probe' => 'https://www.bol.com/nl/nl/s/?searchtext=electronics', 'regions' => ['EU'], 'categories' => ['marketplace']],
         ['name' => 'Zalando', 'domain' => 'zalando.de', 'probe' => 'https://www.zalando.de/katalog/?q=shoes', 'regions' => ['EU'], 'categories' => ['shoes', 'sneakers', 'footwear', 'clothing', 'apparel', 'sportswear', 'bags']],
-        ['name' => 'Harrods', 'domain' => 'harrods.com', 'probe' => 'https://www.harrods.com/en-us/shopping?query=watch', 'regions' => ['GLOBAL', 'UK', 'US', 'EU', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'bags', 'watches', 'jewelry', 'beauty', 'skincare', 'makeup', 'perfume', 'fragrance']],
+        ['name' => 'Harrods', 'domain' => 'harrods.com', 'probe' => 'https://www.harrods.com/en-us/search?term=watch', 'regions' => ['GLOBAL', 'UK', 'US', 'EU', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'bags', 'watches', 'jewelry', 'beauty', 'skincare', 'makeup', 'perfume', 'fragrance']],
         ['name' => 'Harvey Nichols', 'domain' => 'harveynichols.com', 'probe' => 'https://www.harveynichols.com/search/perfume', 'regions' => ['GLOBAL', 'UK', 'US', 'EU', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'bags', 'watches', 'beauty', 'skincare', 'makeup', 'perfume', 'fragrance']],
         ['name' => 'Saks Fifth Avenue', 'domain' => 'saksfifthavenue.com', 'probe' => 'https://www.saksfifthavenue.com/search?q=watch', 'regions' => ['GLOBAL', 'US', 'CA', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'bags', 'watches', 'jewelry', 'beauty', 'skincare', 'makeup', 'perfume', 'fragrance']],
         ['name' => 'The Outnet', 'domain' => 'theoutnet.com', 'probe' => 'https://www.theoutnet.com/en-sa/search?keywords=shoes', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'footwear', 'bags', 'watches', 'jewelry', 'eyewear']],
@@ -2477,14 +2502,13 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         ['name' => 'SteelSeries', 'domain' => 'steelseries.com', 'probe' => 'https://steelseries.com/gaming-headsets', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['gaming', 'audio', 'headphones', 'computers']],
         ['name' => 'UGREEN', 'domain' => 'ugreen.com', 'probe' => 'https://www.ugreen.com/search?q=charger', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['chargers', 'powerbank', 'cables', 'audio', 'earbuds', 'headphones']],
         ['name' => 'ASUS', 'domain' => 'asus.com', 'probe' => 'https://www.asus.com/searchresult?searchType=products&searchKey=laptop', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['laptops', 'computers', 'gaming', 'monitors', 'phones', 'audio']],
-        ['name' => 'Acer', 'domain' => 'acer.com', 'probe' => 'https://www.acer.com/us-en/search?search=laptop', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['laptops', 'computers', 'gaming', 'monitors']],
-        ['name' => 'Tomtop', 'domain' => 'tomtop.com', 'probe' => 'https://www.tomtop.com/search/electronics.html', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME', 'APAC'], 'categories' => ['audio', 'headphones', 'smartwatches', 'wearables', 'cameras', 'drones', 'tools', 'lighting', 'outdoor']],
+        ['name' => 'Acer', 'domain' => 'acer.com', 'probe' => 'https://store.acer.com/en-us/catalogsearch/result/?q=laptop', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['laptops', 'computers', 'gaming', 'monitors']],
         ['name' => 'MiniInTheBox', 'domain' => 'miniinthebox.com', 'probe' => 'https://www.miniinthebox.com/index.php?main_page=advanced_search_result&keyword=watch', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME', 'APAC'], 'categories' => ['watches', 'smartwatches', 'audio', 'headphones', 'chargers', 'cables', 'phone accessories', 'lighting']],
         ['name' => 'Charles & Keith', 'domain' => 'charleskeith.com', 'probe' => 'https://www.charleskeith.com/search?q=bag', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME', 'APAC'], 'categories' => ['shoes', 'footwear', 'bags', 'eyewear', 'sunglasses']],
         ['name' => 'Coach', 'domain' => 'coach.com', 'probe' => 'https://www.coach.com/search?q=bag', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['bags', 'shoes', 'watches', 'clothing', 'eyewear']],
         ['name' => 'Michael Kors', 'domain' => 'michaelkors.com', 'probe' => 'https://www.michaelkors.com/search/?q=watch', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['watches', 'bags', 'shoes', 'clothing', 'eyewear', 'jewelry']],
         ['name' => 'H&M', 'domain' => 'hm.com', 'probe' => 'https://www2.hm.com/en_us/search-results.html?q=jacket', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'bags', 'decor', 'bedding']],
-        ['name' => 'Mango', 'domain' => 'mango.com', 'probe' => 'https://shop.mango.com/us/search?kw=dress', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'bags']],
+        ['name' => 'Mango', 'domain' => 'mango.com', 'probe' => 'https://shop.mango.com/us/en/search?kw=dress', 'regions' => ['GLOBAL', 'US', 'UK', 'EU', 'ME'], 'categories' => ['clothing', 'apparel', 'shoes', 'bags']],
         ['name' => 'Garmin', 'domain' => 'garmin.com', 'probe' => 'https://www.garmin.com/en-US/search/?query=watch', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['smartwatches', 'wearables', 'watches', 'sports', 'fitness', 'running', 'outdoor']],
         ['name' => 'DJI', 'domain' => 'dji.com', 'probe' => 'https://www.dji.com/search?q=drone', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['drones', 'cameras', 'photography', 'audio']],
         ['name' => 'GoPro', 'domain' => 'gopro.com', 'probe' => 'https://gopro.com/en/us/search?q=camera', 'regions' => ['GLOBAL', 'US', 'CA', 'UK', 'EU', 'ME'], 'categories' => ['cameras', 'photography', 'outdoor']],
@@ -2505,8 +2529,8 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         'sa' => ['SA'], 'ae' => ['AE'], 'eg' => ['EG'], 'tr' => ['TR'], 'kr' => ['KR']
     ];
     $domainRestrictions = [
-        'carrefourksa.com' => ['SA'], 'carrefouruae.com' => ['AE'], 'carrefouregypt.com' => ['EG'],
-        'xcite.com' => ['KW'], 'saudi.ounass.com' => ['SA'],
+        'carrefourksa.com' => ['SA'], 'carrefouruae.com' => ['AE'], 'carrefourqatar.com' => ['QA'], 'carrefouregypt.com' => ['EG'],
+        'xcite.com' => ['KW'], 'virginmegastore.ae' => ['AE'], 'saudi.ounass.com' => ['SA'],
         'niceonesa.com' => ['SA', 'AE', 'KW', 'QA', 'BH', 'OM'],
         'jarir.com' => ['SA', 'QA', 'KW', 'AE'],
         'extra.com' => ['SA', 'BH', 'OM'],

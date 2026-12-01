@@ -74,7 +74,7 @@ const CANDIDATE_STORES: CandidateStore[] = [
   // Electronics, Tech, Audio, Gaming & Appliances
   { name: "Apple", domain: "apple.com", probeUrl: "https://www.apple.com/us/search/iphone?src=serp", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["phones", "smartphones", "tablets", "laptops", "computers", "monitors", "smartwatches", "wearables", "audio", "headphones", "earbuds", "chargers", "cables", "tv"] },
   { name: "Samsung", domain: "samsung.com", probeUrl: "https://www.samsung.com/sa/aisearch/?searchvalue=phone", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "vacuums", "cleaning_appliances", "air_treatment", "smartwatches", "wearables", "earbuds", "audio", "monitors", "chargers", "cables"] },
-  { name: "Sony", domain: "sony.com", probeUrl: "https://electronics.sony.com/search?q=headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["audio", "headphones", "earbuds", "speakers", "tv", "projectors", "cameras", "photography", "consoles"] },
+  { name: "Sony", domain: "sony.com", probeUrl: "https://electronics.sony.com/search/headphones", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["audio", "headphones", "earbuds", "speakers", "tv", "projectors", "cameras", "photography", "consoles"] },
   { name: "Xiaomi", domain: "mi.com", probeUrl: "https://www.mi.com/global/search?keyword=vacuum", regions: ["GLOBAL", "US", "UK", "EU", "ME", "APAC"], categories: ["phones", "smartphones", "tablets", "tv", "projectors", "vacuums", "cleaning_appliances", "air_treatment", "smartwatches", "wearables", "earbuds", "audio", "chargers", "powerbank", "cameras"] },
   { name: "Lenovo", domain: "lenovo.com", probeUrl: "https://www.lenovo.com/sa/en/search?text=laptop", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["laptops", "computers", "tablets", "monitors", "gaming"] },
   { name: "HP", domain: "hp.com", probeUrl: "https://www.hp.com/us-en/shop/sitesearch?keyword=laptop", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["laptops", "computers", "printers", "monitors"] },
@@ -97,7 +97,7 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "Walmart", domain: "walmart.com", probeUrl: "https://www.walmart.com/search?q=electronics", regions: ["US", "CA"], categories: ["marketplace"] },
   { name: "Target", domain: "target.com", probeUrl: "https://www.target.com/s?searchTerm=electronics", regions: ["US"], categories: ["marketplace"] },
   { name: "Costco", domain: "costco.com", probeUrl: "https://www.costco.com/s?keyword=electronics", regions: ["US", "CA"], categories: ["marketplace"] },
-  { name: "Best Buy", domain: "bestbuy.com", probeUrl: "https://www.bestbuy.com/site/searchpage.jsp?st=electronics", regions: ["US"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "speakers", "chargers", "cables", "cameras", "drones", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
+  { name: "Best Buy", domain: "bestbuy.com", probeUrl: "https://www.bestbuy.com/site/searchpage.jsp?st=electronics&intl=nosplash", regions: ["US"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "gaming", "audio", "headphones", "speakers", "chargers", "cables", "cameras", "drones", "smartwatches", "wearables", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools"] },
   { name: "Newegg", domain: "newegg.com", probeUrl: "https://www.newegg.com/p/pl?d=laptop", regions: ["US", "CA"], categories: ["computers", "pc parts", "laptops", "gaming", "monitors"] },
   { name: "Home Depot", domain: "homedepot.com", probeUrl: "https://www.homedepot.com/s/tools", regions: ["US"], categories: ["tools", "hardware", "home improvement", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "garden", "lighting"] },
   { name: "Lowe's", domain: "lowes.com", probeUrl: "https://www.lowes.com/search?searchTerm=tools", regions: ["US"], categories: ["tools", "hardware", "home improvement", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "garden", "lighting"] },
@@ -116,15 +116,16 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "eXtra", domain: "extra.com", probeUrl: "https://www.extra.com/en-sa/search?text=laptop", regions: ["ME"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "projectors", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools", "gaming", "audio", "headphones", "speakers", "smartwatches", "wearables", "cameras", "chargers"] },
   { name: "SACO", domain: "saco.sa", probeUrl: "https://www.saco.sa/en/products-search?q=vacuum", regions: ["ME"], categories: ["vacuums", "cleaning_appliances", "small_kitchen_appliances", "major_appliances", "air_treatment", "cookware", "tableware", "tools", "hardware", "home improvement", "garden", "auto", "automotive", "lighting", "outdoor", "pet_supplies", "personal_care_appliances"] },
   { name: "AlManea", domain: "almanea.sa", probeUrl: "https://www.almanea.sa/en/search?q=vacuum", regions: ["ME"], categories: ["major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "cookware", "tv", "personal_care_appliances", "haircare_tools"] },
-  { name: "B.TECH", domain: "btech.com", probeUrl: "https://btech.com/en/catalogsearch/result/?q=vacuum", regions: ["ME"], categories: ["major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools", "phones", "smartphones", "tablets", "laptops", "tv", "audio", "gaming"] },
+  { name: "B.TECH", domain: "btech.com", probeUrl: "https://btech.com/en/s?q=vacuum", regions: ["ME"], categories: ["major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "personal_care_appliances", "haircare_tools", "phones", "smartphones", "tablets", "laptops", "tv", "audio", "gaming"] },
   { name: "Carrefour KSA", domain: "carrefourksa.com", probeUrl: "https://www.carrefourksa.com/mafsau/en/c/search?keyword=electronics", regions: ["ME"], categories: ["marketplace"] },
   { name: "Carrefour UAE", domain: "carrefouruae.com", probeUrl: "https://www.carrefouruae.com/mafuae/en/c/search?keyword=electronics", regions: ["ME"], categories: ["marketplace"] },
+  { name: "Carrefour Qatar", domain: "carrefourqatar.com", probeUrl: "https://www.carrefourqatar.com/mafqat/en/c/search?keyword=electronics", regions: ["ME"], categories: ["marketplace"] },
   { name: "Carrefour Egypt", domain: "carrefouregypt.com", probeUrl: "https://www.carrefouregypt.com/mafegy/en/c/search?keyword=electronics", regions: ["ME"], categories: ["marketplace"] },
   { name: "Lulu Hypermarket", domain: "luluhypermarket.com", probeUrl: "https://gcc.luluhypermarket.com/en-sa/list/?search_text=electronics", regions: ["ME"], categories: ["marketplace"] },
   { name: "Panda", domain: "panda.sa", probeUrl: "https://panda.sa/en/plp?q=coffee", regions: ["ME"], categories: ["grocery", "pet_supplies", "baby", "small_kitchen_appliances", "cookware"] },
   { name: "Danube", domain: "danube.sa", probeUrl: "https://danube.sa/search?q=coffee", regions: ["ME"], categories: ["grocery", "pet_supplies", "baby", "cookware"] },
   { name: "Xcite", domain: "xcite.com", probeUrl: "https://www.xcite.com/search?q=laptop", regions: ["ME"], categories: ["laptops", "computers", "phones", "smartphones", "tablets", "tv", "major_appliances", "small_kitchen_appliances", "vacuums", "cleaning_appliances", "air_treatment", "gaming", "audio", "headphones", "smartwatches", "cameras"] },
-  { name: "Virgin Megastore", domain: "virginmegastore.sa", probeUrl: "https://www.virginmegastore.sa/en/search/?text=headphones", regions: ["ME"], categories: ["audio", "headphones", "speakers", "gaming", "books", "toys", "phones", "laptops", "smartwatches", "cameras"] },
+  { name: "Virgin Megastore", domain: "virginmegastore.ae", probeUrl: "https://www.virginmegastore.ae/en/search/?text=headphones", regions: ["ME"], categories: ["audio", "headphones", "speakers", "gaming", "books", "toys", "phones", "laptops", "smartwatches", "cameras"] },
   { name: "Namshi", domain: "namshi.com", probeUrl: "https://www.namshi.com/saudi-en/search/?q=shoes", regions: ["ME"], categories: ["shoes", "sneakers", "footwear", "clothing", "apparel", "bags", "watches", "eyewear", "sunglasses", "beauty", "skincare", "makeup", "perfume", "sportswear"] },
   { name: "6thStreet", domain: "6thstreet.com", probeUrl: "https://en-sa.6thstreet.com/search?q=shoes", regions: ["ME"], categories: ["shoes", "sneakers", "footwear", "bags", "clothing", "apparel", "watches", "eyewear", "sunglasses", "beauty", "makeup"] },
   { name: "Ounass", domain: "saudi.ounass.com", probeUrl: "https://saudi.ounass.com/search?q=watch", regions: ["ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance", "eyewear"] },
@@ -136,7 +137,6 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "Faces", domain: "faces.sa", probeUrl: "https://www.faces.sa/en/search?q=perfume", regions: ["ME"], categories: ["perfume", "fragrance", "beauty", "skincare", "makeup", "haircare", "haircare_tools", "cosmetics"] },
   { name: "VogaCloset", domain: "vogacloset.com", probeUrl: "https://vogacloset.com/saudi-arabia/catalogsearch/result/?q=dress", regions: ["ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "beauty"] },
   { name: "Styli", domain: "stylishop.com", probeUrl: "https://stylishop.com/sa/en/search?q=dress", regions: ["ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "beauty"] },
-  { name: "Sivvi", domain: "sivvi.com", probeUrl: "https://www.sivvi.com/saudi-en/search?q=shoes", regions: ["ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "sportswear"] },
   { name: "Nice One", domain: "niceonesa.com", probeUrl: "https://niceonesa.com/en/search?q=perfume", regions: ["ME"], categories: ["beauty", "perfume", "fragrance", "makeup", "skincare", "haircare", "haircare_tools", "cosmetics"] },
   { name: "Golden Scent", domain: "goldenscent.com", probeUrl: "https://www.goldenscent.com/search?q=perfume", regions: ["ME"], categories: ["perfume", "fragrance", "beauty", "skincare", "makeup"] },
   { name: "Level Shoes", domain: "levelshoes.com", probeUrl: "https://www.levelshoes.com/catalogsearch/result/?q=sneakers", regions: ["ME"], categories: ["shoes", "sneakers", "footwear", "bags"] },
@@ -149,7 +149,7 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "YOOX", domain: "yoox.com", probeUrl: "https://www.yoox.com/us/men/shoponline?textsearch=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "eyewear"] },
   { name: "LUISAVIAROMA", domain: "luisaviaroma.com", probeUrl: "https://www.luisaviaroma.com/en-us/p/search?search=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "sneakers", "footwear", "bags", "watches", "jewelry", "eyewear"] },
   { name: "24S", domain: "24s.com", probeUrl: "https://www.24s.com/en-us/search?q=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "watches", "jewelry", "beauty", "perfume"] },
-  { name: "Harrods", domain: "harrods.com", probeUrl: "https://www.harrods.com/en-us/shopping?query=watch", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
+  { name: "Harrods", domain: "harrods.com", probeUrl: "https://www.harrods.com/en-us/search?term=watch", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
   { name: "Harvey Nichols", domain: "harveynichols.com", probeUrl: "https://www.harveynichols.com/search/perfume", regions: ["GLOBAL", "UK", "US", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
   { name: "Saks Fifth Avenue", domain: "saksfifthavenue.com", probeUrl: "https://www.saksfifthavenue.com/search?q=watch", regions: ["GLOBAL", "US", "CA", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "watches", "jewelry", "beauty", "skincare", "makeup", "perfume", "fragrance"] },
   { name: "REVOLVE", domain: "revolve.com", probeUrl: "https://www.revolve.com/r/Search.jsp?search=shoes", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "footwear", "bags", "beauty"] },
@@ -172,8 +172,7 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "SteelSeries", domain: "steelseries.com", probeUrl: "https://steelseries.com/gaming-headsets", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["gaming", "audio", "headphones", "computers"] },
   { name: "UGREEN", domain: "ugreen.com", probeUrl: "https://www.ugreen.com/search?q=charger", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["chargers", "powerbank", "cables", "audio", "earbuds", "headphones"] },
   { name: "ASUS", domain: "asus.com", probeUrl: "https://www.asus.com/searchresult?searchType=products&searchKey=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["laptops", "computers", "gaming", "monitors", "phones", "audio"] },
-  { name: "Acer", domain: "acer.com", probeUrl: "https://www.acer.com/us-en/search?search=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["laptops", "computers", "gaming", "monitors"] },
-  { name: "Tomtop", domain: "tomtop.com", probeUrl: "https://www.tomtop.com/search/electronics.html", regions: ["GLOBAL", "US", "UK", "EU", "ME", "APAC"], categories: ["audio", "headphones", "smartwatches", "wearables", "cameras", "drones", "tools", "lighting", "outdoor"] },
+  { name: "Acer", domain: "acer.com", probeUrl: "https://store.acer.com/en-us/catalogsearch/result/?q=laptop", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["laptops", "computers", "gaming", "monitors"] },
   { name: "MiniInTheBox", domain: "miniinthebox.com", probeUrl: "https://www.miniinthebox.com/index.php?main_page=advanced_search_result&keyword=watch", regions: ["GLOBAL", "US", "UK", "EU", "ME", "APAC"], categories: ["watches", "smartwatches", "audio", "headphones", "chargers", "cables", "phone accessories", "lighting"] },
   { name: "Tissot", domain: "tissotwatches.com", probeUrl: "https://www.tissotwatches.com/en-us/search?q=prx", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["watches", "timepieces"] },
   { name: "Citizen", domain: "citizenwatch.com", probeUrl: "https://www.citizenwatch.com/us/en/search?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["watches", "timepieces"] },
@@ -182,7 +181,7 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "Coach", domain: "coach.com", probeUrl: "https://www.coach.com/search?q=bag", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["bags", "shoes", "watches", "clothing", "eyewear"] },
   { name: "Michael Kors", domain: "michaelkors.com", probeUrl: "https://www.michaelkors.com/search/?q=watch", regions: ["GLOBAL", "US", "CA", "UK", "EU", "ME"], categories: ["watches", "bags", "shoes", "clothing", "eyewear", "jewelry"] },
   { name: "H&M", domain: "hm.com", probeUrl: "https://www2.hm.com/en_us/search-results.html?q=jacket", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags", "decor", "bedding"] },
-  { name: "Mango", domain: "mango.com", probeUrl: "https://shop.mango.com/us/search?kw=dress", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags"] },
+  { name: "Mango", domain: "mango.com", probeUrl: "https://shop.mango.com/us/en/search?kw=dress", regions: ["GLOBAL", "US", "UK", "EU", "ME"], categories: ["clothing", "apparel", "shoes", "bags"] },
 
   // UK & Europe
   { name: "Amazon UK", domain: "amazon.co.uk", probeUrl: "https://www.amazon.co.uk/s?k=electronics", regions: ["UK"], categories: ["marketplace"] },
@@ -205,6 +204,7 @@ const CANDIDATE_STORES: CandidateStore[] = [
   { name: "Amazon India", domain: "amazon.in", probeUrl: "https://www.amazon.in/s?k=electronics", regions: ["APAC"], categories: ["marketplace"] },
   { name: "Flipkart", domain: "flipkart.com", probeUrl: "https://www.flipkart.com/search?q=electronics", regions: ["APAC"], categories: ["marketplace"] },
   { name: "Mercado Libre", domain: "mercadolibre.com.mx", probeUrl: "https://listado.mercadolibre.com.mx/electronics", regions: ["LATAM"], categories: ["marketplace"] },
+  { name: "Mercado Livre", domain: "mercadolivre.com.br", probeUrl: "https://lista.mercadolivre.com.br/electronics", regions: ["LATAM"], categories: ["marketplace"] },
   { name: "Amazon Brazil", domain: "amazon.com.br", probeUrl: "https://www.amazon.com.br/s?k=electronics", regions: ["LATAM"], categories: ["marketplace"] },
 ];
 
@@ -225,13 +225,13 @@ const TRUE_GENERAL_MARKETPLACES = new Set([
   "walmart.com", "walmart.ca", "target.com", "costco.com",
   "argos.co.uk", "otto.de", "bol.com", "cdiscount.com",
   "flipkart.com", "mercadolibre.com.mx", "mercadolivre.com.br",
-  "jumia.com.eg", "jumia.ma", "carrefourksa.com", "carrefouruae.com", "carrefouregypt.com", "luluhypermarket.com",
+  "jumia.com.eg", "jumia.ma", "carrefourksa.com", "carrefouruae.com", "carrefourqatar.com", "carrefouregypt.com", "luluhypermarket.com",
 ]);
 
 const MAJOR_RETAIL_DOMAINS = new Set([
   ...TRUE_GENERAL_MARKETPLACES,
   "jarir.com", "extra.com", "saco.sa", "almanea.sa", "btech.com", "nahdionline.com",
-  "panda.sa", "danube.sa", "xcite.com", "virginmegastore.sa", "sephora.me", "saudi.ounass.com",
+  "panda.sa", "danube.sa", "xcite.com", "virginmegastore.ae", "sephora.me", "saudi.ounass.com",
   "jomashop.com", "ashford.com", "chrono24.com", "fossil.com", "swarovski.com", "farfetch.com",
   "ssense.com", "selfridges.com", "cettire.com", "mytheresa.com", "mrporter.com", "net-a-porter.com",
   "yesstyle.com", "fragrancenet.com", "bloomingdales.sa", "homecentre.com", "sunandsandsports.com",
@@ -244,7 +244,7 @@ const MAJOR_RETAIL_DOMAINS = new Set([
   "dyson.com", "banggood.com", "geekbuying.com",
   "bestbuy.com", "bestbuy.ca", "newegg.com", "currys.co.uk", "mediamarkt.de", "fnac.com",
   "ikea.com", "wayfair.com", "homedepot.com", "lowes.com", "macys.com", "nordstrom.com",
-  "namshi.com", "6thstreet.com", "sivvi.com", "vogacloset.com", "stylishop.com", "levelshoes.com",
+  "namshi.com", "6thstreet.com", "vogacloset.com", "stylishop.com", "levelshoes.com",
   "asos.com", "trendyol.com", "zalando.de", "etsy.com", "mumzworld.com", "lego.com",
   "sunglasshut.com", "ray-ban.com",
   "theoutnet.com", "yoox.com", "luisaviaroma.com", "24s.com", "harrods.com", "harveynichols.com",
@@ -252,7 +252,7 @@ const MAJOR_RETAIL_DOMAINS = new Set([
   "stockx.com", "spacenk.com", "beautybay.com", "strawberrynet.com", "perfume.com",
   "myprotein.com", "vitacost.com", "garmin.com", "dji.com", "gopro.com", "sennheiser-hearing.com",
   "marshall.com", "corsair.com", "steelseries.com", "ugreen.com", "asus.com", "acer.com",
-  "tomtop.com", "miniinthebox.com", "tissotwatches.com", "citizenwatch.com", "casio.com",
+  "miniinthebox.com", "tissotwatches.com", "citizenwatch.com", "casio.com",
   "charleskeith.com", "coach.com", "michaelkors.com", "hm.com", "mango.com",
 ]);
 
@@ -264,13 +264,12 @@ const VERIFIED_SEARCH_DOMAINS_SET = new Set([
   "amazon.com.au", "amazon.ca", "amazon.com.br",
   "ebay.co.uk", "ebay.de", "ebay.com.au",
   "walmart.ca", "newegg.ca", "sephora.sa", "sephora.ae", "ounass.ae", "ounass.com",
-  "bloomingdales.ae", "faces.ae", "faces.com", "carrefourkuwait.com", "carrefourqatar.com",
-  "carrefourbahrain.com", "carrefouroman.com", "carrefourjordan.com", "jumia.ma",
+  "bloomingdales.ae", "faces.ae", "carrefourqatar.com", "carrefour.fr", "carrefour.com.br", "jumia.ma",
   "mercadolivre.com.br", "decathlon.com.sa", "decathlon.ae", "decathlon.co.uk",
   "decathlon.de", "decathlon.fr", "footlocker.co.uk", "footlocker.com.sa", "footlocker.ae",
   "footlocker.com.kw", "footlocker.de", "footlocker.fr", "footlocker.ca",
   "saco.sa", "almanea.sa", "nahdionline.com", "danube.sa", "panda.sa", "zara.com",
-  "tvcmall.com", "gshopper.com", "zaful.com", "costco.com", "mi.com", "apple.com", "sony.com",
+  "tvcmall.com", "gshopper.com", "costco.com", "mi.com", "apple.com", "sony.com",
   "btech.com", "hepsiburada.com",
 ]);
 
@@ -997,7 +996,20 @@ function triggerBackgroundDirectorySync(): Promise<void> {
 const brokenTakeadsDomains = new Map<string, number>();
 const brokenBrandFamilies = new Map<string, number>();
 
-const DEAD_RETAIL_DOMAINS = new Set(["ounass.sa", "panda.com.sa", "decathlon.sa"]);
+const DEAD_RETAIL_DOMAINS = new Set([
+  "ounass.sa",
+  "panda.com.sa",
+  "decathlon.sa",
+  "tomtop.com",
+  "sivvi.com",
+  "zaful.com",
+  "virginmegastore.sa",
+  "faces.com",
+  "carrefourkuwait.com",
+  "carrefourbahrain.com",
+  "carrefouroman.com",
+  "carrefourjordan.com",
+]);
 
 function isBrokenTakeadsDomain(domain: string): boolean {
   const norm = normalizeDomain(domain);
@@ -1049,18 +1061,41 @@ function isKnownBrokenCampaignUrl(urlLower: string): boolean {
 
 const STRONG_SEARCH_QUERY_PARAM_KEYS = new Set([
   "q", "k", "keyword", "keywords", "search", "query", "text", "st", "kw",
-  "searchtext", "searchkey", "searchterm", "searchvalue", "stext", "_nkw",
-  "d", "term", "search_key", "freetext", "ntt", "qs", "search_query", "sk",
+  "searchtext", "search_text", "textsearch", "f_search", "searchkey", "searchterm",
+  "searchvalue", "stext", "_nkw", "d", "term", "search_key", "freetext", "ntt", "qs",
+  "search_query", "sk",
 ]);
 
 const WEAK_SEARCH_QUERY_PARAM_KEYS = new Set(["s", "p", "w"]);
 
 const SEARCH_PATH_INDICATOR_RE =
-  /\/(?:search|catalogsearch|aisearch|sitesearch|pdsearch|search-results|search_result|searchresult|searchresults|wholesale-|wholesale\/search|sch\/|sr(?:\/|$)|suche\/|katalog\/|list\.html|ara(?:\/|$)|c\/search|p\/pl|keyword\.php|featured\/|shopping\/search|shop\/search|mens\/search|s\/[^/]+|w$)/i;
+  /\/(?:search|catalogsearch|aisearch|sitesearch|pdsearch|products-search|product-search|search-results|search_result|searchresult|searchresults|wholesale-|wholesale\/search|sch\/|sr(?:\/|$)|suche\/|katalog\/|list\.html|ara(?:\/|$)|c\/search|p\/pl|plp(?:\/|$)|busca\/|keyword\.php|featured\/|shopping\/search|shop\/search|mens\/search|s(?:\/[^/]+|$)|l$|w$)/i;
 
 export function isBareStoreHomepageUrl(urlString: string): boolean {
   try {
     const parsed = new URL(urlString);
+    const cleanPath = (parsed.pathname || "/").replace(/\/+$/, "").toLowerCase();
+    // Generic error / 404 / non-search landing pages (even if stray ?q= params exist)
+    if (/\/(?:404|not[-_]?found|error|collection\.html|gdpr|blocked)(?:\/|$)/i.test(cleanPath)) return true;
+    // Explicit search endpoint path (including /sr, /s, /l, /w, /search, /plp) is never a bare homepage
+    if (SEARCH_PATH_INDICATOR_RE.test(cleanPath)) return false;
+    // Affiliate landing homepages like offer.alibaba.com/cps/<id> with no search path
+    if (/^\/cps\/[a-z0-9_-]+$/i.test(cleanPath)) return true;
+    // Bare root "/" or bare locale homepage (e.g. "/en", "/saudi-en", "/en-us", "/fr/en", "/home")
+    // MUST be treated as a homepage even if a redirect kept stray "?q=..." params
+    const isBareRootOrLocalePath =
+      !cleanPath ||
+      cleanPath === "" ||
+      /^\/(?:home|homepage|welcome|store|shop|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?|(?:[a-z]{2}(?:[-_][a-z]{2})?|(?:saudi|uae|egypt|qatar|kuwait|oman|bahrain|usa|uk|global|intl?|international)(?:[-_](?:ar|en))?)(?:\/(?:[a-z]{2}(?:[-_][a-z]{2})?|shop|store|home|homepage|welcome|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?)){0,2})$/.test(
+        cleanPath
+      );
+    if (isBareRootOrLocalePath) {
+      // Allow explicit PHP index search endpoints like /index.php?main_page=advanced_search_result&keyword=...
+      if (/^\/index\.php$/i.test(cleanPath) && parsed.searchParams.has("main_page")) {
+        return false;
+      }
+      return true;
+    }
     for (const [key, val] of parsed.searchParams.entries()) {
       const kl = key.toLowerCase();
       const vt = val.trim();
@@ -1070,20 +1105,6 @@ export function isBareStoreHomepageUrl(urlString: string): boolean {
       if (WEAK_SEARCH_QUERY_PARAM_KEYS.has(kl) && /[a-zA-Z\u0600-\u06FF]{2,}/.test(vt) && !/^[0-9a-f]{12,}$/i.test(vt)) {
         return false;
       }
-    }
-    const cleanPath = (parsed.pathname || "/").replace(/\/+$/, "").toLowerCase();
-    if (!cleanPath || cleanPath === "") return true;
-    // Affiliate landing homepages like offer.alibaba.com/cps/<id> with no search query
-    if (/^\/cps\/[a-z0-9_-]+$/i.test(cleanPath)) return true;
-    // Generic error / 404 / non-search landing pages
-    if (/\/(?:404|not[-_]?found|error|collection\.html|gdpr|blocked)(?:\/|$)/i.test(cleanPath)) return true;
-    // Pure home/welcome/store/locale/region prefix with no search path (e.g. /uk, /hk/en, /en-sa, /sa/en, /us/en/home, /default.aspx)
-    if (
-      /^\/(?:home|homepage|welcome|store|shop|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?|(?:[a-z]{2}(?:[-_][a-z]{2})?|(?:saudi|uae|egypt|qatar|kuwait|oman|bahrain|usa|uk|global|intl?|international)(?:[-_](?:ar|en))?)(?:\/(?:[a-z]{2}(?:[-_][a-z]{2})?|shop|store|home|homepage|welcome|index(?:\.[a-z0-9]+)?|default(?:\.[a-z0-9]+)?)){0,2})$/.test(
-        cleanPath
-      )
-    ) {
-      return true;
     }
     return false;
   } catch {
@@ -1198,8 +1219,10 @@ const CCTLD_ALLOWED_COUNTRIES: Record<string, string[]> = {
 const DOMAIN_COUNTRY_RESTRICTIONS: Record<string, string[]> = {
   "carrefourksa.com": ["SA"],
   "carrefouruae.com": ["AE"],
+  "carrefourqatar.com": ["QA"],
   "carrefouregypt.com": ["EG"],
   "xcite.com": ["KW"],
+  "virginmegastore.ae": ["AE"],
   "saudi.ounass.com": ["SA"],
   "niceonesa.com": ["SA", "AE", "KW", "QA", "BH", "OM"],
   "jarir.com": ["SA", "QA", "KW", "AE"],

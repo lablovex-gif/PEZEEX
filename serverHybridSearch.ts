@@ -87,7 +87,7 @@ const liveGeminiModelCooldownUntil = new Map<string, number>();
 
 // Non-product utility paths that should never be treated as a direct product page
 const NON_PRODUCT_PATH_RE =
-  /\/(?:cart|checkout|basket|login|signin|sign-in|register|signup|account|my-account|profile|wishlist|help|support|contact|about|privacy|terms|legal|faq|shipping|returns|track-order|blog|news|press|careers|sitemap|404|not-found|error|customer-service|gp\/css|gp\/help)(?:\/|$|\?)/i;
+  /\/(?:cart|checkout|basket|login|signin|sign-in|register|signup|account|my-account|profile|wishlist|help|support|contact|about|privacy|terms|legal|faq|shipping|returns|track-order|blog|news|press|careers|sitemap|404|not[-_]?found|error|collection\.html|gdpr|blocked|customer-service|gp\/css|gp\/help)(?:\/|$|\?)/i;
 
 // Common URL path patterns indicating a genuine individual product page (not a search/category listing)
 const PRODUCT_PAGE_PATH_RE =
@@ -366,6 +366,11 @@ async function verifyDirectProductUrlHealth(
           titleLower.includes("product unavailable") ||
           titleLower.includes("item not found") ||
           titleLower.includes("error 404") ||
+          titleLower.includes("we're sorry") ||
+          titleLower.includes("we’re sorry") ||
+          titleLower.includes("select your country") ||
+          titleLower.includes("the request could not be satisfied") ||
+          titleLower.includes("خطأ 404") ||
           titleLower.includes("صفحة غير موجودة") ||
           titleLower.includes("الصفحة غير موجودة") ||
           titleLower.includes("الصفحة التي تبحث عنها غير موجودة") ||

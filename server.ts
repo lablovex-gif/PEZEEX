@@ -393,12 +393,12 @@ interface CountryMeta {
 const COUNTRY_METADATA: Record<string, CountryMeta> = {
   SA: { code: "SA", nameEn: "Saudi Arabia", nameAr: "السعودية", currency: "SAR", amazonDomain: "amazon.sa", noonRegion: "saudi", carrefourDomain: "carrefourksa.com", ikeaRegion: "sa", sheinSubdomain: "ar.shein.com", popularStores: "Amazon.sa, Noon, Jarir, Extra, Carrefour KSA, AliExpress, Temu, Shein, Nice One, Namshi", sampleStore: "أمازون السعودية", sampleDomain: "amazon.sa", samplePrice: "119 SAR" },
   AE: { code: "AE", nameEn: "United Arab Emirates", nameAr: "الإمارات", currency: "AED", amazonDomain: "amazon.ae", noonRegion: "uae", carrefourDomain: "carrefouruae.com", ikeaRegion: "ae", sheinSubdomain: "ar.shein.com", popularStores: "Amazon.ae, Noon UAE, Carrefour UAE, Sharaf DG, Virgin Megastore UAE, Namshi, AliExpress, Temu", sampleStore: "أمازون الإمارات", sampleDomain: "amazon.ae", samplePrice: "119 AED" },
-  KW: { code: "KW", nameEn: "Kuwait", nameAr: "الكويت", currency: "KWD", amazonDomain: "amazon.ae", carrefourDomain: "carrefourkuwait.com", ikeaRegion: "kw", sheinSubdomain: "ar.shein.com", popularStores: "Xcite, Eureka, Best Al-Yousifi, Blink, Talabat Mart, Amazon.ae, AliExpress, Temu, Shein", sampleStore: "إكسايت", sampleDomain: "xcite.com", samplePrice: "12 KWD" },
-  QA: { code: "QA", nameEn: "Qatar", nameAr: "قطر", currency: "QAR", amazonDomain: "amazon.ae", carrefourDomain: "carrefourqatar.com", ikeaRegion: "qa", sheinSubdomain: "ar.shein.com", popularStores: "Carrefour Qatar, Lulu Qatar, Jarir Qatar, Virgin Megastore Qatar, Fnac Qatar, AliExpress, Temu", sampleStore: "لولو هايبرماركت", sampleDomain: "luluhypermarket.com", samplePrice: "119 QAR" },
-  BH: { code: "BH", nameEn: "Bahrain", nameAr: "البحرين", currency: "BHD", amazonDomain: "amazon.sa", carrefourDomain: "carrefourbahrain.com", ikeaRegion: "bh", sheinSubdomain: "ar.shein.com", popularStores: "Extra Bahrain, Sharaf DG Bahrain, Carrefour Bahrain, Lulu, Amazon.sa, AliExpress, Temu", sampleStore: "شرف دي جي", sampleDomain: "bahrain.sharafdg.com", samplePrice: "15 BHD" },
-  OM: { code: "OM", nameEn: "Oman", nameAr: "عُمان", currency: "OMR", amazonDomain: "amazon.ae", carrefourDomain: "carrefouroman.com", ikeaRegion: "om", sheinSubdomain: "ar.shein.com", popularStores: "Extra Oman, Carrefour Oman, Lulu Oman, Sharaf DG Oman, AliExpress, Temu, Shein", sampleStore: "لولو عُمان", sampleDomain: "luluhypermarket.com", samplePrice: "15 OMR" },
+  KW: { code: "KW", nameEn: "Kuwait", nameAr: "الكويت", currency: "KWD", amazonDomain: "amazon.ae", ikeaRegion: "kw", sheinSubdomain: "ar.shein.com", popularStores: "Xcite, Eureka, Best Al-Yousifi, Blink, Talabat Mart, Amazon.ae, AliExpress, Temu, Shein", sampleStore: "إكسايت", sampleDomain: "xcite.com", samplePrice: "12 KWD" },
+  QA: { code: "QA", nameEn: "Qatar", nameAr: "قطر", currency: "QAR", amazonDomain: "amazon.ae", carrefourDomain: "carrefourqatar.com", ikeaRegion: "qa", sheinSubdomain: "ar.shein.com", popularStores: "Carrefour Qatar, Lulu Qatar, Jarir Qatar, Fnac Qatar, AliExpress, Temu", sampleStore: "لولو هايبرماركت", sampleDomain: "luluhypermarket.com", samplePrice: "119 QAR" },
+  BH: { code: "BH", nameEn: "Bahrain", nameAr: "البحرين", currency: "BHD", amazonDomain: "amazon.sa", ikeaRegion: "bh", sheinSubdomain: "ar.shein.com", popularStores: "Extra Bahrain, Sharaf DG Bahrain, Lulu, Amazon.sa, AliExpress, Temu", sampleStore: "شرف دي جي", sampleDomain: "bahrain.sharafdg.com", samplePrice: "15 BHD" },
+  OM: { code: "OM", nameEn: "Oman", nameAr: "عُمان", currency: "OMR", amazonDomain: "amazon.ae", ikeaRegion: "om", sheinSubdomain: "ar.shein.com", popularStores: "Extra Oman, Lulu Oman, Sharaf DG Oman, AliExpress, Temu, Shein", sampleStore: "لولو عُمان", sampleDomain: "luluhypermarket.com", samplePrice: "15 OMR" },
   EG: { code: "EG", nameEn: "Egypt", nameAr: "مصر", currency: "EGP", amazonDomain: "amazon.eg", noonRegion: "egypt", carrefourDomain: "carrefouregypt.com", ikeaRegion: "eg", sheinSubdomain: "ar.shein.com", popularStores: "Amazon.eg, Noon Egypt, Jumia Egypt, B.TECH, 2B Egypt, Carrefour Egypt, Dream 2000, AliExpress", sampleStore: "أمازون مصر", sampleDomain: "amazon.eg", samplePrice: "1450 EGP" },
-  JO: { code: "JO", nameEn: "Jordan", nameAr: "الأردن", currency: "JOD", amazonDomain: "amazon.ae", carrefourDomain: "carrefourjordan.com", ikeaRegion: "jo", sheinSubdomain: "ar.shein.com", popularStores: "SmartBuy Jordan, Leaders Center, Carrefour Jordan, City Center, DNA, AliExpress, Temu, Shein", sampleStore: "سمارت باي", sampleDomain: "smartbuy.jo", samplePrice: "25 JOD" },
+  JO: { code: "JO", nameEn: "Jordan", nameAr: "الأردن", currency: "JOD", amazonDomain: "amazon.ae", ikeaRegion: "jo", sheinSubdomain: "ar.shein.com", popularStores: "SmartBuy Jordan, Leaders Center, City Center, DNA, AliExpress, Temu, Shein", sampleStore: "سمارت باي", sampleDomain: "smartbuy.jo", samplePrice: "25 JOD" },
   MA: { code: "MA", nameEn: "Morocco", nameAr: "المغرب", currency: "MAD", amazonDomain: "amazon.fr", ikeaRegion: "ma", sheinSubdomain: "fr.shein.com", popularStores: "Jumia Morocco, Marjanemall, Electroplanet, Cosmos, AliExpress, Temu, Decathlon Morocco", sampleStore: "جوميا المغرب", sampleDomain: "jumia.ma", samplePrice: "299 MAD" },
   DZ: { code: "DZ", nameEn: "Algeria", nameAr: "الجزائر", currency: "DZD", amazonDomain: "amazon.fr", popularStores: "Ouedkniss, Jumia DZ, AliExpress, Temu, Shein, Banggood", sampleStore: "علي إكسبريس", sampleDomain: "aliexpress.com", samplePrice: "4500 DZD" },
   TN: { code: "TN", nameEn: "Tunisia", nameAr: "تونس", currency: "TND", amazonDomain: "amazon.fr", popularStores: "Mytek, Tunisianet, Jumia Tunisia, Scoop Informatique, AliExpress, Temu", sampleStore: "ماي تك", sampleDomain: "mytek.tn", samplePrice: "95 TND" },
@@ -582,6 +582,9 @@ function buildStoreSearchUrl(
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
   const encodedDash = encodeURIComponent(slugDash || "product");
+  const isWomensQuery = /\b(women|woman|womens|women's|ladies|lady|female|dress|dresses|skirt|blouse|heels|handbag|handbags|tote|clutch|makeup|lipstick|mascara|foundation|eyeshadow|skincare|serum|abaya|hijab|lingerie|bikini|maternity)\b|(نسائي|نسائية|للنساء|حريمي|فستان|فساتين|عباية|عبايات|حقيبة\s*يد|مكياج|أحمر\s*شفاه|كعب\s*عالي|تنورة)/i.test(
+    `${cleanedKey} ${searchKey || ""}`
+  );
 
   if (/^amazon\.[a-z.]+$/.test(d)) return `https://www.${d}/s?k=${q}`;
   if (d.includes("amazon")) return `https://www.${meta.amazonDomain}/s?k=${q}`;
@@ -598,6 +601,7 @@ function buildStoreSearchUrl(
       NL: "nl", TR: "tr", AU: "au", CA: "ca", IN: "in", BR: "br", US: "us",
     };
     const sr = samsungRegionMap[meta.code] || "us";
+    if (sr === "tr") return `https://www.samsung.com/tr/search/?searchvalue=${q}`;
     return `https://www.samsung.com/${sr}/aisearch/?searchvalue=${q}`;
   }
   if (d === "lenovo.com" || d.endsWith(".lenovo.com")) {
@@ -633,7 +637,12 @@ function buildStoreSearchUrl(
   }
   if (d.includes("ikea")) {
     const ikeaCc = meta.ikeaRegion || "us";
-    const ikeaLang = isArabic && ["sa", "ae", "kw", "qa", "bh", "om", "eg", "jo"].includes(ikeaCc) ? "ar" : "en";
+    const ikeaNativeLang: Record<string, string> = {
+      fr: "fr", de: "de", es: "es", it: "it", nl: "nl", jp: "ja", ma: "fr",
+    };
+    const ikeaLang = isArabic && ["sa", "ae", "kw", "qa", "bh", "om", "eg", "jo"].includes(ikeaCc)
+      ? "ar"
+      : (ikeaNativeLang[ikeaCc] || "en");
     return `https://www.ikea.com/${ikeaCc}/${ikeaLang}/search/?q=${q}`;
   }
   if (d.includes("niceone")) return `https://niceonesa.com/${isArabic ? "ar" : "en"}/search?q=${q}`;
@@ -642,20 +651,19 @@ function buildStoreSearchUrl(
   if (d.includes("vogacloset")) return `https://vogacloset.com/saudi-arabia/catalogsearch/result/?q=${q}`;
   if (d.includes("stylishop")) return `https://stylishop.com/${meta.code === "AE" ? "ae" : "sa"}/${isArabic ? "ar" : "en"}/search?q=${q}`;
   if (d.includes("levelshoes")) return `https://www.levelshoes.com/catalogsearch/result/?q=${q}`;
-  if (d.includes("namshi")) {
+  if (d.includes("namshi") || d.includes("sivvi")) {
     const slug = meta.code === "AE" ? (isArabic ? "uae-ar" : "uae-en") : (isArabic ? "saudi-ar" : "saudi-en");
     return `https://www.namshi.com/${slug}/search/?q=${q}`;
   }
-  if (d.includes("sivvi")) {
-    const slug = meta.code === "AE" ? (isArabic ? "uae-ar" : "uae-en") : (isArabic ? "saudi-ar" : "saudi-en");
-    return `https://www.sivvi.com/${slug}/search?q=${q}`;
-  }
   if (d.includes("carrefourksa")) return `https://www.carrefourksa.com/mafsau/${isArabic ? "ar" : "en"}/c/search?keyword=${q}`;
   if (d.includes("carrefouruae")) return `https://www.carrefouruae.com/mafuae/${isArabic ? "ar" : "en"}/c/search?keyword=${q}`;
+  if (d.includes("carrefourqatar")) return `https://www.carrefourqatar.com/mafqat/${isArabic ? "ar" : "en"}/c/search?keyword=${q}`;
   if (d.includes("carrefouregypt")) return `https://www.carrefouregypt.com/mafegy/${isArabic ? "ar" : "en"}/c/search?keyword=${q}`;
+  if (d === "carrefour.fr" || d.endsWith(".carrefour.fr")) return `https://www.carrefour.fr/s?q=${q}`;
+  if (d === "carrefour.com.br" || d.endsWith(".carrefour.com.br")) return `https://www.carrefour.com.br/busca/${q}`;
   if (d.includes("carrefour")) return `https://www.${d}/search?q=${q}`;
   if (d.includes("jumia")) return `https://www.${d}/catalog/?q=${q}`;
-  if (d.includes("btech")) return `https://btech.com/${isArabic ? "ar" : "en"}/catalogsearch/result/?q=${q}`;
+  if (d.includes("btech")) return `https://btech.com/${isArabic ? "ar" : "en"}/s?q=${q}`;
   if (d.includes("argos.co.uk")) return `https://www.argos.co.uk/search/${q}/`;
   if (d.includes("currys.co.uk")) return `https://www.currys.co.uk/search?q=${q}`;
   if (d.includes("otto.de")) return `https://www.otto.de/suche/${q}/`;
@@ -666,12 +674,13 @@ function buildStoreSearchUrl(
   if (d.includes("fnac.com")) return `https://www.fnac.com/SearchResult/ResultList.aspx?Search=${q}`;
   if (d.includes("hepsiburada")) return `https://www.hepsiburada.com/ara?q=${q}`;
   if (d.includes("flipkart")) return `https://www.flipkart.com/search?q=${q}`;
-  if (d.includes("mercadolivre") || d.includes("mercadolibre")) return `https://listado.${d}/${encodedDash}`;
+  if (d.includes("mercadolivre")) return `https://lista.${d}/${encodedDash}`;
+  if (d.includes("mercadolibre")) return `https://listado.${d}/${encodedDash}`;
   if (d.includes("iherb")) return `https://www.iherb.com/search?kw=${q}`;
   if (d.includes("target")) return `https://www.target.com/s?searchTerm=${q}`;
   if (d.includes("walmart")) return `https://www.walmart.com/search?q=${q}`;
   if (d.includes("bestbuy.ca")) return `https://www.bestbuy.ca/en-ca/search?search=${q}`;
-  if (d.includes("bestbuy")) return `https://www.bestbuy.com/site/searchpage.jsp?st=${q}`;
+  if (d.includes("bestbuy")) return `https://www.bestbuy.com/site/searchpage.jsp?st=${q}&intl=nosplash`;
   if (d.includes("nordstrom")) return `https://www.nordstrom.com/sr?keyword=${q}`;
   if (d.includes("wayfair")) return `https://www.wayfair.com/keyword.php?keyword=${q}`;
   if (d.includes("trendyol")) return `https://www.trendyol.com/sr?q=${q}`;
@@ -700,7 +709,7 @@ function buildStoreSearchUrl(
   if (d.includes("fragrancex")) return `https://www.fragrancex.com/search/search_results?stext=${q}`;
   if (d.includes("cultbeauty")) return `https://www.cultbeauty.com/search/?q=${q}`;
   if (d.includes("cettire")) return `https://www.cettire.com/search?q=${q}`;
-  if (d.includes("mytheresa")) return `https://www.mytheresa.com/int/en/men/search?q=${q}`;
+  if (d.includes("mytheresa")) return `https://www.mytheresa.com/int/en/${isWomensQuery ? "women" : "men"}/search?q=${q}`;
   if (d.includes("mrporter")) {
     const mpLocale = meta.code === "SA" ? "en-sa" : meta.code === "AE" ? "en-ae" : meta.code === "GB" ? "en-gb" : meta.code === "DE" ? "en-de" : meta.code === "FR" ? "en-fr" : "en-us";
     return `https://www.mrporter.com/${mpLocale}/mens/search/${q}`;
@@ -742,7 +751,7 @@ function buildStoreSearchUrl(
   }
   if (d.includes("etsy")) return `https://www.etsy.com/search?q=${q}`;
   if (d.includes("ashford")) return `https://www.ashford.com/search?q=${q}`;
-  if (d.includes("ssense")) return `https://www.ssense.com/en-us/men?q=${q}`;
+  if (d.includes("ssense")) return `https://www.ssense.com/en-us/${isWomensQuery ? "women" : "men"}?q=${q}`;
   if (d.includes("selfridges")) {
     const sfLocale = meta.code === "GB" ? "GB/en" : meta.code === "SA" ? "SA/en" : meta.code === "AE" ? "AE/en" : meta.code === "DE" ? "DE/en" : "US/en";
     return `https://www.selfridges.com/${sfLocale}/cat/?freeText=${q}`;
@@ -762,8 +771,11 @@ function buildStoreSearchUrl(
   if (d.includes("homecentre")) return `https://www.homecentre.com/${meta.code === "AE" ? "ae" : "sa"}/${isArabic ? "ar" : "en"}/search?q=${q}`;
   if (d.includes("maxfashion")) return `https://www.maxfashion.com/${meta.code === "AE" ? "ae" : "sa"}/${isArabic ? "ar" : "en"}/search?q=${q}`;
   if (d.includes("centrepointstores")) return `https://www.centrepointstores.com/${meta.code === "AE" ? "ae" : "sa"}/${isArabic ? "ar" : "en"}/search?q=${q}`;
-  if (d.includes("faces.sa") || d.includes("faces.ae") || d.includes("faces.com")) return `https://www.${d}/${isArabic ? "ar" : "en"}/search?q=${q}`;
-  if (d.includes("virginmegastore")) return `https://www.${d}/en/search/?text=${q}`;
+  if (d.includes("faces.sa") || d.includes("faces.ae") || d.includes("faces.com")) {
+    const facesDom = meta.code === "AE" || d.includes("faces.ae") ? "faces.ae" : "faces.sa";
+    return `https://www.${facesDom}/${isArabic ? "ar" : "en"}/search?q=${q}`;
+  }
+  if (d.includes("virginmegastore")) return `https://www.virginmegastore.ae/en/search/?text=${q}`;
   if (d.includes("xcite")) return `https://www.xcite.com/search?q=${q}`;
   if (d.includes("luluhypermarket")) {
     const luluCcMap: Record<string, string> = { SA: "sa", AE: "ae", QA: "qa", BH: "bh", OM: "om", KW: "kw", EG: "eg" };
@@ -776,7 +788,7 @@ function buildStoreSearchUrl(
   }
   if (d.includes("yoox")) {
     const yooxMap: Record<string, string> = { SA: "sa", AE: "ae", GB: "gb", DE: "de", FR: "fr", IT: "it", ES: "es" };
-    return `https://www.yoox.com/${yooxMap[meta.code] || "us"}/men/shoponline?textsearch=${q}`;
+    return `https://www.yoox.com/${yooxMap[meta.code] || "us"}/${isWomensQuery ? "women" : "men"}/shoponline?textsearch=${q}`;
   }
   if (d.includes("luisaviaroma")) {
     const lvrMap: Record<string, string> = { GB: "en-gb", DE: "de-de", FR: "fr-fr", IT: "it-it" };
@@ -786,7 +798,7 @@ function buildStoreSearchUrl(
     const loc24 = meta.code === "GB" ? "en-gb" : meta.code === "FR" ? "fr-fr" : meta.code === "DE" ? "de-de" : "en-us";
     return `https://www.24s.com/${loc24}/search?q=${q}`;
   }
-  if (d.includes("harrods")) return `https://www.harrods.com/${meta.code === "GB" ? "en-gb" : "en-us"}/shopping?query=${q}`;
+  if (d.includes("harrods")) return `https://www.harrods.com/${meta.code === "GB" ? "en-gb" : "en-us"}/search?term=${q}`;
   if (d.includes("harveynichols")) return `https://www.harveynichols.com/search/${q}`;
   if (d.includes("saksfifthavenue")) return `https://www.saksfifthavenue.com/search?q=${q}`;
   if (d.includes("revolve")) return `https://www.revolve.com/r/Search.jsp?search=${q}`;
@@ -838,8 +850,7 @@ function buildStoreSearchUrl(
   }
   if (d.includes("ugreen")) return `https://www.ugreen.com/search?q=${q}`;
   if (d.includes("asus")) return `https://www.asus.com/searchresult?searchType=products&searchKey=${q}`;
-  if (d.includes("acer")) return `https://www.acer.com/us-en/search?search=${q}`;
-  if (d.includes("tomtop")) return `https://www.tomtop.com/search/${encodedDash}.html`;
+  if (d.includes("acer")) return `https://store.acer.com/en-us/catalogsearch/result/?q=${q}`;
   if (d.includes("miniinthebox")) return `https://www.miniinthebox.com/index.php?main_page=advanced_search_result&keyword=${q}`;
   if (d.includes("tissotwatches")) {
     const tissotMap: Record<string, string> = { SA: "en-sa", GB: "en-gb", DE: "de-de", FR: "fr-fr", CA: "en-ca" };
@@ -851,12 +862,22 @@ function buildStoreSearchUrl(
     return `https://www.casio.com/${casioCc}/search/?q=${q}`;
   }
   if (d.includes("charleskeith")) {
-    if (meta.code === "SA") return `https://www.charleskeith.sa/${isArabic ? "ar" : "en"}/search?q=${q}`;
-    if (meta.code === "AE") return `https://www.charleskeith.ae/${isArabic ? "ar" : "en"}/search?q=${q}`;
+    if (meta.code === "SA") return `https://www.charleskeith.sa/${isArabic ? "sa" : "sa-en"}/search?q=${q}`;
+    if (meta.code === "AE") return `https://www.charleskeith.ae/${isArabic ? "ae" : "ae-en"}/search?q=${q}`;
     return `https://www.charleskeith.com/search?q=${q}`;
   }
-  if (d.includes("coach")) return `https://www.coach.com/search?q=${q}`;
-  if (d.includes("michaelkors")) return `https://www.michaelkors.com/search/?q=${q}`;
+  if (d.includes("coach")) {
+    if (meta.code === "GB") return `https://uk.coach.com/search?q=${q}`;
+    if (meta.code === "DE") return `https://de.coach.com/search?q=${q}`;
+    if (meta.code === "FR") return `https://fr.coach.com/search?q=${q}`;
+    return `https://www.coach.com/search?q=${q}`;
+  }
+  if (d.includes("michaelkors")) {
+    if (meta.code === "GB") return `https://www.michaelkors.co.uk/search/?q=${q}`;
+    if (meta.code === "DE") return `https://www.michaelkors.de/search/?q=${q}`;
+    if (meta.code === "FR") return `https://www.michaelkors.fr/search/?q=${q}`;
+    return `https://www.michaelkors.com/search/?q=${q}`;
+  }
   if (d === "hm.com" || d.endsWith(".hm.com")) {
     if (meta.code === "SA" || meta.code === "AE" || meta.code === "KW" || meta.code === "EG") {
       return `https://${meta.code.toLowerCase()}.hm.com/${isArabic ? "ar" : "en"}/search?q=${q}`;
@@ -881,20 +902,19 @@ function buildStoreSearchUrl(
     return `https://www.zara.com/${zaraCc}/${zaraLang}/search?searchTerm=${q}`;
   }
   if (d.includes("nahdionline")) return `https://www.nahdionline.com/${isArabic ? "ar" : "en"}-sa/search?query=${q}`;
-  if (d.includes("saco.sa")) return `https://www.saco.sa/${isArabic ? "ar" : "en"}/products-search?q=${q}`;
+  if (d.includes("saco.sa")) return `https://www.saco.sa/${isArabic ? "" : "en/"}products-search?q=${q}`;
   if (d.includes("almanea.sa")) return `https://www.almanea.sa/${isArabic ? "ar" : "en"}/search?q=${q}`;
   if (d.includes("danube.sa")) return `https://danube.sa/search?q=${q}`;
   if (d.includes("panda")) return `https://panda.sa/${isArabic ? "ar" : "en"}/plp?q=${q}`;
   if (d.includes("tvcmall")) return `https://www.tvcmall.com/search?keywords=${q}`;
   if (d.includes("gshopper")) return `https://www.gshopper.com/catalogsearch/result/?q=${q}`;
-  if (d.includes("zaful")) return `https://www.zaful.com/s/${encodedDash}.html`;
   if (d === "mi.com" || d.endsWith(".mi.com")) return `https://www.mi.com/global/search?keyword=${q}`;
   if (d.includes("costco")) return `https://www.costco.com/s?keyword=${q}`;
   if (d === "apple.com" || d.endsWith(".apple.com")) {
     const appleLoc = meta.code === "SA" ? "sa-en" : meta.code === "AE" ? "ae" : meta.code === "GB" ? "uk" : "us";
     return `https://www.apple.com/${appleLoc}/search/${q}?src=serp`;
   }
-  if (d === "sony.com" || d.endsWith(".sony.com")) return `https://electronics.sony.com/search?q=${q}`;
+  if (d === "sony.com" || d.endsWith(".sony.com")) return `https://electronics.sony.com/search/${q}`;
   // Never fall back to a bare store homepage: all unknown merchants are pre-verified against /search?q= deep links
   return `https://www.${d}/search?q=${q}`;
 }
@@ -947,17 +967,18 @@ function resolveStoreDomain(store: string, aiDomain?: string, countryCode: strin
   if (s.includes("apple") || s.includes("آبل") || s.includes("ابل")) return "apple.com";
   if (s.includes("samsung") || s.includes("سامسونج") || s.includes("سامسونغ")) return "samsung.com";
   if (s.includes("anker") || s.includes("أنكر") || s.includes("انكر")) return "anker.com";
-  if (s.includes("carrefour") || s.includes("كارفور")) return meta.carrefourDomain || "carrefour.com";
+  if (s.includes("carrefour") || s.includes("كارفور")) {
+    return meta.carrefourDomain || (meta.code === "FR" ? "carrefour.fr" : meta.code === "BR" ? "carrefour.com.br" : "carrefouruae.com");
+  }
   if (s.includes("lulu") || s.includes("لولو")) return "luluhypermarket.com";
   if (s.includes("geekbuying") || s.includes("جيك باينج") || s.includes("جيكباينج")) return "geekbuying.com";
   if (s.includes("newegg") || s.includes("نيوايج") || s.includes("نيو إيغ")) return meta.code === "CA" ? "newegg.ca" : "newegg.com";
   if (s.includes("bhphoto") || s.includes("b&h") || s.includes("بي آند إتش")) return "bhphotovideo.com";
   if (s.includes("asos") || s.includes("اسوس") || s.includes("أسوس")) return "asos.com";
   if (s.includes("myprotein") || s.includes("ماي بروتين")) return "myprotein.com";
-  if (s.includes("zaful") || s.includes("زافول")) return "zaful.com";
+  if (s.includes("zaful") || s.includes("زافول")) return "";
   if (s.includes("ikea") || s.includes("ايكيا") || s.includes("إيكيا")) return "ikea.com";
-  if (s.includes("namshi") || s.includes("نمشي")) return "namshi.com";
-  if (s.includes("sivvi") || s.includes("سيفي")) return "sivvi.com";
+  if (s.includes("namshi") || s.includes("نمشي") || s.includes("sivvi") || s.includes("سيفي")) return "namshi.com";
   if (s.includes("niceone") || s.includes("nice one") || s.includes("نايس ون")) return "niceonesa.com";
   if (s.includes("target") || s.includes("تارجت") || s.includes("تارغت")) return "target.com";
   if (s.includes("iherb") || s.includes("آي هيرب") || s.includes("اي هيرب")) return "iherb.com";
@@ -967,7 +988,7 @@ function resolveStoreDomain(store: string, aiDomain?: string, countryCode: strin
   if (s.includes("adidas") || s.includes("أديداس") || s.includes("اديداس")) return "adidas.com";
   if (s.includes("decathlon") || s.includes("ديكاتلون")) return meta.code === "SA" ? "decathlon.com.sa" : (meta.code === "AE" ? "decathlon.ae" : "decathlon.com");
   if (s.includes("centrepoint") || s.includes("سنتربوينت")) return "centrepointstores.com";
-  if (s.includes("virgin") || s.includes("فيرجن")) return "virginmegastore.sa";
+  if (s.includes("virgin") || s.includes("فيرجن")) return "virginmegastore.ae";
   if (s.includes("xcite") || s.includes("اكسايت") || s.includes("إكسايت")) return "xcite.com";
   if (s.includes("goldenscent") || s.includes("قولدن سنت") || s.includes("جولدن سنت")) return "goldenscent.com";
   if (s.includes("styli") || s.includes("ستايلي")) return "stylishop.com";
@@ -1040,7 +1061,7 @@ function resolveStoreDomain(store: string, aiDomain?: string, countryCode: strin
   if (s.includes("ugreen")) return "ugreen.com";
   if (s.includes("asus") || s.includes("أسوس")) return "asus.com";
   if (s.includes("acer") || s.includes("أيسر")) return "acer.com";
-  if (s.includes("tomtop")) return "tomtop.com";
+  if (s.includes("tomtop")) return "";
   if (s.includes("tissot") || s.includes("تيسو")) return "tissotwatches.com";
   if (s.includes("citizen") || s.includes("سيتيزن")) return "citizenwatch.com";
   if (s.includes("casio") || s.includes("كاسيو")) return "casio.com";
