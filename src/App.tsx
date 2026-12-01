@@ -3110,9 +3110,9 @@ export default function App() {
 
       if (!isRateLimitHit && !error?.isAuthRedirect) {
         if (cleanErrMsg.toLowerCase().includes("api key") || cleanErrMsg.toLowerCase().includes("not configured")) {
-          userNotice = currentLang === "العربية" 
-            ? "تنبيه: لم يتم العثور على مفتاح الذكاء الاصطناعي على السيرفر. يرجى التأكد من ضبط المفتاح في المتغيرات البيئية."
-            : "Notice: AI API Key is not configured. Please set an API key in your environment settings.";
+          userNotice = currentLang === "العربية"
+            ? "خدمة البحث غير متاحة مؤقتاً. يرجى المحاولة لاحقاً."
+            : "Search service is temporarily unavailable. Please try again later.";
         } else if (!isTimeoutOrServerErr && cleanErrMsg && !cleanErrMsg.includes("404") && cleanErrMsg.length < 120) {
           userNotice = `${userNotice} (${cleanErrMsg})`;
         }
@@ -3644,6 +3644,15 @@ export default function App() {
                             const exactMatches = alternatives.filter((item: ProductAlternative) => item.matchType === "exact");
                             const similarAlternatives = alternatives.filter((item: ProductAlternative) => item.matchType !== "exact");
                             const hasHybridSplit = exactMatches.length > 0 && similarAlternatives.length > 0;
+                            const allExplicitAlternative =
+                              alternatives.length > 0 &&
+                              alternatives.every((item: ProductAlternative) => item.matchType === "alternative");
+                            const singleSectionTitle =
+                              exactMatches.length > 0 && similarAlternatives.length === 0
+                                ? (currentLang === "العربية" ? "المنتج المطلوب في المتاجر" : "Direct Store Matches")
+                                : allExplicitAlternative
+                                  ? (currentLang === "العربية" ? "بدائل حقيقية مشابهة وأوفر" : "Cheaper Similar Alternatives")
+                                  : (currentLang === "العربية" ? "الخيارات المقترحة" : "Suggested Options");
 
                             return (
                               <>
@@ -3668,7 +3677,7 @@ export default function App() {
                                 ) : (
                                   renderCards(
                                     alternatives,
-                                    currentLang === "العربية" ? "الخيارات المقترحة" : "Suggested Options",
+                                    singleSectionTitle,
                                     exactMatches.length > 0 && similarAlternatives.length === 0
                                   )
                                 )}

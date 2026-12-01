@@ -606,11 +606,7 @@ export async function resolveTakeadsUrls(
         if (response.status === 401 || response.status === 403) {
           if (!hasLoggedAuthWarning) {
             hasLoggedAuthWarning = true;
-            console.warn(
-              "[Takeads] Authentication failed (HTTP " +
-                response.status +
-                "). Ensure TAKEADS_PUBLIC_KEY is set to your Platform API Public Key (from Platform settings -> Platform API)."
-            );
+            console.warn(`[Takeads] Authentication failed (HTTP ${response.status}).`);
           }
           authError = true;
           return;
@@ -2127,9 +2123,83 @@ const CROSS_BORDER_DROPSHIPPERS = new Set([
   "alibaba.com",
 ]);
 
+export type SearchMode = "auto" | "alternatives" | "exact";
+
+export interface TakeadsSearchOptions {
+  searchMode?: SearchMode;
+  aiInstructions?: string;
+}
+
+const EXCLUSION_CLAUSE_RE =
+  /(?:بدون|من\s*غير|غير|باستثناء|عدا|ماعدا|لا\s*تظهر|لا\s*تجيب|استبعد|ابعد|مو|مش|تجنب|without|exclude|excluding|except|avoid|skip|not\s+from|no\s+brand)\s+([^،,.\n;!?؟]{1,80})/giu;
+
+const STORE_EXCLUSION_PATTERNS: Array<{ domains: string[]; pattern: RegExp }> = [
+  { domains: ["amazon.com", "amazon.sa", "amazon.ae", "amazon.eg", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.es", "amazon.it", "amazon.nl", "amazon.pl", "amazon.se", "amazon.ca", "amazon.com.mx", "amazon.com.br", "amazon.com.tr", "amazon.in", "amazon.co.jp", "amazon.com.au"], pattern: /(?:amazon|أمازون|امازون)/i },
+  { domains: ["noon.com"], pattern: /(?:noon|نون)/i },
+  { domains: ["aliexpress.com"], pattern: /(?:aliexpress|علي\s*اكسبرس|علي\s*إكسبريس)/i },
+  { domains: ["temu.com"], pattern: /(?:temu|تيمو)/i },
+  { domains: ["shein.com"], pattern: /(?:shein|شي\s*ان|شي\s*إن)/i },
+  { domains: ["ebay.com", "ebay.co.uk", "ebay.de", "ebay.fr", "ebay.es", "ebay.it", "ebay.ca", "ebay.com.au"], pattern: /(?:ebay|ايباي|إيباي)/i },
+  { domains: ["namshi.com"], pattern: /(?:namshi|نمشي)/i },
+  { domains: ["jarir.com"], pattern: /(?:jarir|جرير)/i },
+  { domains: ["extra.com"], pattern: /(?:extra|اكسترا|إكسترا)/i },
+  { domains: ["trendyol.com"], pattern: /(?:trendyol|ترينديول)/i },
+  { domains: ["asos.com"], pattern: /(?:asos|اسوس|أسوس)/i },
+  { domains: ["walmart.com", "walmart.ca", "walmart.com.mx"], pattern: /(?:walmart|والمارت|وول\s*مارت)/i },
+  { domains: ["target.com"], pattern: /(?:target|تارجت|تارغت)/i },
+  { domains: ["bestbuy.com", "bestbuy.ca"], pattern: /(?:best\s*buy|bestbuy|بيست\s*باي|بست\s*باي)/i },
+];
+
+function extractUserBrandAndStoreExclusions(combinedQuery: string): {
+  excludedDomains: Set<string>;
+  excludedBrandRoots: Set<string>;
+  textWithoutExclusions: string;
+} {
+  const excludedDomains = new Set<string>();
+  const excludedBrandRoots = new Set<string>();
+  let textWithoutExclusions = combinedQuery || "";
+
+  const matches = Array.from((combinedQuery || "").matchAll(EXCLUSION_CLAUSE_RE));
+  for (const m of matches) {
+    const clause = (m[1] || "").trim();
+    if (!clause) continue;
+
+    let matchedAnyBrandOrStore = false;
+    for (const [dom, rx] of Object.entries(SINGLE_BRAND_DIRECT_STORE_REGEXES)) {
+      if (rx.test(clause)) {
+        excludedDomains.add(dom);
+        const root = extractBrandRootLabel(dom);
+        if (root && root.length >= 3) excludedBrandRoots.add(root);
+        matchedAnyBrandOrStore = true;
+      }
+    }
+    for (const entry of STORE_EXCLUSION_PATTERNS) {
+      if (entry.pattern.test(clause)) {
+        for (const d of entry.domains) {
+          excludedDomains.add(d);
+          const root = extractBrandRootLabel(d);
+          if (root && root.length >= 3) excludedBrandRoots.add(root);
+        }
+        matchedAnyBrandOrStore = true;
+      }
+    }
+
+    if (matchedAnyBrandOrStore) {
+      textWithoutExclusions = textWithoutExclusions.replace(m[0], " ");
+    }
+  }
+
+  return {
+    excludedDomains,
+    excludedBrandRoots,
+    textWithoutExclusions: textWithoutExclusions.replace(/\s+/g, " ").trim(),
+  };
+}
+
 function detectExplicitBrandMentions(combinedQuery: string): {
   matchedDirectDomains: Set<string>;
   anyExplicitBrandMentioned: boolean;
+  explicitOnlyIntent: boolean;
 } {
   const matchedDirectDomains = new Set<string>();
   for (const [dom, rx] of Object.entries(SINGLE_BRAND_DIRECT_STORE_REGEXES)) {
@@ -2160,7 +2230,9 @@ function detectExplicitBrandMentions(combinedQuery: string): {
   }
   const anyExplicitBrandMentioned =
     matchedDirectDomains.size > 0 || COMPETITOR_ONLY_BRAND_RE.test(combinedQuery);
-  return { matchedDirectDomains, anyExplicitBrandMentioned };
+  const explicitOnlyIntent =
+    /(?:نفس\s*الماركة|فقط\s*من|من\s*نفس\s*الشركة|الأصلي\s*فقط|الاصلي\s*فقط|only\s+from|same\s+brand\s+only|exact\s+brand\s+only)/i.test(combinedQuery);
+  return { matchedDirectDomains, anyExplicitBrandMentioned, explicitOnlyIntent };
 }
 
 function escapeRegExp(str: string): string {
@@ -2190,8 +2262,10 @@ function evaluateMerchantForQuery(
   allowedTags: Set<string>,
   hasDetectedVertical: boolean,
   queryMentionsNonRetail: boolean,
-  brandCtx: { matchedDirectDomains: Set<string>; anyExplicitBrandMentioned: boolean },
-  isBulkyVertical: boolean
+  brandCtx: { matchedDirectDomains: Set<string>; anyExplicitBrandMentioned: boolean; explicitOnlyIntent: boolean },
+  isBulkyVertical: boolean,
+  searchMode: SearchMode = "auto",
+  exclusions: { excludedDomains: Set<string>; excludedBrandRoots: Set<string> } = { excludedDomains: new Set(), excludedBrandRoots: new Set() }
 ): ScoredMerchant | null {
   const cc = countryCode.toUpperCase();
   const catText = merchant.categories.join(" ");
@@ -2199,6 +2273,15 @@ function evaluateMerchantForQuery(
   const fullHay = `${structuredHay} ${merchant.description}`.toLowerCase();
   // Match category tags strictly against structured categories + store name/domain (only fall back to description if categories are empty)
   const tagSearchHay = merchant.categories.length > 0 ? structuredHay : fullHay;
+
+  // Respect explicit user brand/store exclusions
+  const brandRoot = extractBrandRootLabel(merchant.domain);
+  if (
+    exclusions.excludedDomains.has(merchant.domain) ||
+    (brandRoot && exclusions.excludedBrandRoots.has(brandRoot))
+  ) {
+    return null;
+  }
 
   // Filter out non-shopping services (VPN, hosting, hotels, airlines, finance, gambling) from /v2/merchant
   if (!queryMentionsNonRetail && merchant.source === "merchant-api" && !MAJOR_RETAIL_DOMAINS.has(merchant.domain)) {
@@ -2223,7 +2306,6 @@ function evaluateMerchantForQuery(
 
   let hasBrandTokenMatch = brandCtx.matchedDirectDomains.has(merchant.domain);
   const lowerName = merchant.name.toLowerCase();
-  const brandRoot = extractBrandRootLabel(merchant.domain);
   const domainFirstLabel = merchant.domain.split(".")[0].toLowerCase();
   for (const tok of tokens) {
     const isExactNonAmbiguousBrandToken =
@@ -2231,14 +2313,14 @@ function evaluateMerchantForQuery(
       !AMBIGUOUS_STORE_TOKENS.has(tok) &&
       (brandRoot === tok || domainFirstLabel === tok || lowerName === tok);
     if (isExactNonAmbiguousBrandToken) {
-      score += 65;
+      score += searchMode === "alternatives" ? 15 : 65;
       hasBrandTokenMatch = true;
     } else if (fullHay.includes(tok)) {
       score += 18;
     }
   }
   if (brandCtx.matchedDirectDomains.has(merchant.domain)) {
-    score += 90;
+    score += searchMode === "alternatives" ? 10 : searchMode === "exact" ? 110 : 60;
   }
 
   const isSingleBrandDirect = Object.prototype.hasOwnProperty.call(
@@ -2246,9 +2328,13 @@ function evaluateMerchantForQuery(
     merchant.domain
   );
 
-  // Competing brand exclusion: if the user named ANY explicit brand, a competing single-brand official store
-  // MUST NOT be returned as compatible!
+  // Competing brand exclusion:
+  // ONLY exclude competing single-brand stores when the user explicitly wants exact/same-brand-only matches!
+  // In "auto" or "alternatives" mode, competing single-brand stores in the SAME vertical MUST stay eligible
+  // so users searching e.g. "Nike Air Force 1" or "iPhone" receive real Adidas/Puma/Samsung alternatives.
+  const restrictToExactBrand = searchMode === "exact" || brandCtx.explicitOnlyIntent;
   const isCompetingBrandConflict =
+    restrictToExactBrand &&
     isSingleBrandDirect &&
     brandCtx.anyExplicitBrandMentioned &&
     !brandCtx.matchedDirectDomains.has(merchant.domain) &&
@@ -2299,8 +2385,13 @@ function evaluateMerchantForQuery(
   } else if (!isSingleBrandDirect && matchedTagCount > 0) {
     score += merchant.countryCodes.includes(cc) ? 40 : 30;
   } else if (isSingleBrandDirect && !hasBrandTokenMatch) {
-    // De-prioritize single-brand direct stores when the user searched a generic category without naming that brand
-    score -= 28;
+    if (searchMode !== "exact" && brandCtx.anyExplicitBrandMentioned && matchedTagCount > 0) {
+      // Boost competing direct brands in the same vertical when looking for alternatives
+      score += 22;
+    } else {
+      // Mildly de-prioritize single-brand direct stores when user searched a generic category without naming that brand
+      score -= 12;
+    }
   }
 
   if (merchant.hasVerifiedCommission) {
@@ -2406,9 +2497,12 @@ export async function buildTakeadsGroundingContext(
   countryCode: string,
   queryText: string,
   extraContextText: string = "",
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options?: TakeadsSearchOptions
 ): Promise<TakeadsGroundingContext> {
   const cc = (countryCode || "US").toUpperCase();
+  const searchMode: SearchMode = options?.searchMode || "auto";
+  const aiInstructions = (options?.aiInstructions || "").trim();
 
   const emptyResult = (errorCode: TakeadsGroundingContext["errorCode"]): TakeadsGroundingContext => ({
     ok: false,
@@ -2448,7 +2542,9 @@ export async function buildTakeadsGroundingContext(
     return emptyResult("CATALOG_EMPTY");
   }
 
-  const combinedQuery = `${queryText} ${extraContextText}`.trim();
+  const rawCombinedQuery = `${queryText} ${extraContextText} ${aiInstructions}`.trim();
+  const exclusions = extractUserBrandAndStoreExclusions(rawCombinedQuery);
+  const combinedQuery = exclusions.textWithoutExclusions || `${queryText} ${extraContextText}`.trim();
   const tokens = extractSearchTokens(combinedQuery);
   const matchedVerticals = detectProductVerticals(combinedQuery);
   const hasDetectedVertical = matchedVerticals.length > 0;
@@ -2492,7 +2588,9 @@ export async function buildTakeadsGroundingContext(
       hasDetectedVertical,
       queryMentionsNonRetail,
       brandCtx,
-      isBulkyVertical
+      isBulkyVertical,
+      searchMode,
+      exclusions
     );
     if (ev) {
       evaluated.push(ev);
@@ -2682,6 +2780,7 @@ export async function enforceTakeadsGroundedAlternatives<
     sourceType?: "live_web" | "curated";
     isDirectProduct?: boolean;
     hasRealPrice?: boolean;
+    matchType?: "exact" | "alternative";
   }
 >(
   items: T[],
