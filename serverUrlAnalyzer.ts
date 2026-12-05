@@ -205,13 +205,21 @@ export function isPrivateOrReservedIp(ip: string): boolean {
       return isPrivateOrReservedIPv4(ipv4);
     }
 
-    // Unique local (fc00::/7), link-local (fe80::/10), multicast (ff00::/8), documentation (2001:db8::/32)
+    // Block expanded IPv4-mapped forms such as 0:0:0:0:0:ffff:127.0.0.1
+    const expandedV4Mapped = clean.match(/^(?:0{1,4}:){5}ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i);
+    if (expandedV4Mapped) {
+      return isPrivateOrReservedIPv4(expandedV4Mapped[1]);
+    }
+
+    // Unique local (fc00::/7), link-local (fe80::/10), multicast (ff00::/8),
+    // documentation (2001:db8::/32), NAT64 (64:ff9b::/96), discard-only (100::/64), 6to4 (2002::/16)
     const firstHextetMatch = clean.match(/^([0-9a-f]{1,4}):/i);
     if (firstHextetMatch) {
       const first = Number.parseInt(firstHextetMatch[1], 16);
       if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7
       if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10
       if ((first & 0xff00) === 0xff00) return true; // ff00::/8
+      if (first === 0x0064 || first === 0x0100 || first === 0x2002) return true;
       if (clean.startsWith("2001:db8:") || clean.startsWith("2001:0db8:")) return true;
     }
 
@@ -714,14 +722,23 @@ export function pinnedSingleHopGet(
       }
 
       const enc = String(res.headers["content-encoding"] || "").toLowerCase();
-      let stream: NodeJS.ReadableStream = res;
+      let decompressor: zlib.Gunzip | zlib.Inflate | zlib.BrotliDecompress | null = null;
       if (enc === "gzip") {
-        stream = res.pipe(zlib.createGunzip());
+        decompressor = zlib.createGunzip();
       } else if (enc === "deflate") {
-        stream = res.pipe(zlib.createInflate());
+        decompressor = zlib.createInflate();
       } else if (enc === "br") {
-        stream = res.pipe(zlib.createBrotliDecompress());
+        decompressor = zlib.createBrotliDecompress();
       }
+      const stream: NodeJS.ReadableStream = decompressor ? res.pipe(decompressor) : res;
+
+      const cleanupStreams = () => {
+        if (decompressor) {
+          res.unpipe(decompressor);
+          decompressor.destroy();
+        }
+        res.destroy();
+      };
 
       const chunks: Buffer[] = [];
       let totalBytes = 0;
@@ -730,7 +747,7 @@ export function pinnedSingleHopGet(
         const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
         const remaining = maxBytes - totalBytes;
         if (remaining <= 0) {
-          res.destroy();
+          cleanupStreams();
           finish(null, { statusCode, location: "", contentType, html: Buffer.concat(chunks).toString("utf8") });
           return;
         }
@@ -738,7 +755,7 @@ export function pinnedSingleHopGet(
         chunks.push(slice);
         totalBytes += slice.length;
         if (totalBytes >= maxBytes) {
-          res.destroy();
+          cleanupStreams();
           finish(null, { statusCode, location: "", contentType, html: Buffer.concat(chunks).toString("utf8") });
         }
       });
@@ -748,8 +765,16 @@ export function pinnedSingleHopGet(
       });
 
       stream.on("error", () => {
+        cleanupStreams();
         finish(null, { statusCode, location: "", contentType, html: Buffer.concat(chunks).toString("utf8") });
       });
+
+      if (stream !== res) {
+        res.on("error", () => {
+          cleanupStreams();
+          finish(null, { statusCode, location: "", contentType, html: Buffer.concat(chunks).toString("utf8") });
+        });
+      }
     });
 
     const onAbort = () => {

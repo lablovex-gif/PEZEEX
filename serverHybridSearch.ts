@@ -469,7 +469,8 @@ export async function verifyDirectProductUrlHealth(
       return { valid: false, finalUrl: "" };
     }
 
-    return { valid: corroboratedByGrounding && isLikelyDirectProductPageUrl(currentUrl), finalUrl: currentUrl };
+    // Exceeded maximum redirect hops without reaching a verified 2xx destination
+    return { valid: false, finalUrl: "" };
   } catch {
     // Timeout or network hiccup: trust ONLY if URL was directly corroborated by a search engine grounding chunk AND passes strict product check
     if (corroboratedByGrounding && isLikelyDirectProductPageUrl(clean)) {
@@ -934,6 +935,7 @@ async function runExternalSearchEngine(
       requests.push(
         fetch("https://google.serper.dev/shopping", {
           method: "POST",
+          redirect: "error",
           headers: {
             "X-API-KEY": serperKey,
             "Content-Type": "application/json",
@@ -968,6 +970,7 @@ async function runExternalSearchEngine(
         requests.push(
           fetch("https://google.serper.dev/search", {
             method: "POST",
+            redirect: "error",
             headers: {
               "X-API-KEY": serperKey,
               "Content-Type": "application/json",
@@ -1012,6 +1015,7 @@ async function runExternalSearchEngine(
     try {
       const resp = await fetch("https://api.tavily.com/search", {
         method: "POST",
+        redirect: "error",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           api_key: tavilyKey,
@@ -1044,6 +1048,7 @@ async function runExternalSearchEngine(
       const siteClause = topDomains.slice(0, 6).map((d) => `site:${d}`).join(" OR ");
       const url = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(`${baseQuery} (${siteClause})`)}&country=${encodeURIComponent(deps.countryMeta.code)}&count=15`;
       const resp = await fetch(url, {
+        redirect: "error",
         headers: {
           Accept: "application/json",
           "X-Subscription-Token": braveKey,
@@ -1070,7 +1075,7 @@ async function runExternalSearchEngine(
     const { signal: reqSignal, cleanup } = makeAbort();
     try {
       const url = `https://serpapi.com/search.json?engine=google_shopping&q=${encodeURIComponent(baseQuery)}&gl=${encodeURIComponent(ccLower)}&hl=${isArabic ? "ar" : "en"}&api_key=${encodeURIComponent(serpApiKey)}`;
-      const resp = await fetch(url, { signal: reqSignal });
+      const resp = await fetch(url, { redirect: "error", signal: reqSignal });
       if (resp.ok) {
         const data: any = await resp.json();
         const shopping = Array.isArray(data?.shopping_results) ? data.shopping_results : [];

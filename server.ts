@@ -52,12 +52,15 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 const BLOCKED_STATIC_FILE_PATTERN =
-  /(?:^|\/)(?:\.env(?:\.[^/]+)?|\.keys|keys\.txt|\.ht(?:access|passwd)|\.git(?:\/|$)|\.aistudio(?:\/|$)|config(?:\.example)?\.php|server(?:AgentReady|HybridSearch|Takeads|UrlAnalyzer)?\.(?:ts|cjs|js|map)|package(?:-lock)?\.json|composer\.(?:json|lock)|bun\.lock|components\.json|metadata\.json|tsconfig\.json|vite\.config\.ts|download_logos\.ts|updateTranslations\.js|test-litb\.js|add-reddit\.cjs|scripts(?:\/|$))|\.(?:php|map|cjs|log|bak|sql|sh|orig|swp)(?:\/|$)/i;
+  /(?:^|\/)(?:\.env(?:\.[^/]+)?|\.keys|keys\.txt|\.ht(?:access|passwd)|\.git(?:\/|$)|\.aistudio(?:\/|$)|config(?:\.example)?\.php|server(?:AgentReady|HybridSearch|Takeads|UrlAnalyzer)?\.(?:ts|cjs|js|map)|package(?:-lock)?\.json|composer\.(?:json|lock)|bun\.lock|components\.json|metadata\.json|tsconfig\.json|vite\.config\.ts|walkthrough\.md|README\.md|Dockerfile|docker-compose(?:\.[^/]+)?|download_logos\.ts|updateTranslations\.js|test-litb\.js|add-reddit\.cjs|scripts(?:\/|$))|\.(?:php|map|cjs|log|bak|sql|sh|orig|swp|pem|key|crt|p12|pfx|yml|yaml|toml|ini|conf)(?:\/|$)/i;
+
+const WORKSPACE_SRC_PREFIX = path.resolve(process.cwd(), "src") + path.sep;
+const WORKSPACE_MODULES_PREFIX = path.resolve(process.cwd(), "node_modules") + path.sep;
 
 // Security headers and sensitive-path protection for all responses
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "origin");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   res.setHeader("X-Permitted-Cross-Domain-Policies", "none");
@@ -87,6 +90,17 @@ app.use((req, res, next) => {
     return res.status(404).end();
   }
 
+  // Confine Vite dev /@fs/ requests strictly to src/ and node_modules/ inside workspace
+  if (rawPath.startsWith("/@fs/") || decodedPath.startsWith("/@fs/")) {
+    const fsTarget = path.resolve(decodedPath.slice(4));
+    const allowedDevFs =
+      fsTarget.startsWith(WORKSPACE_SRC_PREFIX) ||
+      fsTarget.startsWith(WORKSPACE_MODULES_PREFIX);
+    if (!allowedDevFs || BLOCKED_STATIC_FILE_PATTERN.test(fsTarget)) {
+      return res.status(404).end();
+    }
+  }
+
   if (req.path.startsWith("/api/")) {
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Cache-Control", "no-store");
@@ -94,12 +108,13 @@ app.use((req, res, next) => {
     res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
   } else {
     const isProd = process.env.NODE_ENV === "production";
+    const clarityScriptSrc = "'sha256-E4fderBwVwZL/Uvey/S/q2IMiGzY92RaZIb/WJE1VuM=' https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms";
     const scriptSrc = isProd
-      ? "'self' https://convertlink.com https://*.convertlink.com https://www.googletagmanager.com"
-      : "'self' 'unsafe-inline' 'unsafe-eval' https://convertlink.com https://*.convertlink.com https://www.googletagmanager.com";
+      ? `'self' https://convertlink.com https://*.convertlink.com https://www.googletagmanager.com ${clarityScriptSrc}`
+      : `'self' 'unsafe-inline' 'unsafe-eval' https://convertlink.com https://*.convertlink.com https://www.googletagmanager.com ${clarityScriptSrc}`;
     res.setHeader(
       "Content-Security-Policy",
-      `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://www.google.com https://icons.duckduckgo.com https://*.gstatic.com data: blob:; connect-src 'self' https://get.geojs.io https://convertlink.com https://*.convertlink.com; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com`
+      `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://www.google.com https://icons.duckduckgo.com https://*.gstatic.com https://*.clarity.ms https://c.bing.com data: blob:; connect-src 'self' https://get.geojs.io https://convertlink.com https://*.convertlink.com https://*.clarity.ms https://c.bing.com; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com`
     );
   }
   next();
@@ -369,7 +384,7 @@ async function fetchWithTimeout(url: string, options: RequestInit, ms: number): 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    return await fetch(url, { redirect: "error", ...options, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -2102,6 +2117,7 @@ function getAIRunners(): AIRunner[] {
     const geminiModels = [...GEMINI_CANDIDATE_MODELS];
     if (
       env.GEMINI_MODEL &&
+      /^[a-zA-Z0-9._-]{2,80}$/.test(env.GEMINI_MODEL) &&
       env.GEMINI_MODEL.startsWith("gemini-") &&
       !env.GEMINI_MODEL.startsWith("gemini-1.5") &&
       !env.GEMINI_MODEL.startsWith("gemini-2.0") &&
@@ -2434,7 +2450,8 @@ function getAIRunners(): AIRunner[] {
         ...collectEnvKeys(env, ["OPENAI_API_KEY"]),
       ])
     );
-    const customModel = env.AI_MODEL || env.OPENAI_MODEL;
+    const rawCustomModel = (env.AI_MODEL || env.OPENAI_MODEL || "").trim();
+    const customModel = /^[a-zA-Z0-9._\/:-]{2,100}$/.test(rawCustomModel) ? rawCustomModel : "";
     const isDahlEndpoint = endpoint.includes("dahl.global");
     const defaultCandidates = isDahlEndpoint
       ? ["deepseek-ai/DeepSeek-V4-Flash-0731", "MiniMaxAI/MiniMax-M2.7"]
@@ -2999,6 +3016,7 @@ function getGeminiModelsForHybrid(): string[] {
   const geminiModels = [...GEMINI_CANDIDATE_MODELS];
   if (
     env.GEMINI_MODEL &&
+    /^[a-zA-Z0-9._-]{2,80}$/.test(env.GEMINI_MODEL) &&
     env.GEMINI_MODEL.startsWith("gemini-") &&
     !env.GEMINI_MODEL.startsWith("gemini-1.5") &&
     !env.GEMINI_MODEL.startsWith("gemini-2.0") &&

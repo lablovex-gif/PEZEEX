@@ -162,8 +162,16 @@ function isPrivateOrReservedIpPhp($ip) {
         }
     } elseif (preg_match('/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i', $clean, $m)) {
         return isPrivateOrReservedIpPhp($m[1]);
-    } elseif (strpos($clean, '::') === 0 || preg_match('/^(fc|fd|fe[89ab]|ff)/i', $clean)) {
+    } elseif (preg_match('/^(?:0{1,4}:){5}ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i', $clean, $m)) {
+        return isPrivateOrReservedIpPhp($m[1]);
+    } elseif (strpos($clean, '::') === 0 || preg_match('/^(fc|fd|fe[89ab]|ff|0?0?64:ff9b:|0?100:|2002:|2001:0?db8:)/i', $clean)) {
         return true;
+    } elseif (function_exists('inet_pton') && ($bin = @inet_pton($clean)) !== false && strlen($bin) === 16) {
+        // Check 12-byte ::ffff:0:0/96 IPv4-mapped IPv6 prefix in binary canonical form
+        if (substr($bin, 0, 12) === "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff") {
+            $v4 = long2ip(unpack('N', substr($bin, 12, 4))[1]);
+            return isPrivateOrReservedIpPhp($v4);
+        }
     }
     return false;
 }
@@ -605,12 +613,25 @@ function detectAIConfigsPhp() {
         }
     }
 
-    $env = array_merge($env, $_SERVER ?? [], $_ENV ?? []);
+    $isUntrustedRequestServerKey = function ($keyName) {
+        return (bool)preg_match('/^(?:REDIRECT_)*(?:HTTP_|CONTENT_|REMOTE_|REQUEST_|SERVER_|SCRIPT_|DOCUMENT_|QUERY_STRING$|PATH_|PHP_AUTH_|PHP_SELF$|GATEWAY_INTERFACE$|ORIG_PATH_)/i', (string)$keyName);
+    };
+
+    if (is_array($_SERVER ?? null)) {
+        foreach ($_SERVER as $sk => $sv) {
+            if (!$isUntrustedRequestServerKey($sk)) {
+                $env[$sk] = $sv;
+            }
+        }
+    }
+    if (is_array($_ENV ?? null)) {
+        $env = array_merge($env, $_ENV);
+    }
 
     foreach ($env as $k => $v) {
         if (is_string($v) && strpos($k, 'REDIRECT_') === 0) {
             $unprefixed = preg_replace('/^(REDIRECT_)+/', '', $k);
-            if (!empty($unprefixed) && !isset($env[$unprefixed])) {
+            if (!empty($unprefixed) && !$isUntrustedRequestServerKey($unprefixed) && !isset($env[$unprefixed])) {
                 $env[$unprefixed] = $v;
             }
         }
@@ -694,6 +715,16 @@ function detectAIConfigsPhp() {
         'subId' => substr($takeadsSubId, 0, 64)
     ];
 
+    if (!empty($customBaseUrl) && !isSafeUpstreamEndpointPhp($customBaseUrl, false)) {
+        $customBaseUrl = null;
+    }
+    if (!empty($customModel) && !preg_match('/^[a-zA-Z0-9._\/:-]{2,100}$/', $customModel)) {
+        $customModel = null;
+    }
+    if (!empty($geminiModel) && !preg_match('/^[a-zA-Z0-9._-]{2,80}$/', $geminiModel)) {
+        $geminiModel = null;
+    }
+
     $systemVars = [
         'PATH', 'PWD', 'HOME', 'SHELL', 'USER', 'HOSTNAME', 'PORT', 'NODE_ENV', 'TERM', 'SHLVL', '_', 'LANG',
         'DOCUMENT_ROOT', 'SERVER_SOFTWARE', 'SERVER_NAME', 'SERVER_ADDR', 'SERVER_PORT', 'REMOTE_ADDR',
@@ -726,7 +757,7 @@ function detectAIConfigsPhp() {
 
     foreach ($env as $k => $v) {
         $kUpper = strtoupper($k);
-        if (in_array($kUpper, $systemVars, true)) continue;
+        if (in_array($kUpper, $systemVars, true) || $isUntrustedRequestServerKey($kUpper)) continue;
         if (!is_string($v) && !is_array($v)) continue;
         if (is_string($v) && (strpos($v, 'http://') === 0 || strpos($v, 'https://') === 0 || (strlen($v) > 0 && ($v[0] === '/' || $v[0] === '{')))) {
             continue;
@@ -3177,7 +3208,8 @@ function enforceTakeadsGroundedAlternativesPhp($items, $ctx, &$perSearchCache) {
 
 function cleanTextFieldPhp($val, $maxLen) {
     if (!is_string($val) && !is_numeric($val)) return '';
-    $s = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)$val);
+    $s = strip_tags((string)$val);
+    $s = preg_replace('/[\x00-\x1F\x7F<>`]+/u', ' ', $s);
     return mb_substr(trim(preg_replace('/\s+/u', ' ', $s)), 0, $maxLen, 'UTF-8');
 }
 
@@ -3523,16 +3555,13 @@ if (preg_match('/(https?:\/\/[^\s<>"\'`]+|(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\
             $finalUrl = $currentUrl;
             if ($code >= 300 && $code < 400 && preg_match('/^Location:\s*([^\r\n]+)/im', $rawHeaders, $locM)) {
                 $nextLoc = trim($locM[1]);
-                if (preg_match('/^https?:\/\//i', $nextLoc)) {
-                    $currentUrl = $nextLoc;
+                $resolvedNext = resolveRelativeUrlPhp($currentUrl, $nextLoc);
+                if (!empty($resolvedNext) && resolveSafeUpstreamEndpointPhp($resolvedNext, true) !== null) {
+                    $currentUrl = $resolvedNext;
+                    $finalUrl = $resolvedNext;
                     continue;
-                } elseif (strpos($nextLoc, '/') === 0 && strpos($nextLoc, '//') !== 0) {
-                    $curParts = @parse_url($currentUrl);
-                    if (!empty($curParts['scheme']) && !empty($curParts['host'])) {
-                        $currentUrl = $curParts['scheme'] . '://' . $curParts['host'] . $nextLoc;
-                        continue;
-                    }
                 }
+                break;
             }
             if ($code === 200 && stripos($rawHeaders, 'text/html') !== false) {
                 $pageHtml = $body;
@@ -4118,7 +4147,9 @@ foreach ($aiProviders as $providerCfg) {
         }
     } elseif ($aiProvider === 'anthropic') {
         $apiUrl = 'https://api.anthropic.com/v1/messages';
-        $model = !empty($customModel) ? $customModel : 'claude-3-5-haiku-20241022';
+        $model = (!empty($customModel) && preg_match('/^[a-zA-Z0-9._\/:-]{2,100}$/', $customModel))
+            ? $customModel
+            : 'claude-3-5-haiku-20241022';
 
         $payload = [
             'model' => $model,
