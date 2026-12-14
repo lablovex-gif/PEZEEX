@@ -1,7 +1,7 @@
 # Security Summary
 
-**Reviewed Files**: 17
-**Issues Resolved**: 14
+**Reviewed Files**: 19
+**Issues Resolved**: 18
 
 ### Issues Resolved
 | Area | File | Line | What Was Happening | Impact | Status | How It Was Fixed |
@@ -20,6 +20,10 @@
 | Proxy Agent Dropped TLS Options (`undici`) | `package.json`, `package-lock.json`, `bun.lock` | 59 | `EnvHttpProxyAgent` dropped `requestTls` on direct/`NO_PROXY` routes and dropped `connect` on proxied routes, falling back to default TLS trust verification. | High | Fixed | Upgraded `undici` to `7.30.5`, which merges `tls`, `requestTls`, and `connect` consistently across both direct `Agent` and `ProxyAgent` routes. |
 | Paused HTTP/1.1 Parser Crash on Socket End (`undici`) | `package.json`, `package-lock.json`, `bun.lock` | 59 | `undici`'s HTTP/1.1 client asserted `!this.paused` when a peer closed the socket while backpressure paused the response parser, throwing an uncaught `AssertionError`. | High | Fixed | Upgraded `undici` to `7.30.5`, where `parser.finish()` handles paused parsers gracefully on EOF without crashing the process. |
 | Cross-Origin Redirect TLS Servername Reuse (`undici`) | `package.json`, `package-lock.json`, `bun.lock` | 59 | `undici`'s redirect handler preserved the initial `servername` across cross-origin redirects, validating the redirect target's certificate against the first host's name. | High | Fixed | Upgraded `undici` to `7.30.5`, which resets `this.opts.servername = null` whenever a redirect crosses origins. |
+| WebSocket Frame Timing Process Crash (`ws`) | `package.json`, `package-lock.json`, `bun.lock` | 58 | `ws` (`8.23.1` in `package-lock.json`) continued invoking `startLoop()` in `Receiver._write()` after `this._errored` was set, allowing properly timed frames from a peer to trigger an uncaught `TypeError` and crash the process. | High | Fixed | Overrode `ws` to `^8.23.2` (`8.23.2` installed and locked across both lockfiles), where `Receiver._write()` returns early when `this._errored` is true. |
+| WebSocket Fragment Backing-Buffer Retention (`ws`) | `package.json`, `package-lock.json`, `bun.lock` | 58 | `ws` (`8.23.1`) kept slices of large pooled or zlib inflate output buffers alive across incomplete non-final WebSocket fragments until the message completed, bypassing `maxPayload` memory bounds. | High | Fixed | Upgraded `ws` to `^8.23.2`, which copies non-final uncompressed fragments into `Buffer.allocUnsafeSlow(n)` and non-final compressed fragments via `bufferUtil.concatSlow`. |
+| Multi-Media-Type `Content-Type` Validator Bypass & Routing Hardening (`hono`, `@hono/node-server`) | `package.json`, `package-lock.json`, `bun.lock` | 54 | `hono` (`4.13.23`) `validator('json')` and `validator('form')` passed `{}` instead of reading or rejecting requests when `Content-Type` contained multiple media types (e.g., duplicate headers), while route/wildcard matching and `@hono/node-server` (`2.1.11`) upgrade header forwarding had edge-case discrepancies. | Medium | Fixed | Upgraded `hono` override to `^4.13.27` (`4.13.27` locked) and `@hono/node-server` to `^2.1.12` (`2.1.12` locked), rejecting comma-separated `Content-Type` values with `400`, anchoring route regex patterns, and normalizing upgrade headers/signals. |
+| Multi-Media-Type `Content-Type` Gate Bypass | `server.ts`, `public/api/search.php` | 162, 86 | API middleware checked `contentType.includes("application/json")` / `strpos(..., 'application/json')`, which could accept proxy-merged multi-type headers such as `text/plain, application/json` that JSON body parsers treat differently. | Medium | Fixed | Updated both Express and PHP `Content-Type` checks to reject comma-separated media types outside quoted parameters and require an exact `application/json` primary media type. |
 
 ### Safeguards Verified
 | Area | File | How It's Protected |
@@ -29,7 +33,7 @@
 | Cross-Site & CORS Controls | `server.ts`, `public/api/search.php` | State/quota `POST` endpoints enforce `Content-Type: application/json`, reject `Sec-Fetch-Site: cross-site`, and validate `Origin` strictly against the HTTP `Host` header without trusting `X-Forwarded-Host`. |
 | Rate Limiting & Payload Caps | `server.ts`, `public/api/search.php` | Enforces 16–64 KB request body bounds, burst rate limits, daily search quotas, SSE output size caps (`512 KB`), and symlink-safe locked temp files on PHP hosts. |
 | Affiliate & Store URL Grounding | `serverTakeads.ts`, `serverHybridSearch.ts`, `public/api/search.php` | Restricts output cards strictly to verified merchant domains and strips internal prompt/provider mentions before streaming or returning JSON responses. |
-| External Package Dependencies | `package.json`, `package-lock.json`, `bun.lock` | `undici` is pinned to `^7.30.5` (`7.30.5` locked in both lockfiles) with zero known vulnerabilities across `npm audit` and `bun audit`; outbound untrusted URL fetches in `serverUrlAnalyzer.ts` and `serverHybridSearch.ts` use DNS-pinned `node:http`/`node:https` with per-hop TLS `servername` and bounded buffers. |
+| External Package Dependencies | `package.json`, `package-lock.json`, `bun.lock` | `ws` (`^8.23.2` / `8.23.2`), `hono` (`^4.13.27` / `4.13.27`), `@hono/node-server` (`^2.1.12` / `2.1.12`), and `undici` (`^7.30.5` / `7.30.5`) are pinned and synchronized across both lockfiles with zero known vulnerabilities in `npm audit` and `bun audit`; outbound untrusted URL fetches in `serverUrlAnalyzer.ts` and `serverHybridSearch.ts` use DNS-pinned `node:http`/`node:https` with per-hop TLS `servername` and bounded buffers. |
 
 ## PoC Verification
 
@@ -222,3 +226,51 @@ Added `"undici": "^7.30.5"` to `package.json` `overrides` and synchronized `node
 
 #### Conclusion
 **Fix Verified** - All seven `undici` vulnerabilities are closed in `undici@7.30.5` across `node_modules`, `package-lock.json`, and `bun.lock`, verified with `npm audit` and `bun audit` returning 0 vulnerabilities.
+
+---
+
+### WebSocket 8.23.2 Upgrade: Timed-Frame Crash & Fragment Buffer Retention
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | Dependency Vulnerabilities (Uncaught `TypeError` Process Crash & Fragmented Message Memory Exhaustion) |
+| Impact | High |
+| Affected File | `package.json:58`, `package-lock.json:6456`, `bun.lock:51` |
+| Test Scenario | Sending timed WebSocket frames after a receiver error state triggers, or sending an incomplete multi-fragment WebSocket message with small payloads sliced from large 64 KiB backing buffers |
+
+#### How It Was Fixed
+Updated the `ws` override in `package.json` from `^8.23.1` to `^8.23.2` and synchronized `node_modules`, `package-lock.json`, and `bun.lock` to `ws@8.23.2`.
+
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | `package.json:58` overrides `ws` to `^8.23.2`, resolving `8.23.2` in `package-lock.json:6456-6460`, `bun.lock:702`, and `node_modules/ws`. | Patched `ws@8.23.2` active |
+| 2 | In `node_modules/ws/lib/receiver.js`, `Receiver._write()` checks `if (this._errored || ...)` and calls `cb(); return;` before `startLoop(cb)`, preventing post-error frame parsing from throwing an uncaught `TypeError`. | Post-error frame crash blocked |
+| 3 | `Receiver.consume()` copies non-final uncompressed fragments (`!this._fin && !this._compressed && this._state === GET_DATA`) into `Buffer.allocUnsafeSlow(n)`, and `permessage-deflate.js` uses `bufferUtil.concatSlow` when `!fin` so large backing buffers are immediately released. | **Handled Safely** |
+
+#### Conclusion
+**Fix Verified** - Both WebSocket crash and fragment backing-buffer retention flaws are resolved in `ws@8.23.2` across `node_modules` and both lockfiles.
+
+---
+
+### Hono 4.13.27 & `@hono/node-server` 2.1.12 Upgrade and Content-Type Hardening
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | Dependency & Header-Parsing Bypass (Multi-Media-Type `Content-Type` Disagreement & Router Hardening) |
+| Impact | Medium |
+| Affected File | `package.json:54-55`, `package-lock.json:872,3912`, `server.ts:162`, `public/api/search.php:86` |
+| Test Scenario | Sending a request with duplicate or comma-joined `Content-Type: text/plain, application/json` headers to `validator('json')` / `validator('form')` or `/api/search` |
+
+#### How It Was Fixed
+Upgraded `hono` to `^4.13.27` (`4.13.27` locked) and `@hono/node-server` to `^2.1.12` (`2.1.12` locked), and updated Express (`server.ts:162-168`) and PHP (`public/api/search.php:86-94`) `Content-Type` guards to reject comma-separated media types outside quoted parameters and require exact `application/json` media types.
+
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | `package.json:54-55` pins `hono` to `^4.13.27` and `@hono/node-server` to `^2.1.12`, locked in `package-lock.json:3912-3916` and `872-876` and `bun.lock:41,44`. | Patched `hono@4.13.27` & `@hono/node-server@2.1.12` active |
+| 2 | In `hono@4.13.27` `validator/validator.js`, `validator('json')` and `validator('form')` strip quoted strings and reject any `Content-Type` containing `,` with `HTTPException(400, { message: "Invalid Content-Type" })`; `hono-base.js`, `trie-router/node.js`, `linear-router/router.js`, and `utils/url.js` enforce strict wildcard/anchor matching, while `@hono/node-server@2.1.12` preserves full upgrade headers via `newHeadersFromIncoming()`. | Multi-type `Content-Type` and router edge cases blocked |
+| 3 | In `server.ts:162-168` and `public/api/search.php:86-94`, comma-joined `Content-Type` values such as `text/plain, application/json` fail the unquoted-comma check and return HTTP `415` before reaching JSON parsing. | **Handled Safely** |
+
+#### Conclusion
+**Fix Verified** - Multi-media-type `Content-Type` mismatches and related `hono`/`@hono/node-server` issues are closed in `4.13.27` / `2.1.12` and mirrored in the application's Express and PHP request guards.

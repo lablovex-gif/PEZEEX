@@ -159,8 +159,11 @@ function isSameOriginBrowserHeader(req: express.Request, rawOrigin: string): boo
 // Enforce strict same-origin (when Origin is sent), Sec-Fetch-Site, and JSON content-type on state/quota-consuming /api/* endpoints
 app.use("/api", (req, res, next) => {
   if (req.method === "POST" || req.method === "PUT" || req.method === "PATCH" || req.method === "DELETE") {
-    const contentType = String(req.headers["content-type"] || "").toLowerCase();
-    if (!contentType.includes("application/json")) {
+    const rawContentType = req.headers["content-type"];
+    const contentType = Array.isArray(rawContentType) ? rawContentType.join(",") : String(rawContentType || "");
+    const unquotedContentType = contentType.replace(/"(?:[^"\\]|\\.)*"/g, "");
+    const mediaType = contentType.split(";")[0].trim().toLowerCase();
+    if (!unquotedContentType || unquotedContentType.includes(",") || mediaType !== "application/json") {
       return res.status(415).json({ error: "Content-Type must be application/json." });
     }
     const secFetchSite = String(req.headers["sec-fetch-site"] || "").toLowerCase().trim();

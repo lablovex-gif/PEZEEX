@@ -83,8 +83,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$contentTypeHeader = strtolower(trim($_SERVER['CONTENT_TYPE'] ?? ''));
-if (strpos($contentTypeHeader, 'application/json') === false) {
+$contentTypeHeader = trim($_SERVER['CONTENT_TYPE'] ?? '');
+$unquotedContentType = preg_replace('/"(?:[^"\\\\]|\\\\.)*"/', '', $contentTypeHeader);
+$mediaType = strtolower(trim(explode(';', $contentTypeHeader, 2)[0] ?? ''));
+if ($contentTypeHeader === '' || strpos((string)$unquotedContentType, ',') !== false || $mediaType !== 'application/json') {
     header('Content-Type: application/json; charset=utf-8');
     http_response_code(415);
     echo json_encode(['error' => 'Content-Type must be application/json.']);
