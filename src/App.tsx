@@ -2850,12 +2850,13 @@ export default function App() {
         const safeAlternatives = (Array.isArray(result.alternatives) ? (result.alternatives as ProductAlternative[]) : [])
           .map((item): ProductAlternative | null => {
             if (!item || typeof item !== "object") return null;
-            const rawUrl = item.exactUrl || item.link;
-            const safeLink = sanitizeExternalHref(rawUrl);
-            if (!safeLink || isNonStoreResult(item.store, item.storeDomain, safeLink)) {
+            const safeExactUrl = sanitizeExternalHref(item.exactUrl || item.link);
+            const safeAffiliateLink = sanitizeExternalHref(item.link || item.exactUrl);
+            const preferredLink = safeAffiliateLink || safeExactUrl;
+            if (!preferredLink || isNonStoreResult(item.store, item.storeDomain, safeExactUrl || preferredLink)) {
               return null;
             }
-            return { ...item, exactUrl: safeLink, link: safeLink, isPromo: Boolean(item.isPromo) };
+            return { ...item, exactUrl: safeExactUrl || preferredLink, link: preferredLink, isPromo: Boolean(item.isPromo) };
           })
           .filter((item): item is ProductAlternative => item !== null);
         setHistory([
@@ -3003,7 +3004,10 @@ export default function App() {
 
     try {
       const mapItem = (item: ProductAlternative): ProductAlternative | null => {
-        if (isNonStoreResult(item.store, item.storeDomain, item.exactUrl)) {
+        const safeExactUrl = sanitizeExternalHref(item.exactUrl || item.link);
+        const safeAffiliateLink = sanitizeExternalHref(item.link || item.exactUrl);
+        const preferredLink = safeAffiliateLink || safeExactUrl;
+        if (!preferredLink || isNonStoreResult(item.store, item.storeDomain, safeExactUrl || preferredLink)) {
           return null;
         }
 
@@ -3017,13 +3021,7 @@ export default function App() {
         // Limit string length to avoid wildly long searches which return 0 results
         if (searchTerm.length > 50) searchTerm = searchTerm.substring(0, 50).trim();
 
-        // Validate and enforce strict HTTPS public URL (already resolved & monetized by Takeads on the server)
-        const safeLink = sanitizeExternalHref(item.exactUrl);
-        if (!safeLink || isNonStoreResult(item.store, item.storeDomain, safeLink)) {
-          return null;
-        }
-
-        return { ...item, link: safeLink, isPromo: Boolean(item.isPromo) };
+        return { ...item, exactUrl: safeExactUrl || preferredLink, link: preferredLink, isPromo: Boolean(item.isPromo) };
       };
 
       const buildMappedResponse = (resData: ProductsResponse | ProductAlternative[] | null): ProductsResponse | ProductAlternative[] => {
@@ -3088,7 +3086,10 @@ export default function App() {
         // keep cleanErrMsg
       }
 
-      const isTimeoutOrServerErr = Boolean(
+      const isExplicitServiceNotice =
+        /خدمة البحث غير متاحة|لم يتم العثور على متاجر مطابقة|temporarily unavailable|no matching stores were found/i.test(cleanErrMsg);
+
+      const isTimeoutOrServerErr = !isExplicitServiceNotice && Boolean(
         error?.isTimeout ||
         error?.isServerError ||
         error?.name === "AbortError" ||
@@ -3102,13 +3103,15 @@ export default function App() {
             : "You have reached the daily search limit of 25 searches. Please try again tomorrow.")
         : error?.isAuthRedirect && cleanErrMsg
           ? cleanErrMsg
-          : isTimeoutOrServerErr
-            ? (currentLang === "العربية"
-                ? "حدث تأخر مؤقت في استجابة الخادم، يرجى إعادة المحاولة."
-                : "Temporary server delay or connection issue. Please try again.")
-            : (t.noResults || (currentLang === "العربية" ? "لم نتمكن من جلب البدائل حالياً. يرجى المحاولة مرة أخرى." : "Unable to fetch alternatives right now. Please try again."));
+          : isExplicitServiceNotice
+            ? cleanErrMsg
+            : isTimeoutOrServerErr
+              ? (currentLang === "العربية"
+                  ? "حدث تأخر مؤقت في استجابة الخادم، يرجى إعادة المحاولة."
+                  : "Temporary server delay or connection issue. Please try again.")
+              : (t.noResults || (currentLang === "العربية" ? "لم نتمكن من جلب البدائل حالياً. يرجى المحاولة مرة أخرى." : "Unable to fetch alternatives right now. Please try again."));
 
-      if (!isRateLimitHit && !error?.isAuthRedirect) {
+      if (!isRateLimitHit && !error?.isAuthRedirect && !isExplicitServiceNotice) {
         if (cleanErrMsg.toLowerCase().includes("api key") || cleanErrMsg.toLowerCase().includes("not configured")) {
           userNotice = currentLang === "العربية"
             ? "خدمة البحث غير متاحة مؤقتاً. يرجى المحاولة لاحقاً."

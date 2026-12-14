@@ -14,6 +14,8 @@ import {
   buildTakeadsGroundingContext,
   enforceTakeadsGroundedAlternatives,
   isBareStoreHomepageUrl,
+  isTakeadsConfigured,
+  warmTakeadsDirectory,
   SearchMode,
   TakeadsGroundingContext,
   TakeadsMerchant,
@@ -3174,6 +3176,7 @@ async function runStreamingSearch(
       nameAr: countryMeta.nameAr,
       currency: countryMeta.currency,
     },
+    perSearchTakeadsCache: takeadsLinkCache,
   };
 
   // Shared live progress state across Layer 1 (Live Web) and Layer 2 (Curated Takeads)
@@ -3426,7 +3429,7 @@ async function runStreamingSearch(
     : { items: [] as HybridAlternativeItem[], message: "", error: curatedSettled.reason };
 
   // LAYER 3: Smart Merge, Deduplicate (1 card per unique Takeads store), Auto-Complete & Priority Ranking
-  const mergedFinal = mergeDeduplicateAndRankHybridResults(
+  const mergedCandidates = mergeDeduplicateAndRankHybridResults(
     liveOutcome.items,
     curatedOutcome.items,
     takeadsContext,
@@ -3436,6 +3439,16 @@ async function runStreamingSearch(
     hybridDeps,
     cleanMode
   );
+
+  // Enforce strict Takeads commission verification & server-side affiliate link resolution
+  // on ALL final cards (including Layer 2 auto-completed stores) before streaming final output.
+  const mergedFinal = (await enforceTakeadsGroundedAlternatives(
+    mergedCandidates,
+    takeadsContext,
+    signal,
+    takeadsLinkCache,
+    fallbackUrlBuilder
+  )) as HybridAlternativeItem[];
 
   streamFinished = true;
 
@@ -3522,6 +3535,15 @@ app.post("/api/search-stream", async (req, res) => {
   const cleanCountry = sanitizeCountryInput(country) || detectCountryFromRequest(req) || "US";
   const cleanSearchMode = sanitizeSearchMode(searchMode);
   const cleanAiInstructions = sanitizeAiInstructions(aiInstructions);
+
+  if (!isTakeadsConfigured()) {
+    const configErr = createTakeadsPublicError("NOT_CONFIGURED", cleanLanguage);
+    return res.status(503).json({
+      error: configErr.message,
+      message: configErr.message,
+      details: configErr.message,
+    });
+  }
 
   const quota = checkAndConsumeSearchQuota(clientIp);
   res.setHeader("X-RateLimit-Limit", DAILY_SEARCH_LIMIT.toString());
@@ -3651,6 +3673,15 @@ app.post("/api/search", async (req, res) => {
     const cleanCountry = sanitizeCountryInput(country) || detectCountryFromRequest(req) || "US";
     const cleanSearchMode = sanitizeSearchMode(searchMode);
     const cleanAiInstructions = sanitizeAiInstructions(aiInstructions);
+
+    if (!isTakeadsConfigured()) {
+      const configErr = createTakeadsPublicError("NOT_CONFIGURED", cleanLanguage);
+      return res.status(503).json({
+        error: configErr.message,
+        message: configErr.message,
+        details: configErr.message,
+      });
+    }
 
     const quota = checkAndConsumeSearchQuota(clientIp);
     res.setHeader("X-RateLimit-Limit", DAILY_SEARCH_LIMIT.toString());
@@ -4090,6 +4121,9 @@ async function startServer() {
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://0.0.0.0:${PORT}`);
+    if (isTakeadsConfigured()) {
+      warmTakeadsDirectory();
+    }
   });
 }
 

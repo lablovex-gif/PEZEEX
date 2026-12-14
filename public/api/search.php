@@ -1876,6 +1876,28 @@ function takeadsHttpRequestPhp($method, $url, $bodyJson = null, $timeoutSec = 7)
     ];
 }
 
+function isKnownBrokenCampaignUrlPhp($urlLower) {
+    $u = strtolower((string)$urlLower);
+    return (
+        strpos($u, 'onelink.shein.com') !== false ||
+        (strpos($u, 'thevospad.com') !== false && strpos($u, 'onelink.') !== false) ||
+        strpos($u, 'i.gtxen.com') !== false ||
+        strpos($u, 'kuiper/un1.html') !== false ||
+        strpos($u, '/ark/default') !== false ||
+        strpos($u, 'campaign_expired') !== false ||
+        strpos($u, 'campaign_paused') !== false ||
+        strpos($u, 'offer_inactive') !== false ||
+        strpos($u, 'offer_disabled') !== false ||
+        strpos($u, 'offer_not_found') !== false ||
+        strpos($u, 'no_active_offer') !== false ||
+        strpos($u, 'advertiser_disabled') !== false ||
+        strpos($u, 'program_closed') !== false ||
+        strpos($u, 'inactive_campaign') !== false ||
+        strpos($u, 'targeting_failed') !== false ||
+        strpos($u, 'tatrck.com/error') !== false
+    );
+}
+
 function takeadsResolveUrlsPhp($urls) {
     $map = [];
     if (!isTakeadsConfiguredPhp()) {
@@ -1918,7 +1940,16 @@ function takeadsResolveUrlsPhp($urls) {
             $trackingLink = $entry['trackingLink'] ?? null;
             $iriDom = $iri !== '' ? normalizeTakeadsDomainPhp($iri) : '';
             if ($iri !== '' && isGenuineTakeadsAffiliateLinkPhp($trackingLink, $iriDom, $iri)) {
-                $map[$iri] = trim($trackingLink);
+                $cleanTrk = trim($trackingLink);
+                if (isKnownBrokenCampaignUrlPhp($cleanTrk)) continue;
+                $parsedTrk = @parse_url($cleanTrk);
+                if (is_array($parsedTrk) && !empty($parsedTrk['query'])) {
+                    parse_str($parsedTrk['query'], $trkQ);
+                    if (!empty($trkQ['deeplink']) && isKnownBrokenCampaignUrlPhp($trkQ['deeplink'])) {
+                        continue;
+                    }
+                }
+                $map[$iri] = $cleanTrk;
             }
         }
     }
@@ -1984,6 +2015,7 @@ function parseTakeadsMerchantPhp($raw, &$excludedDomainsOut = null) {
         ($raw['monetizable'] ?? true) === false ||
         ($raw['canMonetize'] ?? true) === false ||
         ($raw['hasCommission'] ?? true) === false ||
+        ($raw['deeplinkAllowed'] ?? true) === false ||
         ($raw['isDeeplinkEnabled'] ?? true) === false ||
         in_array($status, ['inactive', 'disabled', 'paused', 'closed', 'rejected'], true)
     ) {
@@ -1991,27 +2023,44 @@ function parseTakeadsMerchantPhp($raw, &$excludedDomainsOut = null) {
         return null;
     }
 
-    // Strictly reject zero-commission merchants
+    $nonRetailCategoryIds = [5, 6, 7, 8, 9, 11, 12, 15, 16, 22, 23, 29, 30, 31, 32, 36, 37, 38, 39, 41, 44, 45, 46, 51, 52, 53, 54, 56, 58, 62, 63, 66, 69, 71, 79, 81];
+    $majorRetailWhitelist = ['amazon.com' => 1, 'aliexpress.com' => 1, 'ebay.com' => 1, 'temu.com' => 1, 'shein.com' => 1, 'iherb.com' => 1, 'farfetch.com' => 1, 'dhgate.com' => 1, 'alibaba.com' => 1, 'noon.com' => 1, 'nike.com' => 1];
+    if (isset($raw['categoryId']) && is_numeric($raw['categoryId']) && in_array(intval($raw['categoryId']), $nonRetailCategoryIds, true)) {
+        $isWhitelisted = false;
+        foreach ($domains as $dCheck) {
+            if (isset($majorRetailWhitelist[$dCheck])) {
+                $isWhitelisted = true;
+                break;
+            }
+        }
+        if (!$isWhitelisted) {
+            $excludedDomainsOut = $domains;
+            return null;
+        }
+    }
+
+    // Strictly reject zero/unverified-commission merchants
     $hasPositiveCommission = false;
+    $hasRateArrayPositive = false;
     $maxCommissionValue = 0.0;
-    $sawAnyRateArray = false;
     $commissionCountries = [];
+    $adCampaignCountries = [];
     $hasWorldwideRate = false;
 
     foreach (['commissionRates', 'rates', 'commissions', 'payouts', 'tariffs'] as $rk) {
         if (!is_array($raw[$rk] ?? null)) continue;
-        $sawAnyRateArray = true;
         foreach ($raw[$rk] as $rateObj) {
             if (!is_array($rateObj)) continue;
             if (($rateObj['isActive'] ?? true) === false || ($rateObj['active'] ?? true) === false) continue;
             $entryVal = 0.0;
-            foreach (['value', 'rate', 'amount', 'commission', 'max', 'min', 'percent', 'percentage', 'payout'] as $vk) {
+            foreach (['percentageCommission', 'fixedCommission', 'value', 'rate', 'amount', 'commission', 'max', 'min', 'percent', 'percentage', 'payout'] as $vk) {
                 if (!array_key_exists($vk, $rateObj)) continue;
                 $num = parseNumericCommissionValuePhp($rateObj[$vk]);
                 if ($num !== null && $num > $entryVal) $entryVal = $num;
             }
             if ($entryVal > 0) {
                 $hasPositiveCommission = true;
+                $hasRateArrayPositive = true;
                 if ($entryVal > $maxCommissionValue) $maxCommissionValue = $entryVal;
                 $geos = $rateObj['geo'] ?? $rateObj['countryCodes'] ?? $rateObj['countries'] ?? $rateObj['regions'] ?? null;
                 if (is_array($geos) && !empty($geos)) {
@@ -2030,20 +2079,50 @@ function parseTakeadsMerchantPhp($raw, &$excludedDomainsOut = null) {
         }
     }
 
-    $sawScalarCommission = false;
-    foreach (['averageCommission', 'avgCommission', 'commission', 'commissionRate', 'maxCommission', 'payout'] as $sk) {
-        if (!array_key_exists($sk, $raw)) continue;
-        $num = parseNumericCommissionValuePhp($raw[$sk]);
-        if ($num !== null) {
-            $sawScalarCommission = true;
-            if ($num > 0) {
-                $hasPositiveCommission = true;
-                if ($num > $maxCommissionValue) $maxCommissionValue = $num;
+    if (is_array($raw['adCampaigns'] ?? null)) {
+        $nowTs = time();
+        foreach ($raw['adCampaigns'] as $camp) {
+            if (!is_array($camp)) continue;
+            if (($camp['allowDeeplink'] ?? true) === false || ($camp['isActive'] ?? true) === false || ($camp['active'] ?? true) === false) continue;
+            if (!empty($camp['activeFrom']) && is_string($camp['activeFrom'])) {
+                $fromTs = @strtotime($camp['activeFrom']);
+                if ($fromTs !== false && $fromTs > $nowTs) continue;
+            }
+            if (!empty($camp['activeTo']) && is_string($camp['activeTo'])) {
+                $toTs = @strtotime($camp['activeTo']);
+                if ($toTs !== false && $toTs < $nowTs) continue;
+            }
+            $campRates = is_array($camp['rates'] ?? null) ? $camp['rates'] : [];
+            foreach ($campRates as $rt) {
+                if (!is_array($rt)) continue;
+                $rtVal = 0.0;
+                foreach (['clickRate', 'rate', 'value', 'amount', 'percentageCommission', 'fixedCommission'] as $ck) {
+                    if (!array_key_exists($ck, $rt)) continue;
+                    $num = parseNumericCommissionValuePhp($rt[$ck]);
+                    if ($num !== null && $num > $rtVal) $rtVal = $num;
+                }
+                if ($rtVal > 0) {
+                    $hasPositiveCommission = true;
+                    if ($rtVal > $maxCommissionValue) $maxCommissionValue = $rtVal;
+                    $rtGeo = strtoupper(trim((string)($rt['countryCode'] ?? '')));
+                    if (preg_match('/^[A-Z]{2}$/', $rtGeo) && !in_array($rtGeo, $adCampaignCountries, true)) {
+                        $adCampaignCountries[] = $rtGeo;
+                    }
+                }
             }
         }
     }
 
-    if (($sawAnyRateArray || $sawScalarCommission) && !$hasPositiveCommission) {
+    foreach (['averageCommission', 'avgCommission', 'maximumCommission', 'minimumCommission', 'commission', 'commissionRate', 'maxCommission', 'payout'] as $sk) {
+        if (!array_key_exists($sk, $raw)) continue;
+        $num = parseNumericCommissionValuePhp($raw[$sk]);
+        if ($num !== null && $num > 0) {
+            $hasPositiveCommission = true;
+            if ($num > $maxCommissionValue) $maxCommissionValue = $num;
+        }
+    }
+
+    if (!$hasPositiveCommission) {
         $excludedDomainsOut = $domains;
         return null;
     }
@@ -2058,6 +2137,22 @@ function parseTakeadsMerchantPhp($raw, &$excludedDomainsOut = null) {
         $code = strtoupper(trim((string)$c));
         if (preg_match('/^[A-Z]{2}$/', $code) && !in_array($code, $countryCodes, true)) {
             $countryCodes[] = $code;
+        }
+    }
+
+    if (empty($countryCodes) && !$hasRateArrayPositive && !empty($adCampaignCountries)) {
+        $countryCodes = $adCampaignCountries;
+        foreach ($adCampaignCountries as $ac) {
+            if (!in_array($ac, $commissionCountries, true)) {
+                $commissionCountries[] = $ac;
+            }
+        }
+        $hasWorldwideRate = false;
+    } elseif (!empty($countryCodes) && !empty($adCampaignCountries)) {
+        foreach ($adCampaignCountries as $ac) {
+            if (!in_array($ac, $countryCodes, true)) {
+                $countryCodes[] = $ac;
+            }
         }
     }
 
@@ -2089,7 +2184,7 @@ function parseTakeadsMerchantPhp($raw, &$excludedDomainsOut = null) {
         'categories' => $categories,
         'description' => $description,
         'trackingLink' => $trackingLink,
-        'isDeeplinkEnabled' => (($raw['isDeeplinkEnabled'] ?? true) !== false),
+        'isDeeplinkEnabled' => (($raw['deeplinkAllowed'] ?? true) !== false && ($raw['isDeeplinkEnabled'] ?? true) !== false),
         'hasVerifiedCommission' => $hasPositiveCommission,
         'maxCommissionValue' => $maxCommissionValue,
         'commissionCountries' => $hasWorldwideRate ? [] : $commissionCountries
@@ -2098,8 +2193,8 @@ function parseTakeadsMerchantPhp($raw, &$excludedDomainsOut = null) {
 
 function fetchTakeadsMerchantsPagePhp($nextCursor = null) {
     $params = ['limit' => 500, 'isActive' => 'true'];
-    if (!empty($nextCursor)) {
-        $params['next'] = $nextCursor;
+    if ($nextCursor !== null && $nextCursor !== '') {
+        $params['next'] = (string)$nextCursor;
     }
     $url = 'https://api.takeads.com/v1/product/monetize-api/v2/merchant?' . http_build_query($params);
     $resp = takeadsHttpRequestPhp('GET', $url, null, 6);
@@ -2123,7 +2218,12 @@ function fetchTakeadsMerchantsPagePhp($nextCursor = null) {
         }
     }
     $rawNext = $decoded['meta']['next'] ?? $decoded['next'] ?? null;
-    $next = (is_string($rawNext) && trim($rawNext) !== '') ? trim($rawNext) : null;
+    $next = null;
+    if (is_string($rawNext) && trim($rawNext) !== '') {
+        $next = trim($rawNext);
+    } elseif (is_int($rawNext) || is_float($rawNext)) {
+        $next = (string)$rawNext;
+    }
 
     return ['ok' => true, 'httpCode' => $resp['httpCode'], 'merchants' => $merchants, 'excludedDomains' => $excludedDomains, 'next' => $next];
 }
@@ -2571,44 +2671,184 @@ function fetchLiveTakeadsCatalogPhp($countryCode) {
         'luluhypermarket.com' => ['SA', 'AE', 'QA', 'BH', 'OM', 'KW', 'EG']
     ];
 
-    // Direct curated regional store catalog (ConvertLink JS in index.html monetizes links in user's browser with real Geo-IP)
-    $merged = [];
-    foreach ($candidates as $c) {
-        $isRegional = in_array($region, $c['regions'], true);
-        $isGlobal = in_array('GLOBAL', $c['regions'], true);
-        if (!$isRegional && !$isGlobal) continue;
-        $dom = normalizeTakeadsDomainPhp($c['domain']);
-        if ($dom === '') continue;
+    if (!isTakeadsConfiguredPhp()) {
+        return ['ok' => false, 'errorCode' => 'NOT_CONFIGURED', 'authError' => false, 'merchants' => [], 'excludedDomains' => []];
+    }
+
+    $deadDomains = [
+        'ounass.sa' => 1, 'panda.com.sa' => 1, 'decathlon.sa' => 1, 'tomtop.com' => 1,
+        'sivvi.com' => 1, 'zaful.com' => 1, 'virginmegastore.sa' => 1, 'faces.com' => 1,
+        'wayfair.de' => 1, 'bloomingdales.de' => 1, 'carrefourkuwait.com' => 1,
+        'carrefourbahrain.com' => 1, 'carrefouroman.com' => 1, 'carrefourjordan.com' => 1
+    ];
+
+    // Load or refresh cached live Takeads verification (/v2/merchant + /v2/resolve)
+    $pubKeyHash = hash('sha256', __FILE__ . '|' . (string)($GLOBALS['PEZEEX_TAKEADS_CONFIG']['publicKey'] ?? ''));
+    $cacheFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'pz_tk_cat_v2_' . $pubKeyHash . '.json';
+    $cachedState = null;
+    if (!is_link($cacheFile) && is_file($cacheFile) && (time() - intval(@filemtime($cacheFile))) < 3600) {
+        $rawCache = @file_get_contents($cacheFile);
+        $decodedCache = is_string($rawCache) ? @json_decode($rawCache, true) : null;
+        if (is_array($decodedCache) && isset($decodedCache['probeLinks'], $decodedCache['apiMerchants'])) {
+            $cachedState = $decodedCache;
+        }
+    }
+
+    if ($cachedState === null) {
+        $probeUrls = array_map(function ($c) { return $c['probe']; }, $candidates);
+        $probeRes = takeadsResolveUrlsPhp($probeUrls);
+        if (!empty($probeRes['authError'])) {
+            return ['ok' => false, 'errorCode' => 'AUTH_ERROR', 'authError' => true, 'merchants' => [], 'excludedDomains' => []];
+        }
+
+        $apiMerchants = [];
+        $excludedDomains = [];
+        $cursor = null;
+        $isCompleteSync = false;
+        $syncStartTs = microtime(true);
+        for ($page = 0; $page < 100; $page++) {
+            if ((microtime(true) - $syncStartTs) > 12.0) break;
+            $pageRes = fetchTakeadsMerchantsPagePhp($cursor);
+            if (empty($pageRes['ok'])) {
+                if (in_array(intval($pageRes['httpCode'] ?? 0), [401, 403], true) && empty($probeRes['ok'])) {
+                    return ['ok' => false, 'errorCode' => 'AUTH_ERROR', 'authError' => true, 'merchants' => [], 'excludedDomains' => []];
+                }
+                break;
+            }
+            foreach (($pageRes['excludedDomains'] ?? []) as $ed) {
+                $excludedDomains[$ed] = true;
+            }
+            foreach (($pageRes['merchants'] ?? []) as $m) {
+                unset($excludedDomains[$m['domain']]);
+                if (!isset($apiMerchants[$m['domain']])) {
+                    $apiMerchants[$m['domain']] = $m;
+                }
+                foreach (($m['domains'] ?? []) as $ad) {
+                    if (!isset($apiMerchants[$ad])) {
+                        $apiMerchants[$ad] = $m;
+                    }
+                }
+            }
+            if (empty($pageRes['next'])) {
+                $isCompleteSync = true;
+                break;
+            }
+            $cursor = $pageRes['next'];
+        }
+
+        if (empty($probeRes['ok']) && empty($apiMerchants)) {
+            return ['ok' => false, 'errorCode' => 'CATALOG_EMPTY', 'authError' => false, 'merchants' => [], 'excludedDomains' => []];
+        }
+
+        $cachedState = [
+            'probeLinks' => $probeRes['map'] ?? [],
+            'apiMerchants' => $apiMerchants,
+            'excludedDomains' => $excludedDomains,
+            'isComplete' => $isCompleteSync
+        ];
+        if (!is_link($cacheFile)) {
+            @file_put_contents($cacheFile, json_encode($cachedState, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            @chmod($cacheFile, 0600);
+        }
+    }
+
+    $probeLinks = is_array($cachedState['probeLinks'] ?? null) ? $cachedState['probeLinks'] : [];
+    $apiMerchantsByDom = is_array($cachedState['apiMerchants'] ?? null) ? $cachedState['apiMerchants'] : [];
+    $excludedDomainsMap = is_array($cachedState['excludedDomains'] ?? null) ? $cachedState['excludedDomains'] : [];
+    $hasCompleteApiCatalog = !empty($cachedState['isComplete']) && !empty($apiMerchantsByDom);
+
+    $isDomainCountryAllowed = function ($dom) use ($cc, $domainRestrictions, $cctldAllowed) {
         if (isset($domainRestrictions[$dom]) && !in_array($cc, $domainRestrictions[$dom], true)) {
-            continue;
+            return false;
         }
         $domParts = explode('.', strtolower($dom));
         $tld = end($domParts);
         if (isset($cctldAllowed[$tld]) && !in_array($cc, $cctldAllowed[$tld], true)) {
+            return false;
+        }
+        return true;
+    };
+
+    $merged = [];
+
+    // 1. Add strictly verified, commission-eligible merchants from Takeads /v2/merchant
+    foreach ($apiMerchantsByDom as $domKey => $m) {
+        $dom = normalizeTakeadsDomainPhp($m['domain'] ?? $domKey);
+        if ($dom === '' || isset($deadDomains[$dom]) || isset($excludedDomainsMap[$dom])) continue;
+        if (($m['isDeeplinkEnabled'] ?? true) === false) continue;
+        if (empty($m['hasVerifiedCommission']) && !isset($probeLinks[$m['probe'] ?? ''])) {
+            $hasProbeHit = false;
+            foreach ($candidates as $cand) {
+                if (normalizeTakeadsDomainPhp($cand['domain']) === $dom && !empty($probeLinks[$cand['probe']])) {
+                    $hasProbeHit = true;
+                    break;
+                }
+            }
+            if (!$hasProbeHit) continue;
+        }
+        if (!$isDomainCountryAllowed($dom)) continue;
+
+        $mCountries = is_array($m['countryCodes'] ?? null) ? $m['countryCodes'] : [];
+        $cCountries = is_array($m['commissionCountries'] ?? null) ? $m['commissionCountries'] : [];
+        if (!empty($cCountries) && !in_array($cc, $cCountries, true)) continue;
+        if (!empty($mCountries) && !in_array($cc, $mCountries, true)) continue;
+
+        $merged[$dom] = $m;
+    }
+
+    // 2. Add live /v2/resolve verified commission merchants from curated regional catalog
+    foreach ($candidates as $c) {
+        $dom = normalizeTakeadsDomainPhp($c['domain']);
+        if ($dom === '' || isset($deadDomains[$dom]) || isset($excludedDomainsMap[$dom])) continue;
+        if (empty($probeLinks[$c['probe']]) || isKnownBrokenCampaignUrlPhp($probeLinks[$c['probe']])) continue;
+
+        $isRegional = in_array($region, $c['regions'], true);
+        $isGlobal = in_array('GLOBAL', $c['regions'], true);
+        if (!$isRegional && !$isGlobal) continue;
+        if (!$isDomainCountryAllowed($dom)) continue;
+
+        $apiRecord = $apiMerchantsByDom[$dom] ?? null;
+        if ($hasCompleteApiCatalog && !is_array($apiRecord)) {
             continue;
         }
-        $merged[$dom] = [
-            'id' => $dom,
-            'name' => $c['name'],
-            'domain' => $dom,
-            'domains' => [$dom],
-            'countryCodes' => $isRegional ? [$cc] : [],
-            'categories' => $c['categories'],
-            'description' => implode(', ', $c['categories']),
-            'trackingLink' => $c['probe'],
-            'isDeeplinkEnabled' => true,
-            'hasVerifiedCommission' => true,
-            'maxCommissionValue' => 0,
-            'commissionCountries' => [],
-            'source' => 'direct-catalog'
-        ];
+        if (is_array($apiRecord)) {
+            if (($apiRecord['isDeeplinkEnabled'] ?? true) === false || empty($apiRecord['hasVerifiedCommission'])) continue;
+            $cCountries = is_array($apiRecord['commissionCountries'] ?? null) ? $apiRecord['commissionCountries'] : [];
+            if (!empty($cCountries) && !in_array($cc, $cCountries, true)) continue;
+            $mCountries = is_array($apiRecord['countryCodes'] ?? null) ? $apiRecord['countryCodes'] : [];
+            if (!empty($mCountries) && !in_array($cc, $mCountries, true)) continue;
+        }
+
+        if (isset($merged[$dom])) {
+            $merged[$dom]['categories'] = $c['categories'];
+            $merged[$dom]['hasVerifiedCommission'] = true;
+            if (empty($merged[$dom]['trackingLink'])) {
+                $merged[$dom]['trackingLink'] = $probeLinks[$c['probe']];
+            }
+        } else {
+            $merged[$dom] = [
+                'id' => is_array($apiRecord) ? ($apiRecord['id'] ?? $dom) : $dom,
+                'name' => $c['name'],
+                'domain' => $dom,
+                'domains' => (is_array($apiRecord) && !empty($apiRecord['domains'])) ? $apiRecord['domains'] : [$dom],
+                'countryCodes' => (is_array($apiRecord) && !empty($apiRecord['countryCodes'])) ? $apiRecord['countryCodes'] : ($isRegional ? [$cc] : []),
+                'categories' => $c['categories'],
+                'description' => implode(', ', $c['categories']),
+                'trackingLink' => $probeLinks[$c['probe']],
+                'isDeeplinkEnabled' => is_array($apiRecord) ? (($apiRecord['isDeeplinkEnabled'] ?? true) !== false) : true,
+                'hasVerifiedCommission' => true,
+                'maxCommissionValue' => is_array($apiRecord) ? ($apiRecord['maxCommissionValue'] ?? 0) : 0,
+                'commissionCountries' => is_array($apiRecord) ? ($apiRecord['commissionCountries'] ?? []) : [],
+                'source' => 'resolve-probe'
+            ];
+        }
     }
 
     if (!empty($merged)) {
-        return ['ok' => true, 'authError' => false, 'merchants' => array_values($merged)];
+        return ['ok' => true, 'authError' => false, 'merchants' => array_values($merged), 'excludedDomains' => $excludedDomainsMap];
     }
 
-    return ['ok' => false, 'authError' => false, 'merchants' => []];
+    return ['ok' => false, 'errorCode' => 'CATALOG_EMPTY', 'authError' => false, 'merchants' => [], 'excludedDomains' => $excludedDomainsMap];
 }
 
 function fetchTakeadsDealsForQueryPhp($queryText, $countryCode, $byDomain) {
@@ -2703,7 +2943,7 @@ function buildTakeadsGroundingContextPhp($countryCode, $queryText, $extraContext
 
     $cat = fetchLiveTakeadsCatalogPhp($cc);
     if (empty($cat['ok']) || empty($cat['merchants'])) {
-        return ['ok' => false, 'errorCode' => 'CATALOG_EMPTY'];
+        return ['ok' => false, 'errorCode' => ($cat['errorCode'] ?? 'CATALOG_EMPTY')];
     }
 
     $merchants = $cat['merchants'];
@@ -3115,8 +3355,10 @@ function buildTakeadsGroundingContextPhp($countryCode, $queryText, $extraContext
     $sample = $selected[0];
     return [
         'ok' => true,
+        'isLiveTakeadsVerified' => true,
         'countryCode' => $cc,
         'merchants' => $merchants,
+        'excludedDomains' => $cat['excludedDomains'] ?? [],
         'selectedMerchants' => $selected,
         'allowedDomains' => $allowedDomains,
         'categoryEligibleDomains' => $categoryEligibleDomains,
@@ -3152,7 +3394,9 @@ function findVerifiedTakeadsMerchantPhp($rawDomain, $rawStore, $ctx) {
 }
 
 function enforceTakeadsGroundedAlternativesPhp($items, $ctx, &$perSearchCache) {
-    if (empty($items) || empty($ctx['ok'])) return [];
+    if (empty($items) || empty($ctx['ok']) || empty($ctx['isLiveTakeadsVerified']) || !isTakeadsConfiguredPhp()) {
+        return [];
+    }
 
     $scrubFn = function ($s) {
         $out = preg_replace('/\s*(?:عبر|من|في|ضمن\s+بيانات|على)\s+takeads(?:\s+api)?/iu', '', (string)$s);
@@ -3161,7 +3405,9 @@ function enforceTakeadsGroundedAlternativesPhp($items, $ctx, &$perSearchCache) {
         return trim(preg_replace('/\s{2,}/u', ' ', $out));
     };
 
-    $final = [];
+    $cc = strtoupper((string)($ctx['countryCode'] ?? 'US'));
+    $excludedDomains = is_array($ctx['excludedDomains'] ?? null) ? $ctx['excludedDomains'] : [];
+    $staged = [];
     $seenDomains = [];
     $seenBrands = [];
 
@@ -3172,7 +3418,10 @@ function enforceTakeadsGroundedAlternativesPhp($items, $ctx, &$perSearchCache) {
         if (isset($ctx['categoryEligibleDomains']) && empty($ctx['categoryEligibleDomains'][$merchant['domain']])) continue;
 
         $mDom = normalizeTakeadsDomainPhp($merchant['domain'] ?? '');
-        if ($mDom === '' || isset($seenDomains[$mDom])) continue;
+        if ($mDom === '' || isset($seenDomains[$mDom]) || isset($excludedDomains[$mDom])) continue;
+        if (($merchant['isDeeplinkEnabled'] ?? true) === false) continue;
+        $cCountries = is_array($merchant['commissionCountries'] ?? null) ? $merchant['commissionCountries'] : [];
+        if (!empty($cCountries) && !in_array($cc, $cCountries, true)) continue;
 
         $mBrand = extractBrandRootLabelPhp($mDom);
         if (strlen($mBrand) >= 3 && isset($seenBrands[$mBrand])) continue;
@@ -3181,9 +3430,53 @@ function enforceTakeadsGroundedAlternativesPhp($items, $ctx, &$perSearchCache) {
         if ($directUrl === '' || !isValidTakeadsTrackingLinkPhp($directUrl) || !isSafePublicHttpUrlPhp($directUrl) || isBareStoreHomepageUrlPhp($directUrl)) {
             continue;
         }
+        if (array_key_exists($directUrl, $perSearchCache) && $perSearchCache[$directUrl] === null) {
+            continue;
+        }
 
         $seenDomains[$mDom] = true;
         if (strlen($mBrand) >= 3) $seenBrands[$mBrand] = true;
+
+        $staged[] = ['item' => $item, 'merchant' => $merchant, 'directUrl' => $directUrl];
+    }
+
+    if (empty($staged)) return [];
+
+    $urlsToResolve = [];
+    foreach ($staged as $entry) {
+        $u = $entry['directUrl'];
+        if (!array_key_exists($u, $perSearchCache)) {
+            $urlsToResolve[$u] = true;
+        }
+    }
+    if (!empty($urlsToResolve)) {
+        $resolved = takeadsResolveUrlsPhp(array_keys($urlsToResolve));
+        if (!empty($resolved['authError'])) {
+            return [];
+        }
+        if (!empty($resolved['ok'])) {
+            $resMap = $resolved['map'] ?? [];
+            foreach (array_keys($urlsToResolve) as $u) {
+                $perSearchCache[$u] = isset($resMap[$u]) ? $resMap[$u] : null;
+            }
+        }
+    }
+
+    $final = [];
+    foreach ($staged as $entry) {
+        $item = $entry['item'];
+        $merchant = $entry['merchant'];
+        $directUrl = $entry['directUrl'];
+        $affiliateLink = $perSearchCache[$directUrl] ?? null;
+
+        if (
+            !is_string($affiliateLink) ||
+            $affiliateLink === '' ||
+            !isGenuineTakeadsAffiliateLinkPhp($affiliateLink, $merchant['domain'], $directUrl) ||
+            isKnownBrokenCampaignUrlPhp($affiliateLink)
+        ) {
+            continue;
+        }
 
         $canonicalLogo = 'https://www.google.com/s2/favicons?domain=' . urlencode($merchant['domain']) . '&sz=128';
         $rawPrice = cleanTextFieldPhp($item['price'] ?? '-', 36);
@@ -3196,7 +3489,7 @@ function enforceTakeadsGroundedAlternativesPhp($items, $ctx, &$perSearchCache) {
         $item['logoUrl'] = $canonicalLogo;
         $item['imageUrl'] = $canonicalLogo;
         $item['exactUrl'] = $directUrl;
-        $item['link'] = $directUrl;
+        $item['link'] = $affiliateLink;
         $item['isPromo'] = false;
         $item['matchType'] = (isset($item['matchType']) && $item['matchType'] === 'exact') ? 'exact' : 'alternative';
         unset($item['dealId']);

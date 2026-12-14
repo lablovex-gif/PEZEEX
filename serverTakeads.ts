@@ -6,7 +6,7 @@ const TAKEADS_MERCHANT_ENDPOINT = "https://api.takeads.com/v1/product/monetize-a
 const TAKEADS_CATALOG_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 const TAKEADS_REQUEST_TIMEOUT_MS = 6500;
 const TAKEADS_MAX_URLS_PER_BATCH = 60;
-const TAKEADS_MAX_MERCHANT_SYNC_PAGES = 60; // up to ~30,000 merchants synced in background
+const TAKEADS_MAX_MERCHANT_SYNC_PAGES = 150; // full active catalog sync (~85-100 pages)
 
 type RegionTag = "GLOBAL" | "US" | "CA" | "UK" | "EU" | "ME" | "APAC" | "LATAM";
 
@@ -393,7 +393,12 @@ export function hasVerifiedStoreSearchTemplate(domain: string): boolean {
 
 // Non-retail service categories from /v2/merchant that should never pollute physical product searches
 const NON_RETAIL_SERVICE_PATTERN =
-  /\b(vpn|antivirus|web hosting|cloud hosting|domain registrar|flights?|airlines?|hotels?|hostels?|car rental|travel insurance|crypto|forex|trading|casino|betting|gambling|dating|loan|mortgage|credit card|bank(?:ing)?|insurance|ticketmaster|stubhub|saas|vps|proxy)\b/i;
+  /\b(vpn|antivirus|malwarebytes|bitdefender|mcafee|webroot|adguard|keepersecurity|iolo|web hosting|cloud hosting|hostpapa|hostgator|inmotionhosting|networksolutions|domain registrar|flights?|airlines?|hotels?|hostels?|interhome|car rental|foxrentacar|sixt|hertz|easirent|travel insurance|crypto|forex|trading|casino|megacasino|casumo|betting|gambling|worldoftanks|plarium|dating|loan|mortgage|credit card|bank(?:ing)?|insurance|verti|ticketmaster|stubhub|ticketliquidator|regus|jimdo|weightwatchers|getabstract|fiverr|ziprecruiter|saas|vps|proxy)\b/i;
+
+// Non-retail Takeads category IDs (car rentals, hotels, airlines, insurance, banking, loans, hosting, antivirus, utilities, jobs, games/gambling)
+const NON_RETAIL_TAKEADS_CATEGORY_IDS = new Set<number>([
+  5, 6, 7, 8, 9, 11, 12, 15, 16, 22, 23, 29, 30, 31, 32, 36, 37, 38, 39, 41, 44, 45, 46, 51, 52, 53, 54, 56, 58, 62, 63, 66, 69, 71, 79, 81,
+]);
 
 function getRegionForCountry(countryCode: string): RegionTag {
   const cc = (countryCode || "US").toUpperCase();
@@ -624,7 +629,15 @@ export async function resolveTakeadsUrls(
           const trackingLink = entry?.trackingLink;
           const iriDomain = iri ? normalizeDomain(iri) : "";
           if (iri && isGenuineTakeadsAffiliateLink(trackingLink, iriDomain, iri)) {
-            linksByIri.set(iri, trackingLink.trim());
+            const cleanTracking = trackingLink.trim();
+            if (isKnownBrokenCampaignUrl(cleanTracking.toLowerCase())) continue;
+            try {
+              const dl = (new URL(cleanTracking).searchParams.get("deeplink") || "").toLowerCase();
+              if (dl && isKnownBrokenCampaignUrl(dl)) continue;
+            } catch {
+              continue;
+            }
+            linksByIri.set(iri, cleanTracking);
           }
         }
         anySuccess = true;
@@ -703,6 +716,7 @@ function parseMerchantObject(raw: any): ParsedMerchantResult {
     raw.monetizable === false ||
     raw.canMonetize === false ||
     raw.hasCommission === false ||
+    raw.deeplinkAllowed === false ||
     raw.isDeeplinkEnabled === false ||
     statusLower === "inactive" ||
     statusLower === "disabled" ||
@@ -713,22 +727,31 @@ function parseMerchantObject(raw: any): ParsedMerchantResult {
     return { merchant: null, excludedDomains: domains };
   }
 
-  // Strictly inspect Takeads commission fields so zero-commission merchants are NEVER suggested
+  if (
+    typeof raw.categoryId === "number" &&
+    NON_RETAIL_TAKEADS_CATEGORY_IDS.has(raw.categoryId) &&
+    !domains.some((d) => MAJOR_RETAIL_DOMAINS.has(d))
+  ) {
+    return { merchant: null, excludedDomains: domains };
+  }
+
+  // Strictly inspect Takeads commission fields so zero/unverified-commission merchants are NEVER suggested
   let hasPositiveCommission = false;
+  let hasRateArrayPositive = false;
   let maxCommissionValue = 0;
-  let explicitZeroCommission = false;
   const commissionCountriesSet = new Set<string>();
+  const adCampaignCountriesSet = new Set<string>();
   let hasWorldwideRate = false;
 
   const rateArrays = [raw.commissionRates, raw.rates, raw.commissions, raw.payouts, raw.tariffs];
-  let sawAnyRateArray = false;
   for (const arr of rateArrays) {
     if (!Array.isArray(arr)) continue;
-    sawAnyRateArray = true;
     for (const rateObj of arr) {
       if (!rateObj || typeof rateObj !== "object") continue;
       if (rateObj.isActive === false || rateObj.active === false) continue;
       const candidates = [
+        rateObj.percentageCommission,
+        rateObj.fixedCommission,
         rateObj.value,
         rateObj.rate,
         rateObj.amount,
@@ -748,6 +771,7 @@ function parseMerchantObject(raw: any): ParsedMerchantResult {
       }
       if (entryVal > 0) {
         hasPositiveCommission = true;
+        hasRateArrayPositive = true;
         if (entryVal > maxCommissionValue) maxCommissionValue = entryVal;
         const rateGeos = rateObj.geo ?? rateObj.countryCodes ?? rateObj.countries ?? rateObj.regions;
         if (Array.isArray(rateGeos) && rateGeos.length > 0) {
@@ -766,31 +790,62 @@ function parseMerchantObject(raw: any): ParsedMerchantResult {
     }
   }
 
+  // Inspect active adCampaigns (Takeads CPC/CPS campaign rates by countryCode)
+  if (Array.isArray(raw.adCampaigns)) {
+    const nowMs = Date.now();
+    for (const camp of raw.adCampaigns) {
+      if (!camp || typeof camp !== "object") continue;
+      if (camp.allowDeeplink === false || camp.isActive === false || camp.active === false) continue;
+      if (typeof camp.activeFrom === "string") {
+        const fromMs = Date.parse(camp.activeFrom);
+        if (Number.isFinite(fromMs) && fromMs > nowMs) continue;
+      }
+      if (typeof camp.activeTo === "string") {
+        const toMs = Date.parse(camp.activeTo);
+        if (Number.isFinite(toMs) && toMs < nowMs) continue;
+      }
+      const campRates = Array.isArray(camp.rates) ? camp.rates : [];
+      for (const rt of campRates) {
+        if (!rt || typeof rt !== "object") continue;
+        const rtVal =
+          parseNumericCommissionValue(rt.clickRate) ??
+          parseNumericCommissionValue(rt.rate) ??
+          parseNumericCommissionValue(rt.value) ??
+          parseNumericCommissionValue(rt.amount) ??
+          parseNumericCommissionValue(rt.percentageCommission) ??
+          parseNumericCommissionValue(rt.fixedCommission) ??
+          0;
+        if (rtVal > 0) {
+          hasPositiveCommission = true;
+          if (rtVal > maxCommissionValue) maxCommissionValue = rtVal;
+          const rtGeo = typeof rt.countryCode === "string" ? rt.countryCode.trim().toUpperCase() : "";
+          if (/^[A-Z]{2}$/.test(rtGeo)) {
+            adCampaignCountriesSet.add(rtGeo);
+          }
+        }
+      }
+    }
+  }
+
   const scalarCommissionCandidates = [
     raw.averageCommission,
     raw.avgCommission,
+    raw.maximumCommission,
+    raw.minimumCommission,
     raw.commission,
     raw.commissionRate,
     raw.maxCommission,
     raw.payout,
   ];
-  let sawScalarCommission = false;
   for (const sc of scalarCommissionCandidates) {
     const num = parseNumericCommissionValue(sc);
-    if (num !== null) {
-      sawScalarCommission = true;
-      if (num > 0) {
-        hasPositiveCommission = true;
-        if (num > maxCommissionValue) maxCommissionValue = num;
-      }
+    if (num !== null && num > 0) {
+      hasPositiveCommission = true;
+      if (num > maxCommissionValue) maxCommissionValue = num;
     }
   }
 
-  if ((sawAnyRateArray || sawScalarCommission) && !hasPositiveCommission) {
-    explicitZeroCommission = true;
-  }
-
-  if (explicitZeroCommission) {
+  if (!hasPositiveCommission) {
     return { merchant: null, excludedDomains: domains };
   }
 
@@ -808,6 +863,24 @@ function parseMerchantObject(raw: any): ParsedMerchantResult {
     const code = typeof c === "string" ? c.trim().toUpperCase() : "";
     if (/^[A-Z]{2}$/.test(code) && !countryCodes.includes(code)) {
       countryCodes.push(code);
+    }
+  }
+
+  // Merge active adCampaign country availability carefully:
+  // - If countryCodes is empty AND there are no worldwide CPA commissionRates, restrict to adCampaign countries
+  //   (e.g. "Douglas DE" has countryCodes: [] and adCampaigns.rates only for DE).
+  // - If countryCodes is non-empty AND adCampaigns add active countries (e.g. Temu ES + US/GB/etc), union them.
+  if (countryCodes.length === 0 && !hasRateArrayPositive && adCampaignCountriesSet.size > 0) {
+    for (const cCode of adCampaignCountriesSet) {
+      countryCodes.push(cCode);
+      commissionCountriesSet.add(cCode);
+    }
+    hasWorldwideRate = false;
+  } else if (countryCodes.length > 0 && adCampaignCountriesSet.size > 0) {
+    for (const cCode of adCampaignCountriesSet) {
+      if (!countryCodes.includes(cCode)) {
+        countryCodes.push(cCode);
+      }
     }
   }
 
@@ -835,7 +908,7 @@ function parseMerchantObject(raw: any): ParsedMerchantResult {
     : isGenuineTakeadsAffiliateLink(raw.affiliateUrl, primaryDomain)
       ? raw.affiliateUrl.trim()
       : "";
-  const isDeeplinkEnabled = raw.isDeeplinkEnabled !== false;
+  const isDeeplinkEnabled = raw.deeplinkAllowed !== false && raw.isDeeplinkEnabled !== false;
   const commissionCountries = hasWorldwideRate ? [] : Array.from(commissionCountriesSet);
 
   return {
@@ -1013,7 +1086,12 @@ async function fetchMerchantsPageFromApi(
     }
 
     const rawNext = payload?.meta?.next ?? payload?.next ?? null;
-    const next = typeof rawNext === "string" && rawNext.trim() ? rawNext.trim() : null;
+    const next =
+      typeof rawNext === "string" && rawNext.trim()
+        ? rawNext.trim()
+        : typeof rawNext === "number" && Number.isFinite(rawNext)
+          ? String(rawNext)
+          : null;
 
     return { ok: true, status: response.status, merchants, excludedDomains, next };
   } catch (err: any) {
@@ -1025,6 +1103,10 @@ async function fetchMerchantsPageFromApi(
     clearTimeout(timeoutId);
     signal?.removeEventListener("abort", onParentAbort);
   }
+}
+
+export function warmTakeadsDirectory(): void {
+  void triggerBackgroundDirectorySync();
 }
 
 function triggerBackgroundDirectorySync(): Promise<void> {
@@ -1339,6 +1421,7 @@ const CCTLD_ALLOWED_COUNTRIES: Record<string, string[]> = {
   th: ["TH"],
   vn: ["VN"],
   za: ["ZA"],
+  eu: Array.from(EU_COUNTRIES),
 };
 
 const DOMAIN_COUNTRY_RESTRICTIONS: Record<string, string[]> = {
@@ -1498,10 +1581,14 @@ export function isForeignCountrySpecificMerchant(merchant: TakeadsMerchant, targ
       return true;
     }
   }
-  const nameCountryMatch = merchant.name.trim().match(/\s+(DE|FR|IT|ES|NL|PL|SE|DK|NO|FI|CZ|AT|CH|BE|PT|GR|HU|RO|RU|UA|UK|GB|CA|AU|NZ|JP|IN|BR|MX|US|TR|KR)$/);
+  const nameCountryMatch = merchant.name.trim().match(/\s+(DE|FR|IT|ES|NL|PL|SE|DK|NO|FI|CZ|AT|CH|BE|PT|GR|HU|RO|RU|UA|UK|GB|CA|AU|NZ|JP|IN|BR|MX|US|TR|KR|EU)$/);
   if (nameCountryMatch) {
     const suffix = nameCountryMatch[1] === "UK" ? "GB" : nameCountryMatch[1];
-    if (suffix !== cc) {
+    if (suffix === "EU") {
+      if (!EU_COUNTRIES.has(cc)) {
+        return true;
+      }
+    } else if (suffix !== cc) {
       return true;
     }
   }
@@ -1520,10 +1607,12 @@ async function getVerifiedTakeadsMerchantsForCountry(
 
   const syncPromise = triggerBackgroundDirectorySync();
   const probePromise = ensureVerifiedProbeCache(signal);
+  const directoryWaitMs =
+    !globalDirectory.isComplete && Date.now() >= merchantApiUnavailableUntil ? 18000 : 800;
 
   const [probeRes] = await Promise.all([
     probePromise,
-    Promise.race([syncPromise, new Promise<void>((resolve) => setTimeout(resolve, 1200))]),
+    Promise.race([syncPromise, new Promise<void>((resolve) => setTimeout(resolve, directoryWaitMs))]),
   ]);
 
   if (probeRes.authError && globalDirectory.byDomain.size === 0) {
@@ -1532,6 +1621,7 @@ async function getVerifiedTakeadsMerchantsForCountry(
 
   const merged = new Map<string, TakeadsMerchant>();
   const isMerchantCommissionEligibleForCountry = (m: TakeadsMerchant): boolean => {
+    if (m.isDeeplinkEnabled === false) return false;
     if (globalDirectory.excludedNonCommissionDomains.has(m.domain)) return false;
     if (getCachedResolveMonetization(m.domain) === false) return false;
     if (m.commissionCountries.length > 0 && !m.commissionCountries.includes(cc)) return false;
@@ -1543,11 +1633,13 @@ async function getVerifiedTakeadsMerchantsForCountry(
   for (const m of countryApiMerchants) {
     if (isBrokenTakeadsDomain(m.domain) || isForeignCountrySpecificMerchant(m, cc)) continue;
     if (!isMerchantCommissionEligibleForCountry(m)) continue;
+    if (!m.hasVerifiedCommission && getCachedResolveMonetization(m.domain) !== true) continue;
     merged.set(m.domain, m);
   }
 
   // 2. Add live /v2/resolve verified commission merchants eligible for this country/region
-  // Cross-checked against /v2/merchant so we NEVER override Takeads's real geo/commission exclusions!
+  // Cross-checked strictly against /v2/merchant so we NEVER bypass Takeads's real geo/deeplink/commission limits!
+  const hasFullDirectory = globalDirectory.isComplete && globalDirectory.byDomain.size > 0;
   if (probeCache) {
     for (const [dom, entry] of probeCache.byDomain.entries()) {
       if (isBrokenTakeadsDomain(dom)) continue;
@@ -1578,16 +1670,19 @@ async function getVerifiedTakeadsMerchantsForCountry(
         continue;
       }
 
-      const isGlobalShipper = c.regions.includes("GLOBAL");
       const apiRecord = globalDirectory.byDomain.get(dom);
-      // Allow verified cross-border GLOBAL shippers (e.g. AliExpress, eBay, Temu, iHerb, Farfetch, Jomashop)
-      // even if /v2/merchant only lists HQ countryCodes like ["US"], while still strictly enforcing
-      // countryCodes/commissionCountries for non-GLOBAL domestic stores.
-      if (apiRecord && !isGlobalShipper) {
-        if (apiRecord.countryCodes.length > 0 && !apiRecord.countryCodes.includes(cc)) {
+      if (hasFullDirectory && !apiRecord) {
+        // When the full Takeads /v2/merchant directory is synced, require an active positive-commission record there
+        continue;
+      }
+      if (apiRecord) {
+        if (apiRecord.isDeeplinkEnabled === false) continue;
+        if (!apiRecord.hasVerifiedCommission) continue;
+        if (apiRecord.commissionCountries.length > 0 && !apiRecord.commissionCountries.includes(cc)) {
           continue;
         }
-        if (apiRecord.commissionCountries.length > 0 && !apiRecord.commissionCountries.includes(cc)) {
+        // ALWAYS enforce Takeads countryCodes when specified (do NOT bypass via hardcoded GLOBAL tag!)
+        if (apiRecord.countryCodes.length > 0 && !apiRecord.countryCodes.includes(cc)) {
           continue;
         }
       }
@@ -1625,6 +1720,7 @@ async function getVerifiedTakeadsMerchantsForCountry(
   for (const m of globalDirectory.globalMerchants) {
     if (isBrokenTakeadsDomain(m.domain) || isForeignCountrySpecificMerchant(m, cc)) continue;
     if (!isMerchantCommissionEligibleForCountry(m)) continue;
+    if (!m.hasVerifiedCommission && getCachedResolveMonetization(m.domain) !== true) continue;
     if (!merged.has(m.domain)) {
       merged.set(m.domain, m);
     }
@@ -2521,26 +2617,21 @@ export async function buildTakeadsGroundingContext(
     sampleDomain: "",
   });
 
-  // Strict Takeads merchant catalog:
-  // - When TAKEADS_PUBLIC_KEY is configured, verify live against Takeads /v2/merchant + /v2/resolve.
-  // - Otherwise use the vetted Takeads / ConvertLink-compatible curated catalog for the user's country.
-  let catalogRes: { merchants: TakeadsMerchant[]; byDomain: Map<string, TakeadsMerchant>; authError?: boolean };
-  let isLiveTakeadsVerified = false;
-  if (isTakeadsConfigured()) {
-    const liveRes = await getVerifiedTakeadsMerchantsForCountry(cc, signal);
-    if (liveRes.merchants.length > 0) {
-      catalogRes = liveRes;
-      isLiveTakeadsVerified = true;
-    } else {
-      catalogRes = getDirectCatalogMerchantsForCountry(cc);
-    }
-  } else {
-    catalogRes = getDirectCatalogMerchantsForCountry(cc);
+  // Fail-closed strict Takeads commission verification:
+  // NEVER serve unverified fallback stores when TAKEADS_PUBLIC_KEY is missing or live verification fails.
+  if (!isTakeadsConfigured()) {
+    return emptyResult("NOT_CONFIGURED");
   }
 
-  if (catalogRes.merchants.length === 0) {
+  const liveRes = await getVerifiedTakeadsMerchantsForCountry(cc, signal);
+  if (liveRes.authError) {
+    return emptyResult("AUTH_ERROR");
+  }
+  if (liveRes.merchants.length === 0) {
     return emptyResult("CATALOG_EMPTY");
   }
+  const catalogRes = liveRes;
+  const isLiveTakeadsVerified = true;
 
   const rawCombinedQuery = `${queryText} ${extraContextText} ${aiInstructions}`.trim();
   const exclusions = extractUserBrandAndStoreExclusions(rawCombinedQuery);
@@ -2748,6 +2839,12 @@ export function isMerchantAllowedForContext(
 ): boolean {
   if (!merchant || isBrokenTakeadsDomain(merchant.domain)) return false;
   if (isForeignCountrySpecificMerchant(merchant, context.countryCode)) return false;
+  if (merchant.isDeeplinkEnabled === false) return false;
+  if (globalDirectory.excludedNonCommissionDomains.has(merchant.domain)) return false;
+  if (getCachedResolveMonetization(merchant.domain) === false) return false;
+  if (merchant.commissionCountries.length > 0 && !merchant.commissionCountries.includes(context.countryCode)) {
+    return false;
+  }
   if (context.allowedDomains.has(merchant.domain)) return true;
   if (allowCategoryEligibleExpanded) {
     return context.categoryEligibleDomains.has(merchant.domain);
@@ -2756,13 +2853,13 @@ export function isMerchantAllowedForContext(
 }
 
 /**
- * Strictly grounds every output item in verified, category-aligned Takeads-compatible merchants:
- * - Drops ANY store outside the Takeads-compatible catalog (`context.allowedDomains` / `context.categoryEligibleDomains`).
- * - Preserves verified real prices from Layer 1 Live Web Search (`sourceType === "live_web"`) and verified Takeads deals,
+ * Strictly grounds every output item in verified, category-aligned, commission-earning Takeads merchants:
+ * - Fail-closed if Takeads API is not configured or not live-verified.
+ * - Drops ANY store outside the verified commission catalog (`context.allowedDomains` / `context.categoryEligibleDomains`).
+ * - Resolves every output store URL via Takeads `PUT /v2/resolve` into a genuine tracking link (`tatrck.com`)
+ *   and DROPS any item that Takeads does not monetize.
+ * - Preserves verified real prices from Layer 1 Live Web Search (`sourceType === "live_web"`),
  *   while enforcing `price: "-"` on unverified curated cards so hallucinated prices never appear.
- * - If a direct product link is invalid/bare/untrusted, automatically converts it via `fallbackUrlBuilder` to an accurate
- *   in-store search URL instead of deleting the card.
- * - Keeps clean direct HTTPS merchant URLs so ConvertLink JS handles client-side Geo-IP affiliate monetization seamlessly.
  */
 export async function enforceTakeadsGroundedAlternatives<
   T extends {
@@ -2786,38 +2883,12 @@ export async function enforceTakeadsGroundedAlternatives<
   items: T[],
   context: TakeadsGroundingContext,
   signal?: AbortSignal,
-  _perSearchCache?: Map<string, string | null>,
+  perSearchCache?: Map<string, string | null>,
   fallbackUrlBuilder?: (merchant: TakeadsMerchant, item: T) => string
 ): Promise<T[]> {
-  if (!items || items.length === 0 || !context.ok) return [];
-
-  // If Takeads Platform API key is active, verify any newly discovered live_web merchant domains via PUT /v2/resolve
-  if (context.isLiveTakeadsVerified && isTakeadsConfigured()) {
-    const uncachedUrls: Array<{ domain: string; url: string }> = [];
-    for (const item of items) {
-      const m = findVerifiedMerchantInCatalog(item.storeDomain, item.store, context);
-      if (!m) continue;
-      if (getCachedResolveMonetization(m.domain) === null && !m.hasVerifiedCommission) {
-        const probeUrl = isValidHttpsUrl(item.exactUrl) ? item.exactUrl : `https://www.${m.domain}/`;
-        uncachedUrls.push({ domain: m.domain, url: probeUrl });
-      }
-    }
-    if (uncachedUrls.length > 0) {
-      const resolved = await resolveTakeadsUrls(
-        uncachedUrls.map((u) => u.url),
-        signal
-      );
-      if (resolved.ok) {
-        for (const entry of uncachedUrls) {
-          setCachedResolveMonetization(entry.domain, resolved.linksByIri.has(entry.url));
-        }
-      }
-    }
+  if (!items || items.length === 0 || !context.ok || !context.isLiveTakeadsVerified || !isTakeadsConfigured()) {
+    return [];
   }
-
-  const finalItems: T[] = [];
-  const seenDomains = new Set<string>();
-  const seenBrands = new Set<string>();
 
   const scrubInternal = (val: string): string =>
     (val || "")
@@ -2827,17 +2898,23 @@ export async function enforceTakeadsGroundedAlternatives<
       .replace(/\s{2,}/g, " ")
       .trim();
 
+  const seenDomains = new Set<string>();
+  const seenBrands = new Set<string>();
+  const staged: Array<{
+    item: T;
+    merchant: TakeadsMerchant;
+    directStoreUrl: string;
+    isDirectProduct: boolean;
+    isLiveWeb: boolean;
+  }> = [];
+
   for (const item of items) {
     const isLiveWeb = item.sourceType === "live_web";
     const merchant = findVerifiedMerchantInCatalog(item.storeDomain, item.store, context);
     if (!merchant) continue;
 
-    // STRICT TAKEADS & CATEGORY GUARD: reject any store outside the Takeads-compatible category-aligned set
+    // STRICT TAKEADS, COMMISSION & CATEGORY GUARD
     if (!isMerchantAllowedForContext(merchant, context, isLiveWeb)) {
-      continue;
-    }
-
-    if (context.isLiveTakeadsVerified && getCachedResolveMonetization(merchant.domain) === false) {
       continue;
     }
 
@@ -2857,7 +2934,6 @@ export async function enforceTakeadsGroundedAlternatives<
       hostMatchesMerchantDomain(new URL(directStoreUrl).hostname, merchant.domain);
 
     if (!urlValidForMerchant) {
-      // Never construct an unverified blind /search?q= fallback URL for unknown merchants
       if (!hasVerifiedStoreSearchTemplate(merchant.domain)) {
         continue;
       }
@@ -2870,14 +2946,72 @@ export async function enforceTakeadsGroundedAlternatives<
       }
     }
 
+    // Check per-search cache for explicit non-monetizable negative hits
+    if (perSearchCache?.has(directStoreUrl) && perSearchCache.get(directStoreUrl) === null) {
+      continue;
+    }
+
     seenDomains.add(normDom);
     if (brandRoot && brandRoot.length >= 3) seenBrands.add(brandRoot);
 
+    staged.push({
+      item,
+      merchant,
+      directStoreUrl,
+      isDirectProduct,
+      isLiveWeb,
+    });
+  }
+
+  if (staged.length === 0) return [];
+
+  // Resolve ALL uncached final store URLs through Takeads PUT /v2/resolve so every card carries
+  // a live-verified, server-signed affiliate tracking link and zero-commission URLs are dropped.
+  const urlsToResolve: Array<{ domain: string; url: string }> = [];
+  const queuedUrls = new Set<string>();
+  for (const entry of staged) {
+    if (perSearchCache?.has(entry.directStoreUrl)) continue;
+    if (queuedUrls.has(entry.directStoreUrl)) continue;
+    queuedUrls.add(entry.directStoreUrl);
+    urlsToResolve.push({ domain: entry.merchant.domain, url: entry.directStoreUrl });
+  }
+
+  const localResolvedMap = new Map<string, string | null>();
+  if (urlsToResolve.length > 0) {
+    const resolved = await resolveTakeadsUrls(
+      urlsToResolve.map((u) => u.url),
+      signal
+    );
+    if (resolved.authError) {
+      return [];
+    }
+    if (resolved.ok) {
+      for (const u of urlsToResolve) {
+        const tracking = resolved.linksByIri.get(u.url) || null;
+        localResolvedMap.set(u.url, tracking);
+        perSearchCache?.set(u.url, tracking);
+        setCachedResolveMonetization(u.domain, Boolean(tracking));
+      }
+    }
+  }
+
+  const finalItems: T[] = [];
+  for (const entry of staged) {
+    const { item, merchant, directStoreUrl, isDirectProduct, isLiveWeb } = entry;
+    const affiliateLink = perSearchCache?.has(directStoreUrl)
+      ? perSearchCache.get(directStoreUrl) || null
+      : localResolvedMap.get(directStoreUrl) || null;
+
+    if (
+      !affiliateLink ||
+      !isGenuineTakeadsAffiliateLink(affiliateLink, merchant.domain, directStoreUrl) ||
+      isKnownBrokenCampaignUrl(affiliateLink.toLowerCase())
+    ) {
+      continue;
+    }
+
     const canonicalLogo = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(merchant.domain)}&sz=128`;
 
-    // Determine verified price:
-    // 1. Live Web Search verified price (with digits) is preserved as-is.
-    // 2. Pure curated Layer 2 items always use "-" (never guessed from LLM memory).
     let finalPrice = "-";
     let hasRealPrice = false;
 
@@ -2896,7 +3030,7 @@ export async function enforceTakeadsGroundedAlternatives<
       logoUrl: canonicalLogo,
       imageUrl: canonicalLogo,
       exactUrl: directStoreUrl,
-      link: directStoreUrl,
+      link: affiliateLink,
       isDirectProduct,
       hasRealPrice,
       sourceType: isLiveWeb ? "live_web" : "curated",

@@ -77,6 +77,7 @@ export interface HybridSearchDeps {
     nameAr: string;
     currency: string;
   };
+  perSearchTakeadsCache?: Map<string, string | null>;
 }
 
 const LIVE_LINK_CHECK_TIMEOUT_MS = 3200;
@@ -1221,7 +1222,7 @@ async function validateLiveProductCandidates(
     validChecked,
     takeadsContext,
     signal,
-    undefined,
+    deps.perSearchTakeadsCache,
     (merchant, item) =>
       deps.buildStoreSearchUrl(
         merchant.name,
