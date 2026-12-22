@@ -19,6 +19,12 @@ import {
   isValidObservedPrice,
   normalizeDomain,
 } from "./serverTakeads";
+import {
+  NormalizedSearchQuery,
+  StoreSubQuery,
+  adaptSearchKeyForStoreLanguage,
+  getStoreSearchLanguageMode,
+} from "./serverQueryNormalizer";
 
 export interface HybridAlternativeItem {
   name: string;
@@ -64,7 +70,8 @@ export interface HybridSearchDeps {
     searchKey: string,
     rawExactUrl?: string,
     countryCode?: string,
-    language?: string
+    language?: string,
+    englishFallbackKey?: string
   ) => string;
   sanitizeItemField: (val: unknown, maxLen: number) => string;
   scrubInternalBrandMentions: (text: string, fallback: string) => string;
@@ -85,7 +92,6 @@ const GROUNDING_REDIRECT_TIMEOUT_MS = 2800;
 const GEMINI_LIVE_SEARCH_TIMEOUT_MS = 10000;
 const EXTERNAL_SEARCH_TIMEOUT_MS = 8000;
 const MAX_HYBRID_RESULTS = 24;
-const MIN_HYBRID_STORES_TARGET = 20;
 
 const liveGeminiModelCooldownUntil = new Map<string, number>();
 
@@ -534,7 +540,8 @@ async function runGeminiLiveWebSearch(
   deps: HybridSearchDeps,
   signal?: AbortSignal,
   searchMode: SearchMode = "auto",
-  aiInstructions: string = ""
+  aiInstructions: string = "",
+  normalizedQuery?: NormalizedSearchQuery
 ): Promise<{ candidates: RawLiveProductCandidate[]; message: string }> {
   const geminiKeys = deps.getGeminiKeys();
   if (geminiKeys.length === 0 || deps.isGeminiBlocked()) {
@@ -554,6 +561,14 @@ async function runGeminiLiveWebSearch(
     ? `\nUSER EXPLICIT PREFERENCES & CONSTRAINTS (MUST OBEY STRICTLY):\n<user_ai_instructions>${aiInstructions}</user_ai_instructions>\n`
     : "";
 
+  const normalizedBlock = normalizedQuery
+    ? `\nNormalized search intents (use these English & Modern Standard Arabic keywords when searching international and regional stores — NEVER repeat raw colloquial terms verbatim across every card):\n- English keywords: ${normalizedQuery.cleanEnglish}\n- Modern Standard Arabic: ${normalizedQuery.cleanArabicMsa}${
+        normalizedQuery.subQueries.length > 1
+          ? `\n- Suggested style angles: ${normalizedQuery.subQueries.map((s) => s.searchKeyEn).join(" | ")}`
+          : ""
+      }\n`
+    : "";
+
   const modeRule =
     searchMode === "exact"
       ? `SEARCH MODE = EXACT MATCH ONLY: Focus strictly on finding the exact requested product/model across the verified partner stores above for direct price/availability comparison. Set "matchType": "exact" on every item.`
@@ -565,7 +580,7 @@ async function runGeminiLiveWebSearch(
 
   const liveSearchPrompt = `Use Google Search to find REAL, currently available products and specific models for the user's shopping request in ${deps.countryMeta.nameEn} (${deps.countryMeta.code}, currency: ${deps.countryMeta.currency}).
 
-User query: ${productName}${linkInfo}${userDirectiveBlock}
+User query: ${productName}${normalizedBlock}${linkInfo}${userDirectiveBlock}
 ${modeRule}
 
 STRICT STORE RESTRICTION (MANDATORY):
@@ -780,13 +795,20 @@ Return ONLY a single raw JSON object (no markdown fences, no extra prose):
           const cleanTitle = deps.sanitizeItemField(rc.title.replace(/\s*[-|–:]\s*[^-|–:]{2,40}$/, ""), 140);
           if (!cleanTitle || cleanTitle.length < 5) continue;
           coveredMerchants.add(dom);
+          const fallbackKeyForMerchant = adaptSearchKeyForStoreLanguage(
+            cleanTitle,
+            rc.merchant.domain,
+            deps.countryMeta.code,
+            language,
+            normalizedQuery?.cleanEnglish
+          );
           candidates.push({
             name: cleanTitle,
             store: rc.merchant.name,
             storeDomain: rc.merchant.domain,
             price: extractPriceFromSnippet(rc.title, deps.countryMeta.currency),
             exactUrl: rc.url,
-            searchKey: cleanTitle.slice(0, 80),
+            searchKey: fallbackKeyForMerchant.slice(0, 80),
             description: language === "العربية"
               ? `منتج متوفر مباشرة في ${rc.merchant.name} ومطابق لبحثك.`
               : `Available directly at ${rc.merchant.name} matching your search.`,
@@ -845,7 +867,8 @@ async function runExternalSearchEngine(
   takeadsContext: TakeadsGroundingContext,
   deps: HybridSearchDeps,
   signal?: AbortSignal,
-  searchMode: SearchMode = "auto"
+  searchMode: SearchMode = "auto",
+  normalizedQuery?: NormalizedSearchQuery
 ): Promise<RawLiveProductCandidate[]> {
   const serperKey = (process.env.SERPER_API_KEY || "").trim();
   const tavilyKey = (process.env.TAVILY_API_KEY || "").trim();
@@ -856,7 +879,11 @@ async function runExternalSearchEngine(
     return [];
   }
 
-  const baseQuery = extractCleanSearchEngineQuery(productName, analyzedLink);
+  const rawCleanedQuery = extractCleanSearchEngineQuery(productName, analyzedLink);
+  const englishQuery = (normalizedQuery?.cleanEnglish || rawCleanedQuery || "").trim();
+  const msaArabicQuery = (normalizedQuery?.cleanArabicMsa || rawCleanedQuery || "").trim();
+  // Use clean English query for global/Google Shopping & foreign domains; fall back to MSA Arabic if no English exists
+  const baseQuery = englishQuery || msaArabicQuery;
   if (!baseQuery) return [];
 
   const ccLower = deps.countryMeta.code.toLowerCase();
@@ -897,13 +924,22 @@ async function runExternalSearchEngine(
         ? `منتج متوفر في ${merchant.name} ومطابق لبحثك.`
         : `Available at ${merchant.name} matching your search.`);
 
+    // Never stamp the raw colloquial query onto every card's searchKey; use the actual found title adapted for store language
+    const smartSearchKey = adaptSearchKeyForStoreLanguage(
+      title,
+      merchant.domain,
+      deps.countryMeta.code,
+      language,
+      englishQuery
+    ).slice(0, 80);
+
     candidates.push({
       name: title,
       store: merchant.name,
       storeDomain: merchant.domain,
       price: observedPrice,
       exactUrl: cleanUrl,
-      searchKey: baseQuery.slice(0, 80),
+      searchKey: smartSearchKey,
       description: desc,
       similarity: "92%",
       corroboratedByGrounding: true,
@@ -1113,7 +1149,8 @@ async function validateLiveProductCandidates(
   countryCode: string,
   language: string,
   deps: HybridSearchDeps,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  normalizedQuery?: NormalizedSearchQuery
 ): Promise<HybridAlternativeItem[]> {
   if (rawCandidates.length === 0) return [];
 
@@ -1160,7 +1197,13 @@ async function validateLiveProductCandidates(
 
       let finalUrl = "";
       let isDirectProduct = false;
-      const fallbackSearchKey = (item.searchKey || item.name || "").trim();
+      const fallbackSearchKey = adaptSearchKeyForStoreLanguage(
+        (item.searchKey || item.name || "").trim(),
+        merchant.domain,
+        countryCode,
+        language,
+        normalizedQuery?.cleanEnglish
+      );
 
       if (health.valid && health.finalUrl) {
         finalUrl = health.finalUrl;
@@ -1176,7 +1219,8 @@ async function validateLiveProductCandidates(
           fallbackSearchKey,
           undefined,
           countryCode,
-          language
+          language,
+          normalizedQuery?.cleanEnglish
         );
         isDirectProduct = false;
       }
@@ -1223,14 +1267,15 @@ async function validateLiveProductCandidates(
     takeadsContext,
     signal,
     deps.perSearchTakeadsCache,
-    (merchant, item) =>
+      (merchant, item) =>
       deps.buildStoreSearchUrl(
         merchant.name,
         merchant.domain,
         item.searchKey || item.name,
         undefined,
         countryCode,
-        language
+        language,
+        normalizedQuery?.cleanEnglish
       )
   );
 }
@@ -1248,7 +1293,8 @@ export async function runLiveWebSearchLayer(
   deps: HybridSearchDeps,
   signal?: AbortSignal,
   searchMode: SearchMode = "auto",
-  aiInstructions: string = ""
+  aiInstructions: string = "",
+  normalizedQuery?: NormalizedSearchQuery
 ): Promise<{ items: HybridAlternativeItem[]; message: string }> {
   if (!takeadsContext.ok) {
     return { items: [], message: "" };
@@ -1266,7 +1312,8 @@ export async function runLiveWebSearchLayer(
     deps,
     signal,
     searchMode,
-    aiInstructions
+    aiInstructions,
+    normalizedQuery
   );
   if (geminiRes.candidates.length > 0) {
     rawCandidates.push(...geminiRes.candidates);
@@ -1284,7 +1331,8 @@ export async function runLiveWebSearchLayer(
       takeadsContext,
       deps,
       signal,
-      searchMode
+      searchMode,
+      normalizedQuery
     );
     if (extCandidates.length > 0) {
       rawCandidates.push(...extCandidates);
@@ -1301,7 +1349,8 @@ export async function runLiveWebSearchLayer(
     countryCode,
     language,
     deps,
-    signal
+    signal,
+    normalizedQuery
   );
 
   return { items: validated, message };
@@ -1336,6 +1385,36 @@ function getHybridPriorityTier(item: HybridAlternativeItem): number {
  * - If total unique stores is still below MIN_HYBRID_STORES_TARGET, automatically completes from
  *   the curated country-prioritized Takeads catalog using the clean search key (price: "-").
  */
+function pickSubQueryForMerchant(
+  merchant: TakeadsMerchant,
+  subQueries: StoreSubQuery[],
+  fallbackIdx: number
+): StoreSubQuery | null {
+  if (!subQueries || subQueries.length === 0) return null;
+  const hay = `${merchant.name} ${merchant.domain} ${merchant.categories.join(" ")}`.toLowerCase();
+
+  let targetSpecialty: StoreSubQuery["specialty"] = "general";
+  if (/nike|adidas|puma|newbalance|underarmour|decathlon|sssports|sunandsandsports|footlocker|jdsports|sports|running|fitness/.test(hay)) {
+    targetSpecialty = "sports";
+  } else if (/farfetch|ssense|mytheresa|mrporter|net-a-porter|cettire|ounass|levelshoes|harrods|harveynichols|saks|nordstrom|bloomingdales|24s|luisaviaroma|theoutnet/.test(hay)) {
+    targetSpecialty = "luxury";
+  } else if (/namshi|6thstreet|asos|zara|hm\.|mango|zalando|yoox|revolve|vogacloset|stylishop|charleskeith|shein|trendyol|centrepoint|maxfashion/.test(hay)) {
+    targetSpecialty = "fashion";
+  } else if (/sephora|niceone|goldenscent|faces|lookfantastic|cultbeauty|spacenk|beautybay|fragrance/.test(hay)) {
+    targetSpecialty = "beauty";
+  } else if (/apple|samsung|sony|mi\.com|lenovo|hp\.com|dell|anker|bose|jbl|jarir|extra|xcite|btech|bestbuy|newegg|currys/.test(hay)) {
+    targetSpecialty = "tech";
+  } else if (/amazon|noon|ebay|walmart|target|aliexpress|temu|carrefour|luluhypermarket/.test(hay)) {
+    targetSpecialty = "marketplace";
+  }
+
+  const matched = subQueries.filter((sq) => sq.specialty === targetSpecialty);
+  if (matched.length > 0) {
+    return matched[fallbackIdx % matched.length];
+  }
+  return subQueries[fallbackIdx % subQueries.length];
+}
+
 export function mergeDeduplicateAndRankHybridResults(
   liveItems: HybridAlternativeItem[],
   curatedItems: HybridAlternativeItem[],
@@ -1344,7 +1423,8 @@ export function mergeDeduplicateAndRankHybridResults(
   countryCode: string,
   language: string,
   deps: HybridSearchDeps,
-  searchMode: SearchMode = "auto"
+  searchMode: SearchMode = "auto",
+  normalizedQuery?: NormalizedSearchQuery
 ): HybridAlternativeItem[] {
   const isArabic = language === "العربية";
 
@@ -1376,8 +1456,9 @@ export function mergeDeduplicateAndRankHybridResults(
     const normDom = normalizeDomain(item.storeDomain || "");
     if (!normDom || seenDomains.has(normDom)) continue;
 
+    let matchedMerchant: TakeadsMerchant | null = null;
     if (takeadsContext.ok) {
-      const matchedMerchant = findVerifiedMerchantInCatalog(normDom, item.store, takeadsContext);
+      matchedMerchant = findVerifiedMerchantInCatalog(normDom, item.store, takeadsContext);
       if (!matchedMerchant || !isMerchantAllowedForContext(matchedMerchant, takeadsContext, item.sourceType === "live_web")) {
         continue;
       }
@@ -1399,99 +1480,122 @@ export function mergeDeduplicateAndRankHybridResults(
           ? "alternative"
           : item.matchType;
 
+    // Prevent bare colloquial raw query from repeating verbatim on non-exact cards
+    let itemName = item.name;
+    let itemSearchKey = item.searchKey;
+    const rawLow = (normalizedQuery?.rawQuery || queryFallbackKeyword || "").trim().toLowerCase();
+    if (
+      searchMode !== "exact" &&
+      rawLow &&
+      itemName.trim().toLowerCase() === rawLow &&
+      normalizedQuery &&
+      normalizedQuery.subQueries.length > 0 &&
+      matchedMerchant
+    ) {
+      const sub = pickSubQueryForMerchant(matchedMerchant, normalizedQuery.subQueries, merged.length);
+      if (sub) {
+        itemName = isArabic ? sub.titleAr : sub.titleEn;
+        itemSearchKey = getStoreSearchLanguageMode(matchedMerchant.domain, countryCode, language) === "ar"
+          ? sub.searchKeyAr
+          : sub.searchKeyEn;
+      }
+    }
+
     merged.push({
       ...item,
+      name: itemName,
+      searchKey: itemSearchKey,
       ...(resolvedMatchType ? { matchType: resolvedMatchType } : {}),
     });
   }
 
-  // Layer 2 Auto-Completion: if Live Search + Curated AI yielded fewer than the target eligible stores,
-  // strictly complement ONLY from category-eligible stores in the user's country (never pad with off-category stores).
-  const autoCompleteTarget = Math.min(MIN_HYBRID_STORES_TARGET, takeadsContext.selectedMerchants.length);
-  if (merged.length < autoCompleteTarget && takeadsContext.selectedMerchants.length > 0) {
-    // Collect diverse AI-generated search keys & titles when in auto/alternatives mode so fallback stores
-    // don't stamp the exact same keyword across every card
+  // Solution 3: Eliminate repetitive 20-store auto-completion padding!
+  // If Layer 1 (Live Web) + Layer 2 (Curated AI) already produced >= 5 genuine results, return them directly without padding.
+  // Only run a small emergency completion (max 8 stores) if fewer than 5 results were returned,
+  // and ALWAYS diversify titles & adapt searchKey language per store (never stamp raw colloquial query across cards).
+  const EMERGENCY_MIN_STORES = 5;
+  const EMERGENCY_MAX_STORES = 8;
+  const emergencyTarget = Math.min(EMERGENCY_MAX_STORES, takeadsContext.selectedMerchants.length);
+
+  if (merged.length < EMERGENCY_MIN_STORES && takeadsContext.selectedMerchants.length > 0) {
     const cleanFallbackQuery = extractCleanSearchEngineQuery(queryFallbackKeyword);
-    const diverseSearchKeys = Array.from(
-      new Set(
-        merged
-          .filter((m) => (searchMode === "exact" ? true : m.matchType !== "exact") && m.searchKey && m.searchKey.length >= 3)
-          .map((m) => m.searchKey.trim())
-      )
-    );
-    const primaryFallbackKey =
-      diverseSearchKeys[0] ||
-      merged.find((m) => m.searchKey && m.searchKey.length >= 3)?.searchKey ||
-      cleanFallbackQuery.slice(0, 80);
+    const subQueries = normalizedQuery?.subQueries || [];
+    let autoCompleteIdx = 0;
 
-    const localizedQueryTitle = cleanFallbackQuery.slice(0, 120);
+    for (const merchant of takeadsContext.selectedMerchants) {
+      if (merged.length >= emergencyTarget) break;
+      const normDom = normalizeDomain(merchant.domain);
+      if (!normDom || seenDomains.has(normDom)) continue;
+      if (!takeadsContext.categoryEligibleDomains.has(normDom)) continue;
+      if (!isMerchantAllowedForContext(merchant, takeadsContext, false)) continue;
 
-    if (primaryFallbackKey && primaryFallbackKey.length >= 2) {
-      let autoCompleteIdx = 0;
-      for (const merchant of takeadsContext.selectedMerchants) {
-        if (merged.length >= autoCompleteTarget) break;
-        const normDom = normalizeDomain(merchant.domain);
-        if (!normDom || seenDomains.has(normDom)) continue;
-        if (!takeadsContext.categoryEligibleDomains.has(normDom)) continue;
-        if (!isMerchantAllowedForContext(merchant, takeadsContext, false)) continue;
+      const brandRoot = extractBrandRootLabel(normDom);
+      if (brandRoot && brandRoot.length >= 3 && seenBrands.has(brandRoot)) continue;
 
-        const brandRoot = extractBrandRootLabel(normDom);
-        if (brandRoot && brandRoot.length >= 3 && seenBrands.has(brandRoot)) continue;
+      const sub = pickSubQueryForMerchant(merchant, subQueries, autoCompleteIdx);
+      const storeLangMode = getStoreSearchLanguageMode(merchant.domain, countryCode, language);
 
-        const chosenSearchKey =
-          searchMode !== "exact" && diverseSearchKeys.length > 0
-            ? diverseSearchKeys[autoCompleteIdx % diverseSearchKeys.length]
-            : primaryFallbackKey;
-        autoCompleteIdx++;
+      const chosenSearchKey = sub
+        ? (storeLangMode === "ar" ? sub.searchKeyAr : sub.searchKeyEn)
+        : adaptSearchKeyForStoreLanguage(
+            cleanFallbackQuery,
+            merchant.domain,
+            countryCode,
+            language,
+            normalizedQuery?.cleanEnglish
+          );
 
-        const storeSearchUrl = deps.buildStoreSearchUrl(
-          merchant.name,
-          merchant.domain,
-          chosenSearchKey,
-          undefined,
-          countryCode,
-          language
-        );
-        if (!storeSearchUrl || deps.isBlockedSearchUrl(storeSearchUrl)) continue;
+      const cleanTitle = (
+        sub
+          ? (isArabic ? sub.titleAr : sub.titleEn)
+          : isArabic
+            ? (normalizedQuery?.cleanArabicMsa || cleanFallbackQuery)
+            : (normalizedQuery?.cleanEnglish || cleanFallbackQuery)
+      ).slice(0, 120);
 
-        seenDomains.add(normDom);
-        if (brandRoot && brandRoot.length >= 3) seenBrands.add(brandRoot);
+      autoCompleteIdx++;
+      if (!chosenSearchKey || chosenSearchKey.length < 2 || !cleanTitle) continue;
 
-        const canonicalLogo = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(merchant.domain)}&sz=128`;
-        const cleanTitle = (
-          searchMode !== "exact" && chosenSearchKey !== primaryFallbackKey
-            ? chosenSearchKey
-            : isArabic && localizedQueryTitle.length >= 2
-              ? localizedQueryTitle
-              : chosenSearchKey
-        ).slice(0, 120);
+      const storeSearchUrl = deps.buildStoreSearchUrl(
+        merchant.name,
+        merchant.domain,
+        chosenSearchKey,
+        undefined,
+        countryCode,
+        language,
+        normalizedQuery?.cleanEnglish
+      );
+      if (!storeSearchUrl || deps.isBlockedSearchUrl(storeSearchUrl)) continue;
 
-        const fallbackMatchType: "exact" | "alternative" = searchMode === "exact" ? "exact" : "alternative";
+      seenDomains.add(normDom);
+      if (brandRoot && brandRoot.length >= 3) seenBrands.add(brandRoot);
 
-        merged.push({
-          name: cleanTitle,
-          price: "-",
-          description: isArabic
-            ? (fallbackMatchType === "exact"
-              ? `استعرض المنتج وتأكد من السعر والتوفر مباشرة عبر ${merchant.name}.`
-              : `استعرض خيارات وبدائل مطابقة لبحثك مباشرة عبر ${merchant.name}.`)
-            : (fallbackMatchType === "exact"
-              ? `Check availability and pricing for this item directly at ${merchant.name}.`
-              : `Browse matching options and alternatives directly at ${merchant.name}.`),
-          similarity: "85%",
-          searchKey: chosenSearchKey,
-          store: merchant.name,
-          storeDomain: merchant.domain,
-          logoUrl: canonicalLogo,
-          imageUrl: canonicalLogo,
-          exactUrl: storeSearchUrl,
-          link: storeSearchUrl,
-          isDirectProduct: false,
-          hasRealPrice: false,
-          sourceType: "curated",
-          matchType: fallbackMatchType,
-        });
-      }
+      const canonicalLogo = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(merchant.domain)}&sz=128`;
+      const fallbackMatchType: "exact" | "alternative" = searchMode === "exact" ? "exact" : "alternative";
+
+      merged.push({
+        name: cleanTitle,
+        price: "-",
+        description: isArabic
+          ? (fallbackMatchType === "exact"
+            ? `استعرض المنتج وتأكد من السعر والتوفر مباشرة عبر ${merchant.name}.`
+            : `تصفح ${cleanTitle} المتوفرة عبر ${merchant.name}.`)
+          : (fallbackMatchType === "exact"
+            ? `Check availability and pricing for this item directly at ${merchant.name}.`
+            : `Browse ${cleanTitle} available directly at ${merchant.name}.`),
+        similarity: "85%",
+        searchKey: chosenSearchKey,
+        store: merchant.name,
+        storeDomain: merchant.domain,
+        logoUrl: canonicalLogo,
+        imageUrl: canonicalLogo,
+        exactUrl: storeSearchUrl,
+        link: storeSearchUrl,
+        isDirectProduct: false,
+        hasRealPrice: false,
+        sourceType: "curated",
+        matchType: fallbackMatchType,
+      });
     }
   }
 
