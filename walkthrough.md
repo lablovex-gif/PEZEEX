@@ -1,7 +1,7 @@
 # Security Summary
 
 **Reviewed Files**: 19
-**Issues Resolved**: 18
+**Issues Resolved**: 23
 
 ### Issues Resolved
 | Area | File | Line | What Was Happening | Impact | Status | How It Was Fixed |
@@ -24,6 +24,11 @@
 | WebSocket Fragment Backing-Buffer Retention (`ws`) | `package.json`, `package-lock.json`, `bun.lock` | 58 | `ws` (`8.23.1`) kept slices of large pooled or zlib inflate output buffers alive across incomplete non-final WebSocket fragments until the message completed, bypassing `maxPayload` memory bounds. | High | Fixed | Upgraded `ws` to `^8.23.2`, which copies non-final uncompressed fragments into `Buffer.allocUnsafeSlow(n)` and non-final compressed fragments via `bufferUtil.concatSlow`. |
 | Multi-Media-Type `Content-Type` Validator Bypass & Routing Hardening (`hono`, `@hono/node-server`) | `package.json`, `package-lock.json`, `bun.lock` | 54 | `hono` (`4.13.23`) `validator('json')` and `validator('form')` passed `{}` instead of reading or rejecting requests when `Content-Type` contained multiple media types (e.g., duplicate headers), while route/wildcard matching and `@hono/node-server` (`2.1.11`) upgrade header forwarding had edge-case discrepancies. | Medium | Fixed | Upgraded `hono` override to `^4.13.27` (`4.13.27` locked) and `@hono/node-server` to `^2.1.12` (`2.1.12` locked), rejecting comma-separated `Content-Type` values with `400`, anchoring route regex patterns, and normalizing upgrade headers/signals. |
 | Multi-Media-Type `Content-Type` Gate Bypass | `server.ts`, `public/api/search.php` | 162, 86 | API middleware checked `contentType.includes("application/json")` / `strpos(..., 'application/json')`, which could accept proxy-merged multi-type headers such as `text/plain, application/json` that JSON body parsers treat differently. | Medium | Fixed | Updated both Express and PHP `Content-Type` checks to reject comma-separated media types outside quoted parameters and require an exact `application/json` primary media type. |
+| `hono` 4.13.28 Upgrade: HEAD Body Cancellation, JSX Stream Escaping & Validator ReDoS | `package.json`, `package-lock.json`, `bun.lock` | 52 | `hono` (`4.13.27`) kept handler streams running on `HEAD` requests, rendered string values from Promise roots unescaped in `hono/jsx/dom/server` `renderToReadableStream()`, and took quadratic time in `validator()` on `Content-Type` headers with unclosed quotes. | High | Fixed | Updated `hono` override to `^4.13.28` (`4.13.28` locked and installed), cancelling `HEAD` response bodies, escaping Promise root strings, and bounding quote scanning in `validator()`. |
+| `ws` 8.23.4 Upgrade: Decompression Abort & Frame-Parsing Event Loop DoS | `package.json`, `package-lock.json`, `bun.lock` | 56 | `ws` (`8.23.2`) did not abort ongoing decompression after `maxPayload` was exceeded and could block the event loop when parsing crafted WebSocket frames. | High | Fixed | Updated `ws` override to `^8.23.4` (`8.23.4` locked and installed), aborting decompression immediately on payload limit breach and hardening frame-parsing bounds. |
+| `@hono/node-server` 2.1.13 Upgrade: `serveStatic`, Upgrade Sockets, Path/Host & Error Leakage | `package.json`, `package-lock.json`, `bun.lock` | 53 | `@hono/node-server` (`2.1.12`) allowed `serveStatic` path/length edge cases, left rejected WebSocket/Upgrade sockets or bodies open, crashed on invalid synchronous response headers, resolved percent-encoded dot segments or mismatched `Host` header lengths, and leaked write errors in 500 bodies. | Medium | Fixed | Updated `@hono/node-server` override to `^2.1.13` (`2.1.13` locked and installed), confining `serveStatic`, closing rejected upgrade sockets/bodies, validating headers/paths/`Host`, and suppressing internal write errors. |
+| `esbuild` 0.28.2 Alignment Across `vite` and `tsx` | `package.json`, `package-lock.json`, `bun.lock` | 36 | Nested `esbuild` instances (`0.25.12` under `vite@6.4.6` and `0.27.2` under `tsx@4.21.0`) triggered advisory alerts targeting versions below `0.28.1`. | High | Fixed | Upgraded `vite` to `^7.3.8`, `tsx` to `^4.23.16`, and added `"esbuild": "^0.28.2"` to `overrides`, deduplicating all `esbuild` copies to `0.28.2`. |
+| `semver` 6.3.2 & 7.8.6 ReDoS Upgrade | `package-lock.json`, `bun.lock` | — | `semver` `6.3.1` (used by `@babel/core`) and `7.8.5` (used by `sharp`) had Regular Expression Denial of Service (ReDoS) in range parsing. | Medium | Fixed | Updated `semver` resolutions across both lockfiles to `6.3.2` and `7.8.6`, closing the range-parsing ReDoS issue. |
 
 ### Safeguards Verified
 | Area | File | How It's Protected |
@@ -33,7 +38,7 @@
 | Cross-Site & CORS Controls | `server.ts`, `public/api/search.php` | State/quota `POST` endpoints enforce `Content-Type: application/json`, reject `Sec-Fetch-Site: cross-site`, and validate `Origin` strictly against the HTTP `Host` header without trusting `X-Forwarded-Host`. |
 | Rate Limiting & Payload Caps | `server.ts`, `public/api/search.php` | Enforces 16–64 KB request body bounds, burst rate limits, daily search quotas, SSE output size caps (`512 KB`), and symlink-safe locked temp files on PHP hosts. |
 | Affiliate & Store URL Grounding | `serverTakeads.ts`, `serverHybridSearch.ts`, `public/api/search.php` | Restricts output cards strictly to verified merchant domains and strips internal prompt/provider mentions before streaming or returning JSON responses. |
-| External Package Dependencies | `package.json`, `package-lock.json`, `bun.lock` | `ws` (`^8.23.2` / `8.23.2`), `hono` (`^4.13.27` / `4.13.27`), `@hono/node-server` (`^2.1.12` / `2.1.12`), and `undici` (`^7.30.5` / `7.30.5`) are pinned and synchronized across both lockfiles with zero known vulnerabilities in `npm audit` and `bun audit`; outbound untrusted URL fetches in `serverUrlAnalyzer.ts` and `serverHybridSearch.ts` use DNS-pinned `node:http`/`node:https` with per-hop TLS `servername` and bounded buffers. |
+| External Package Dependencies | `package.json`, `package-lock.json`, `bun.lock` | `ws` (`^8.23.4` / `8.23.4`), `hono` (`^4.13.28` / `4.13.28`), `@hono/node-server` (`^2.1.13` / `2.1.13`), `esbuild` (`^0.28.2` / `0.28.2` deduplicated across `vite@7.3.8` and `tsx@4.23.16`), `semver` (`6.3.2` and `7.8.6`), and `undici` (`^7.30.5` / `7.30.5`) are pinned and synchronized across both lockfiles with zero vulnerabilities in `npm audit` and `bun audit`; outbound untrusted URL fetches in `serverUrlAnalyzer.ts` and `serverHybridSearch.ts` use DNS-pinned `node:http`/`node:https` with per-hop TLS `servername` and bounded buffers. |
 
 ## PoC Verification
 
@@ -274,3 +279,27 @@ Upgraded `hono` to `^4.13.27` (`4.13.27` locked) and `@hono/node-server` to `^2.
 
 #### Conclusion
 **Fix Verified** - Multi-media-type `Content-Type` mismatches and related `hono`/`@hono/node-server` issues are closed in `4.13.27` / `2.1.12` and mirrored in the application's Express and PHP request guards.
+
+---
+
+### Dependency Security Upgrades: `hono` 4.13.28, `@hono/node-server` 2.1.13, `ws` 8.23.4, `esbuild` 0.28.2 & `semver` 6.3.2 / 7.8.6
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | Dependency Vulnerabilities (DoS, XSS, Socket/FD Exhaustion, Path/Host Traversal Bypass, ReDoS) |
+| Impact | High |
+| Affected File | `package.json:36-59`, `package-lock.json`, `bun.lock` |
+| Test Scenario | `HEAD` requests against `hono`, `renderToReadableStream()` Promise root strings, unclosed-quote `Content-Type` headers, oversized compressed `ws` frames, `serveStatic` without root / percent-encoded dot segments / mismatched `Host` lengths, rejected Upgrade sockets, `semver` range ReDoS strings, and legacy `esbuild` (`0.25.12`/`0.27.2`) resolution |
+
+#### How It Was Fixed
+Updated `package.json` (`vite` to `^7.3.8`, `tsx` to `^4.23.16`, and `overrides` for `hono` `^4.13.28`, `@hono/node-server` `^2.1.13`, `ws` `^8.23.4`, `esbuild` `^0.28.2`) and refreshed both `package-lock.json` and `bun.lock` so `semver` resolves strictly to `6.3.2` and `7.8.6` and every `esbuild` copy is deduplicated to `0.28.2`.
+
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | `npm ls hono ws esbuild semver @hono/node-server` resolves `hono@4.13.28`, `@hono/node-server@2.1.13`, `ws@8.23.4`, `esbuild@0.28.2` (deduped across root, `vite@7.3.8`, and `tsx@4.23.16`), and `semver@6.3.2` / `7.8.6`. | All vulnerable versions eliminated |
+| 2 | Both `package-lock.json` and `bun.lock` lock only the patched package versions without extraneous or nested `0.25.12`, `0.27.2`, `6.3.1`, `7.8.5`, `4.13.27`, `2.1.12`, or `8.23.2` entries. | Lockfiles synchronized |
+| 3 | `npm audit` and `bun audit` both report 0 vulnerabilities, and `npm run build` / `npm run lint` pass on `vite@7.3.8` + `esbuild@0.28.2`. | **Handled Safely** |
+
+#### Conclusion
+**Fix Verified** - All reported advisories for `hono`, `@hono/node-server`, `ws`, `esbuild`, and `semver` are resolved across installed packages and both lockfiles with zero remaining audit findings.
